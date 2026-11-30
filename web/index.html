@@ -713,8 +713,11 @@
                     <p>Autonomous trading pool (Commodity Mini & Intraday Stocks) for <strong>venu.photos1@gmail.com</strong> with strict ₹1,000 max risk per trade, max 2 concurrent futures positions, and ₹3,000 daily circuit breaker (1% capital preservation). <strong>Completely separate from Stock Delivery Investments.</strong></p>
                 </div>
 
-                <!-- Sub-Tab Navigation: Futures (Commodities & Stock Futures) vs Intraday Stocks (MIS Margin Benefit) -->
+                <!-- Sub-Tab Navigation: All Trades vs Futures vs Intraday Stocks -->
                 <div style="display: flex; gap: 10px; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 0.85rem; flex-wrap: wrap;">
+                    <button class="sub-tab-btn" id="trading-subtab-all-btn" onclick="switchTradingSubTab('all')" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #94a3b8; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.88rem;">
+                        <i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i> 🌐 All Trades (Combined)
+                    </button>
                     <button class="sub-tab-btn" id="trading-subtab-futures-btn" onclick="switchTradingSubTab('futures')" style="background: rgba(99, 102, 241, 0.25); border: 1px solid rgba(99, 102, 241, 0.5); color: #c7d2fe; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.88rem;">
                         <i class="fa-solid fa-chart-line" style="color: #a5b4fc;"></i> 🎯 Futures (Commodities & Stock Futures)
                     </button>
@@ -7016,30 +7019,35 @@ function calculateDhanCharges(trade, overrideCurPrice) {
 }
 
 function switchTradingSubTab(subtab) {
-    if (subtab === 'commodities') subtab = 'futures';
     if (subtab === 'stocks') subtab = 'intraday';
+    if (subtab === 'commodities') subtab = 'futures';
     currentTradingSubTab = subtab;
     localStorage.setItem('trading_subtab', subtab);
 
+    const btnAll = document.getElementById('trading-subtab-all-btn');
     const btnFutures = document.getElementById('trading-subtab-futures-btn') || document.getElementById('trading-subtab-commodities-btn');
     const btnIntraday = document.getElementById('trading-subtab-intraday-btn') || document.getElementById('trading-subtab-stocks-btn');
 
-    if (btnFutures && btnIntraday) {
-        if (subtab === 'futures') {
-            btnFutures.style.background = 'rgba(99, 102, 241, 0.25)';
-            btnFutures.style.borderColor = 'rgba(99, 102, 241, 0.5)';
-            btnFutures.style.color = '#c7d2fe';
-            btnIntraday.style.background = 'rgba(255, 255, 255, 0.05)';
-            btnIntraday.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-            btnIntraday.style.color = '#94a3b8';
-        } else {
-            btnIntraday.style.background = 'rgba(245, 158, 11, 0.25)';
-            btnIntraday.style.borderColor = 'rgba(245, 158, 11, 0.5)';
-            btnIntraday.style.color = '#fbbf24';
-            btnFutures.style.background = 'rgba(255, 255, 255, 0.05)';
-            btnFutures.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-            btnFutures.style.color = '#94a3b8';
+    [btnAll, btnFutures, btnIntraday].forEach(b => {
+        if (b) {
+            b.style.background = 'rgba(255, 255, 255, 0.05)';
+            b.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+            b.style.color = '#94a3b8';
         }
+    });
+
+    if (subtab === 'all' && btnAll) {
+        btnAll.style.background = 'rgba(56, 189, 248, 0.25)';
+        btnAll.style.borderColor = 'rgba(56, 189, 248, 0.5)';
+        btnAll.style.color = '#38bdf8';
+    } else if (subtab === 'futures' && btnFutures) {
+        btnFutures.style.background = 'rgba(99, 102, 241, 0.25)';
+        btnFutures.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+        btnFutures.style.color = '#c7d2fe';
+    } else if (subtab === 'intraday' && btnIntraday) {
+        btnIntraday.style.background = 'rgba(245, 158, 11, 0.25)';
+        btnIntraday.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+        btnIntraday.style.color = '#fbbf24';
     }
 
     const badgeEl = document.getElementById('trading-subtab-badge');
@@ -7047,7 +7055,12 @@ function switchTradingSubTab(subtab) {
     const descEl = document.getElementById('trading-subtab-desc');
     const sessionFilterContainer = document.getElementById('adv-session-filter-container');
 
-    if (subtab === 'futures') {
+    if (subtab === 'all') {
+        if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-layer-group"></i> Full Portfolio: All Active Futures & Intraday Stocks';
+        if (titleEl) titleEl.innerHTML = '🌐 Complete Trading Portfolio (Futures & Intraday Stocks)';
+        if (descEl) descEl.innerHTML = 'Unified live tracking across all asset classes: MCX Commodity Minis, NSE Stock Futures, and Intraday Stocks with autonomous execution and risk guards.';
+        if (sessionFilterContainer) sessionFilterContainer.style.display = 'block';
+    } else if (subtab === 'futures') {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-chart-line"></i> Dedicated Futures Pool: ₹3,00,000 (Commodity Minis & Stock Futures)';
         if (titleEl) titleEl.innerHTML = '🎯 Futures Trading Tracker (Commodities & Stock Futures)';
         const isDstNow = typeof isUSDaylightSaving === 'function' ? isUSDaylightSaving() : false;
@@ -7696,14 +7709,21 @@ function renderAdvisorySummaryCards() {
     const summary = advisoryTrackerData.summary || {};
     const allDatasetTrades = advisoryTrackerData.trades || [];
     const isIntradayActive = (currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks');
-    const trades = allDatasetTrades.filter(t => isIntradayActive ? isIntradayStockTrade(t) : isFuturesTrade(t));
+    const isFuturesActive = (currentTradingSubTab === 'futures' || currentTradingSubTab === 'commodities');
+    const trades = allDatasetTrades.filter(t => isIntradayActive ? isIntradayStockTrade(t) : (isFuturesActive ? isFuturesTrade(t) : true));
 
     // Update active count badges on subtab buttons
     try {
+        const btnAll = document.getElementById('trading-subtab-all-btn');
         const btnFutures = document.getElementById('trading-subtab-futures-btn') || document.getElementById('trading-subtab-commodities-btn');
         const btnIntraday = document.getElementById('trading-subtab-intraday-btn') || document.getElementById('trading-subtab-stocks-btn');
         const activeFuturesCount = allDatasetTrades.filter(t => isFuturesTrade(t) && t.paper_trade?.status === 'ACTIVE').length;
         const activeStocksCount = allDatasetTrades.filter(t => isIntradayStockTrade(t) && t.paper_trade?.status === 'ACTIVE').length;
+        const totalActiveCount = activeFuturesCount + activeStocksCount;
+        if (btnAll) {
+            const badgeSpan = totalActiveCount > 0 ? ` <span style="background: rgba(56,189,248,0.35); border: 1px solid #38bdf8; color: #fff; padding: 1px 7px; border-radius: 12px; font-size: 0.75rem; margin-left: 6px;">${totalActiveCount} Active</span>` : '';
+            btnAll.innerHTML = `<i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i> 🌐 All Trades${badgeSpan}`;
+        }
         if (btnFutures) {
             const badgeSpan = activeFuturesCount > 0 ? ` <span style="background: rgba(99,102,241,0.35); border: 1px solid #818cf8; color: #fff; padding: 1px 7px; border-radius: 12px; font-size: 0.75rem; margin-left: 6px;">${activeFuturesCount} Active</span>` : '';
             btnFutures.innerHTML = `<i class="fa-solid fa-chart-line" style="color: #a5b4fc;"></i> 🎯 Futures (Commodities & Stock Futures)${badgeSpan}`;
@@ -8109,12 +8129,10 @@ function renderTradingViewActiveDeck(allTrades) {
     const deckEl = document.getElementById('tv-active-trades-deck');
     if (!deckEl) return;
 
-    // Filter active trades for today that are currently running
-    const isIntradayActive = (currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks');
+    // Show ALL currently running active positions across the portfolio (Equities, Stock Futures & Commodities)
     const activeTrades = (allTrades || []).filter(t => {
         const pt = t.paper_trade || {};
-        const isMatchedAsset = isIntradayActive ? isIntradayStockTrade(t) : !isIntradayStockTrade(t);
-        return isMatchedAsset && pt.status === 'ACTIVE' && isTodayISTTrade(t) && pt.entry_price && Number(pt.entry_price) > 0;
+        return pt.status === 'ACTIVE' && isTodayISTTrade(t) && pt.entry_price && Number(pt.entry_price) > 0;
     });
 
     if (activeTrades.length === 0) {
@@ -8201,7 +8219,7 @@ function renderTradingViewActiveDeck(allTrades) {
                             <span style="font-size: 0.75rem; color: #94a3b8; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;">${tvSym}</span>
                         </div>
                         <div style="font-size: 0.75rem; color: #a5b4fc; margin-top: 2px;">
-                            ${t.asset_type === 'INTRADAY_STOCK' ? '⚡ 5x MIS Intraday Equity Day-Trade' : '🔥 MCX High-Confluence Commodity Future'}
+                            ${(sym.includes('-FUT') || t.asset_type === 'STOCK_FUTURES' || t.asset_type === 'FUTURES') ? '🎯 NSE Stock Future (F&O 1 Lot)' : (t.asset_type === 'INTRADAY_STOCK' ? '⚡ 5x MIS Intraday Equity Day-Trade' : '🔥 MCX High-Confluence Commodity Future')}
                         </div>
                     </div>
                     <div style="text-align: right;">
@@ -8300,10 +8318,12 @@ function renderAdvisoryTradesTable() {
     const todayStrRef = advisoryTrackerData?.last_updated ? advisoryTrackerData.last_updated.split(',')[0].trim() : '';
 
     const filtered = allTrades.filter(t => {
-        // Filter by active sub-tab (Futures vs Intraday Stocks)
-        const isIntradayActive = (currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks');
-        if (isIntradayActive && !isIntradayStockTrade(t)) return false;
-        if (!isIntradayActive && isIntradayStockTrade(t)) return false;
+        // Filter by active sub-tab (Futures vs Intraday Stocks vs All)
+        if (currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks') {
+            if (!isIntradayStockTrade(t)) return false;
+        } else if (currentTradingSubTab === 'futures' || currentTradingSubTab === 'commodities') {
+            if (!isFuturesTrade(t)) return false;
+        }
 
         // Filter by Session Timing
         if (activeAdvSession !== 'ALL') {
@@ -8358,7 +8378,8 @@ function renderAdvisoryTradesTable() {
         const c15 = t.check_615 || {};
         const outcome = t.eod_outcome || {};
 
-        const isEqTrade = t.asset_type === 'EQUITY' || (t.symbol && (t.symbol.includes('.NS') || t.symbol.includes('-FUT')));
+        const isStockFuture = t.asset_type === 'STOCK_FUTURES' || (t.symbol && t.symbol.includes('-FUT'));
+        const isEqTrade = !isStockFuture && (t.asset_type === 'EQUITY' || t.asset_type === 'INTRADAY_STOCK' || (t.symbol && t.symbol.includes('.NS')));
         const valCutoff = getTradeValidationCutoff(t);
         const isPastVal = isPastISTWindow(t.date, valCutoff.hour, valCutoff.min);
         const exitCutoff = getTradeExitCutoff(t);
@@ -8678,9 +8699,11 @@ function renderAdvisoryTradesTable() {
             exitDetailHtml = `<div style="font-size:0.75rem; color:#64748b;">N/A (Avoided Trap)</div>`;
         }
 
-        const assetBadge = isEqTrade 
-            ? `<span style="font-size:0.65rem; font-weight:700; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); color:#fcd34d; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-bolt"></i> MIS INTRADAY (5x)</span>`
-            : `<span style="font-size:0.65rem; font-weight:700; background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-chart-line"></i> FUTURES</span>`;
+        const assetBadge = isStockFuture
+            ? `<span style="font-size:0.65rem; font-weight:700; background:rgba(99,102,241,0.25); border:1px solid rgba(99,102,241,0.5); color:#c7d2fe; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-chart-line"></i> STOCK FUTURE</span>`
+            : (isEqTrade 
+                ? `<span style="font-size:0.65rem; font-weight:700; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); color:#fcd34d; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-bolt"></i> MIS INTRADAY (5x)</span>`
+                : `<span style="font-size:0.65rem; font-weight:700; background:rgba(14,165,233,0.18); border:1px solid rgba(14,165,233,0.4); color:#7dd3fc; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-cubes"></i> COMMODITY</span>`);
 
         const initialSlVal = Number(pt.initial_stop_loss || pt.original_sl || s6.original_stop_loss || (pt.trailing_sl_active ? pt.original_sl : s6.stop_loss) || 0);
         let displaySl = Number(pt.stop_loss || s6.stop_loss || 0);
@@ -8821,7 +8844,8 @@ function renderAdvisoryTradesTable() {
             const c15 = t.check_615 || {};
             const outcome = t.eod_outcome || {};
 
-            const isEqTrade = t.asset_type === 'EQUITY' || (t.symbol && (t.symbol.includes('.NS') || t.symbol.includes('-FUT')));
+            const isStockFuture = t.asset_type === 'STOCK_FUTURES' || (t.symbol && t.symbol.includes('-FUT'));
+        const isEqTrade = !isStockFuture && (t.asset_type === 'EQUITY' || t.asset_type === 'INTRADAY_STOCK' || (t.symbol && t.symbol.includes('.NS')));
             const valCutoff = getTradeValidationCutoff(t);
             const isPastVal = isPastISTWindow(t.date, valCutoff.hour, valCutoff.min);
             const exitCutoff = getTradeExitCutoff(t);
@@ -8989,8 +9013,8 @@ function renderAdvisoryTradesTable() {
             else if (c15.status === 'RISK_GUARD_STAND_ASIDE') checkLabel = 'Risk Guard Block';
             else if (c15.status === 'CONFIRMED_STAND_ASIDE' || c15.status === 'CONFIRMATION_EXPIRED' || c15.status === 'NO_REVERSAL_STAND_ASIDE' || c15.status === 'NO_GAP_STAND_ASIDE') checkLabel = 'Stood Aside (Protected)';
 
-            const unitLabel = isEqTrade ? 'shares' : 'qty';
-            const multLabel = isEqTrade ? `1 pt = ₹${pt.quantity}` : `1 pt = ₹${t.lot_size || 1}`;
+            const unitLabel = isStockFuture ? 'lot' : (isEqTrade ? 'shares' : 'qty');
+            const multLabel = isStockFuture ? `1 pt = ₹${pt.quantity || t.lot_size || 50}` : (isEqTrade ? `1 pt = ₹${pt.quantity}` : `1 pt = ₹${t.lot_size || 1}`);
 
             let executedText = 'Stood Aside';
             if (c15.status === 'INSUFFICIENT_MARGIN_STAND_ASIDE' || outcome.badge?.includes('Margin Skipped')) {
@@ -9045,9 +9069,11 @@ function renderAdvisoryTradesTable() {
                 mobileExitLabel = `Exit (${exitTimeStr})`;
             }
 
-            const assetBadge = isEqTrade 
-                ? `<span style="font-size:0.65rem; font-weight:700; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); color:#fcd34d; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-bolt"></i> MIS INTRADAY (5x)</span>`
-                : `<span style="font-size:0.65rem; font-weight:700; background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-chart-line"></i> FUTURES</span>`;
+            const assetBadge = isStockFuture
+                ? `<span style="font-size:0.65rem; font-weight:700; background:rgba(99,102,241,0.25); border:1px solid rgba(99,102,241,0.5); color:#c7d2fe; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-chart-line"></i> STOCK FUTURE</span>`
+                : (isEqTrade 
+                    ? `<span style="font-size:0.65rem; font-weight:700; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); color:#fcd34d; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-bolt"></i> MIS INTRADAY (5x)</span>`
+                    : `<span style="font-size:0.65rem; font-weight:700; background:rgba(14,165,233,0.18); border:1px solid rgba(14,165,233,0.4); color:#7dd3fc; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-cubes"></i> COMMODITY</span>`);
 
             const mobInitialSlVal = Number(pt.initial_stop_loss || pt.original_sl || s6.original_stop_loss || (pt.trailing_sl_active ? pt.original_sl : s6.stop_loss) || 0);
             let mobDisplaySl = Number(pt.stop_loss || s6.stop_loss || 0);
