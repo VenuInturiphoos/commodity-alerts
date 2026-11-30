@@ -5924,14 +5924,12 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     ENABLE_EQUITY_DERIVATIVES_SCANNER = os.environ.get('ENABLE_EQUITY_SCANNER', 'true').lower() in ['true', '1', 'yes']
     is_equity_window = ((hour == 9 and minute >= 30) or (10 <= hour < 14) or (hour == 14 and minute <= 45))
     cur_equity_positions = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
+    cur_stock_futures_positions = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
 
-    MAX_DISCRETIONARY_ALERTS_PER_DAY = 5
-    total_equity_alerts_today = len([
-        t for t in trades 
-        if t.get('date') == today_str and t.get('asset_type') == 'INTRADAY_STOCK'
-    ])
+    can_scan_equities = (cur_equity_positions < MAX_CONCURRENT_EQUITIES)
+    can_scan_futures = (cur_stock_futures_positions < MAX_CONCURRENT_STOCK_FUTURES)
 
-    if ENABLE_EQUITY_DERIVATIVES_SCANNER and is_equity_window and (cur_equity_positions < MAX_CONCURRENT_EQUITIES or total_equity_alerts_today < (MAX_CONCURRENT_EQUITIES + MAX_DISCRETIONARY_ALERTS_PER_DAY)):
+    if ENABLE_EQUITY_DERIVATIVES_SCANNER and is_equity_window and (can_scan_equities or can_scan_futures):
         if os.path.exists(NIFTY_JSON_FILE):
             try:
                 with open(NIFTY_JSON_FILE, 'r') as nf:
@@ -6036,9 +6034,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
 
                 can_enter_futures = (cur_active_stock_futures < MAX_CONCURRENT_STOCK_FUTURES)
                 can_enter_equity = (cur_active_equity < MAX_CONCURRENT_EQUITIES)
-                can_alert_discretionary_equity = (total_equity_alerts_today < (MAX_CONCURRENT_EQUITIES + MAX_DISCRETIONARY_ALERTS_PER_DAY))
 
-                if not can_enter_futures and not can_enter_equity and not can_alert_discretionary_equity:
+                if not can_enter_futures and not can_enter_equity:
+                    print(f"🛡️ Intraday Slots Guard: All {MAX_CONCURRENT_EQUITIES} intraday equity slots & {MAX_CONCURRENT_STOCK_FUTURES} futures slots are currently filled ({cur_active_equity} active stocks). Standing aside.")
                     break
 
                 sym = s.get('symbol', '')
@@ -6569,48 +6567,47 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                             can_enter_futures = False
                                             continue
 
-                    # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹10k pool) or Discretionary Alert
-                    if can_enter_equity or can_alert_discretionary_equity:
+                    # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹10k pool)
+                    # Strictly guarded: No new trade or alert is permitted if all 5 slots are active.
+                    if can_enter_equity:
                         trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{clean_sym}"
                         # Check if this stock was already traded or alerted today
                         if any(t.get('date') == today_str and (clean_sym in str(t.get('symbol', '')).upper() or clean_sym in str(t.get('id', '')).upper()) for t in (trades + new_trades)):
                             continue
 
                         # 4. Adaptive Position Sizing with 5x MIS Leverage (trader-budget skill):
-                        # Margin allocated up to complete ₹10,000 daily budget based on available trading candidates
                         active_intraday_trades = [
                             t for t in (trades + new_trades)
                             if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and t.get('asset_type') == 'INTRADAY_STOCK'
                         ]
+                        if len(active_intraday_trades) >= MAX_CONCURRENT_EQUITIES:
+                            print(f"🛡️ Intraday Stock Slot Guard: All {MAX_CONCURRENT_EQUITIES} slots currently active. No slot free for {clean_sym}. Standing aside.")
+                            can_enter_equity = False
+                            continue
+
                         used_intraday_margin = sum(
                             t.get('paper_trade', {}).get('margin_required_inr', 0.0)
                             for t in active_intraday_trades
                         )
                         intraday_pool_info = get_intraday_margin_pool(tracker)
-                        # Dedicated ₹50,000 daily MIS margin pool (~₹10,000 margin / ₹50,000 buying power per stock)
                         avail_intraday_margin = max(0.0, intraday_pool_info['base_pool'] - used_intraday_margin)
                         margin_per_share = cur_p * 0.20  # 20% SEBI MIS intraday margin requirement (5x leverage)
-                        if margin_per_share <= 0:
+                        if margin_per_share <= 0 or avail_intraday_margin < margin_per_share:
+                            print(f"🛡️ Insufficient MIS Margin for {clean_sym} (Req: ₹{margin_per_share:,.2f} > Avail: ₹{avail_intraday_margin:,.2f}). Standing aside.")
                             continue
 
-                        # If we have available managed pool margin and slot, size for auto paper execution; otherwise size hypothetically for discretionary alert
-                        if can_enter_equity and avail_intraday_margin >= margin_per_share:
-                            target_margin_per_stock = round(min(avail_intraday_margin, intraday_pool_info['base_pool'] / MAX_CONCURRENT_EQUITIES), 2)
-                            if target_margin_per_stock < 9500.0 and avail_intraday_margin >= 9500.0:
-                                target_margin_per_stock = min(avail_intraday_margin, 10000.0)
-                            target_shares = round(target_margin_per_stock / margin_per_share)
-                            max_shares = math.floor(avail_intraday_margin / margin_per_share)
-                            eq_shares = max(1, min(target_shares, max_shares))
-                            while eq_shares > 1 and (cur_p * eq_shares * 0.20) > avail_intraday_margin:
-                                eq_shares -= 1
-                            req_margin_equity = round(cur_p * eq_shares * 0.20, 2)
-                            has_equity_margin = (eq_shares >= 1 and req_margin_equity <= avail_intraday_margin)
-                        else:
-                            # Margin exhausted / max active slots filled: Size hypothetically to standard ₹10k margin slot for discretionary alert
-                            has_equity_margin = False
-                            eq_shares = max(1, round(10000.0 / margin_per_share))
-                            req_margin_equity = round(cur_p * eq_shares * 0.20, 2)
-                            print(f"📢 Discretionary Alert Candidate {clean_sym}: Margin Pool Exhausted (Req: ₹{req_margin_equity:,.2f} > Avail: ₹{avail_intraday_margin:,.2f}). Sizing hypothetically to {eq_shares} shares for manual broker alert.")
+                        target_margin_per_stock = round(min(avail_intraday_margin, intraday_pool_info['base_pool'] / MAX_CONCURRENT_EQUITIES), 2)
+                        if target_margin_per_stock < 9500.0 and avail_intraday_margin >= 9500.0:
+                            target_margin_per_stock = min(avail_intraday_margin, 10000.0)
+                        target_shares = round(target_margin_per_stock / margin_per_share)
+                        max_shares = math.floor(avail_intraday_margin / margin_per_share)
+                        eq_shares = max(1, min(target_shares, max_shares))
+                        while eq_shares > 1 and (cur_p * eq_shares * 0.20) > avail_intraday_margin:
+                            eq_shares -= 1
+                        req_margin_equity = round(cur_p * eq_shares * 0.20, 2)
+                        if eq_shares < 1 or req_margin_equity > avail_intraday_margin:
+                            print(f"🛡️ Insufficient MIS Margin for {clean_sym} ({eq_shares} shs). Standing aside.")
+                            continue
 
                         risk_per_share = abs(cur_p - eq_sl)
 
@@ -6656,90 +6653,6 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             if not ta_check.get('passed') and not ta_check.get('approved', True):
                                 print(f"🤖 TradingAgents AI Guard Vetoed Intraday Stock {clean_sym} {eq_action}: {ta_check.get('reason')}")
                                 continue
-
-                        if not has_equity_margin:
-                            # MARGIN DEFICIT: Setup cleared all rules, but MIS pool is exhausted. Record Stood Aside & dispatch alert!
-                            entry_obj = {
-                                "id": trade_id,
-                                "date": today_str,
-                                "session_name": f"Real-Time Technical Trigger ({eq_setup})",
-                                "time_trigger": now_time_str,
-                                "time_6pm": now_time_str,
-                                "time_validation": now_time_str,
-                                "time_615": now_time_str,
-                                "time_exit": "03:25 PM IST",
-                                "symbol": sym,
-                                "name": name,
-                                "lot_size": eq_shares,
-                                "asset_type": "INTRADAY_STOCK",
-                                "event_context": f"Nifty Intraday MIS: {eq_setup}",
-                                "regime": regime_info,
-                                "time_machine": sim_metrics,
-                                "risk_check": risk_metrics,
-                                "orb_check": orb_metrics,
-                                "event_check": event_metrics,
-                                "pullback_check": pullback_eval,
-                                "suggestion_6pm": {
-                                    "status": "REALTIME_TRIGGER",
-                                    "action_text": f"{eq_action} @ ₹{cur_p:,.2f}",
-                                    "rationale": f"{eq_rationale} {sim_metrics.get('summary', '')}",
-                                    "reference_price": cur_p,
-                                    "stop_loss": eq_sl,
-                                    "target": eq_tgt
-                                },
-                                "check_615": {
-                                    "checked": True,
-                                    "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
-                                    "price_615": cur_p,
-                                    "action_taken": f"Execution Skipped: Insufficient Margin (Req: ₹{req_margin_equity:,.2f} > Avail: ₹{avail_intraday_margin:,.2f}). Alert Sent.",
-                                    "detail": f"{eq_setup}: Setup confirmed, but available MIS margin ₹{avail_intraday_margin:,.2f} is insufficient for ₹{req_margin_equity:,.2f}."
-                                },
-                                "paper_trade": {
-                                    "user": USER_ACCOUNT,
-                                    "action": "STAND_ASIDE",
-                                    "quantity": 0,
-                                    "entry_price": cur_p,
-                                    "entry_time": now_time_str,
-                                    "exit_price": cur_p,
-                                    "exit_time": "03:25 PM IST",
-                                    "pnl_points": 0.0,
-                                    "pnl_inr": 0.0,
-                                    "status": "STAND_ASIDE",
-                                    "margin_required_inr": 0.0,
-                                    "product_type": "MIS_INTRADAY"
-                                },
-                                "eod_outcome": {
-                                    "session_close": None,
-                                    "circuit_limit": None,
-                                    "outcome": "PROTECTED",
-                                    "badge": "Margin Skipped 🛡️",
-                                    "pnl_display": "₹0.00 (Discretionary)",
-                                    "summary": f"{eq_setup} cleared rules, but execution skipped on managed portfolio due to MIS margin (Req: ₹{req_margin_equity:,.2f} > Avail: ₹{avail_intraday_margin:,.2f}). Discretionary alert sent."
-                                }
-                            }
-                            new_trades.append(entry_obj)
-
-                            mc_badge = f"{sim_metrics.get('p_target_pct', 0)}% Win Prob | {sim_metrics.get('expected_r', 0):+.2f}R Expectancy"
-                            subject = f"📢 [NIFTY MIS MARGIN EXHAUSTED - DISCRETIONARY ALERT] {name} {eq_action} @ ₹{cur_p:,.2f} ({now_time_str})"
-                            body = (
-                                f"📢 <b>REAL-TIME INTRADAY STOCK TRIGGER (MIS MARGIN EXHAUSTED)</b>\n"
-                                f"📅 <i>{today_str}, {now_time_str}</i>\n"
-                                f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
-                                f"• <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Setup)\n"
-                                f"• <b>Stock</b>: <b>{name} ({clean_sym})</b>\n"
-                                f"• <b>Signal</b>: <b>{eq_action} {eq_shares} shares @ ₹{cur_p:,.2f}</b>\n"
-                                f"• <b>Setup</b>: {eq_setup}\n"
-                                f"• <b>Technical Rationale</b>: {eq_rationale}\n"
-                                f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
-                                f"• <b>Stop-Loss</b>: <b>₹{eq_sl:,.2f}</b> | <b>Target (2.0R)</b>: <b>₹{eq_tgt:,.2f}</b>\n"
-                                f"• <b>Margin Status</b>: ⚠️ <b>Required: ₹{req_margin_equity:,.2f} | Available MIS Pool: ₹{avail_intraday_margin:,.2f}</b>\n"
-                                f"• <b>Execution Status</b>: <b>SKIPPED on Managed Portfolio</b> (Intraday ₹50k margin pool fully allocated)\n"
-                                f"• <b>Discretionary Notice</b>: Broadcasted for manual execution if additional broker buying power is available.\n\n"
-                                f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
-                            )
-                            alerts_to_send.append({'subject': subject, 'body': body})
-                            print(f"📢 Discretionary Alert Queued (MIS Margin Exhausted): {name} {eq_action} @ ₹{cur_p:,.2f}")
-                            continue
 
                         entry_obj = {
                             "id": trade_id,
