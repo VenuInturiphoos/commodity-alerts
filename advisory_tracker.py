@@ -691,6 +691,19 @@ def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
 
     # 3. Cash Equities
     else:
+        # Tier 2A: Groww Live LTP Quote Feed (0s delay directly from NSE)
+        try:
+            url_groww = f"https://groww.in/v1/api/stocks_data/v1/accord_points/exchange/NSE/segment/CASH/latest_prices_ohlc/{clean}"
+            r_g = requests.get(url_groww, headers=headers, timeout=timeout)
+            if r_g.status_code == 200:
+                data_g = r_g.json()
+                ltp_g = float(data_g.get('ltp') or 0.0)
+                if ltp_g > 0:
+                    return ltp_g, f"GROWW:NSE:{clean}"
+        except Exception:
+            pass
+
+        # Tier 2B: TradingView India Scanner (0s delay)
         url = 'https://scanner.tradingview.com/india/scan'
         payload = {
             'filter': [{'left': 'exchange', 'operation': 'equal', 'right': 'NSE'}, {'left': 'name', 'operation': 'equal', 'right': clean}],
@@ -706,6 +719,20 @@ def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
                         return p, f"NSE:{clean}"
         except Exception as e:
             print(f"Notice: Could not fetch real-time equity price for {symbol}: {e}")
+
+        # Tier 2C: Google Finance Real-Time Quote Feed (0s delay)
+        try:
+            import re
+            url_gf = f"https://www.google.com/finance/quote/{clean}:NSE"
+            r_gf = requests.get(url_gf, headers=headers, timeout=timeout)
+            if r_gf.status_code == 200:
+                m_gf = re.findall(r'₹([0-9,.]+)', r_gf.text)
+                if m_gf:
+                    p_gf = float(m_gf[0].replace(',', ''))
+                    if p_gf > 0:
+                        return p_gf, f"GF:NSE:{clean}"
+        except Exception:
+            pass
             
     return None, None
 
@@ -6098,27 +6125,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     except Exception:
                         pass
                 
-                if not live_eq_p:
-                    try:
-                        import yfinance as yf
-                        yf_sym = sym if sym.endswith('.NS') else f"{clean_sym}.NS"
-                        t_obj = yf.Ticker(yf_sym)
-                        fast_p = getattr(t_obj.fast_info, 'last_price', None)
-                        if fast_p and float(fast_p) > 0:
-                            live_eq_p = round(float(fast_p), 2)
-                        else:
-                            hist_1m = t_obj.history(period='1d', interval='1m')
-                            if not hist_1m.empty:
-                                c_last = float(hist_1m['Close'].iloc[-1])
-                                if c_last > 0:
-                                    live_eq_p = round(c_last, 2)
-                    except Exception:
-                        pass
-                
                 if live_eq_p and live_eq_p > 0:
                     cur_p = live_eq_p
-                elif not is_nifty_data_fresh:
-                    print(f"🛡️ Stale Data Guard: Blocked {clean_sym} trigger. Scanner data is {age_mins:.1f} mins old and real-time quote unavailable. Trade refused.")
+                else:
+                    print(f"🛡️ Real-Time Quote Guard: Authoritative 0s price unavailable for {clean_sym}. Trade refused to prevent 15m delay slippage.")
                     continue
                 if cur_p <= 0:
                     continue
