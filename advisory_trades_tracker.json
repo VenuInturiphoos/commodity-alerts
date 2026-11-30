@@ -3,6 +3,138 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-30Nov2026-1049-SILVERMIC",
+      "date": "30 Nov 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
+      "time_trigger": "10:49 AM IST",
+      "time_6pm": "10:49 AM IST",
+      "time_validation": "10:49 AM IST",
+      "time_615": "10:49 AM IST",
+      "time_exit": "11:45 PM IST",
+      "holding_type": "INTRADAY",
+      "is_swing_trade": false,
+      "confluence_score": null,
+      "target_1": 154364.66,
+      "target_2": 154364.66,
+      "symbol": "SILVERMIC",
+      "name": "Silver Micro",
+      "lot_size": 2,
+      "event_context": "Indicator Confluence: Pre-Volatility Coil Expansion (Sell Futures - Option A)",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 59.7, RSI: 33.7). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 59.7,
+        "rsi": 33.7,
+        "change_pct": 0.66,
+        "bb_width_pct": 17.06,
+        "daily_vol_pct": 4.26,
+        "close": 159254.0,
+        "ema50": 195634.5949864607,
+        "ema200": 195634.5949864607
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "BREAKOUT_MOMENTUM_EXPANSION",
+        "verdict_text": "Breakout Momentum Expansion \u26a1 (High-Conviction Breakout)",
+        "p_target_pct": 9.4,
+        "p_stop_pct": 31.6,
+        "p_neither_pct": 59.1,
+        "resolved_win_rate_pct": 22.9,
+        "expected_r": -0.124,
+        "target_r": 2.04,
+        "sample_bars": 1733,
+        "summary": "3,000 Replays: 9.4% Target | 31.6% Stop | Expected: -0.12R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 2.04,
+        "loss_at_stop_inr": 4800.0,
+        "potential_gain_inr": 9778.68,
+        "broker": "Dhan",
+        "est_charges_inr": 102.18,
+        "net_loss_at_stop_inr": 4902.18
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9159,254.00",
+        "rationale": "Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 70.0/100. Entry: \u20b9159,254.00 | Stop tucked under structure: \u20b9161,970.30 | Target (1.8R): \u20b9154,364.66. 3,000 Replays: 9.4% Target | 31.6% Stop | Expected: -0.12R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))",
+        "reference_price": 159254.0,
+        "stop_loss": 161654.0,
+        "target": 154364.66,
+        "target_1": 154364.66,
+        "target_2": 154364.66,
+        "original_stop_loss": 161654.0,
+        "original_target": 154364.66
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 159254.0,
+        "action_taken": "Entered SELL 2 units @ \u20b9159,254.00",
+        "detail": "Pre-Volatility Coil Expansion (Sell Futures - Option A): Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 70.0/100. Entry: \u20b9159,254.00 | Stop tucked under structure: \u20b9161,970.30 | Target (1.8R): \u20b9154,364.66. | 3,000 Replays: 9.4% Target | 31.6% Stop | Expected: -0.12R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 2,
+        "entry_price": 159254.0,
+        "entry_time": "10:49 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 78.0,
+        "pnl_inr": 156.0,
+        "status": "ACTIVE",
+        "margin_required_inr": 47776.2,
+        "holding_type": "INTRADAY",
+        "target": 154364.66,
+        "target_1": 154364.66,
+        "target_2": 154364.66,
+        "breakeven_active": false,
+        "stop_loss": 161654.0,
+        "initial_stop_loss": 161654.0,
+        "original_sl": 161654.0,
+        "peak_high": 159254.0,
+        "trough_low": 158900.0,
+        "entry_day_high": 159254.0,
+        "entry_day_low": 159254.0
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Volatility Coil Expansion (Sell Futures - Option A) active: SELL @ \u20b9159,254.00 (Target: \u20b9154,364.66, SL: \u20b9161,654.00) | 3,000 Replays: 9.4% Target | 31.6% Stop | Expected: -0.12R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Silver Micro SELL @ \u20b9159,254.00 (10:49 AM IST)",
+        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>30 Nov 2026, 10:49 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Silver Micro (SILVERMIC)\n\u2022 <b>Signal</b>: <b>SELL 2 units @ \u20b9159,254.00</b>\n\u2022 <b>Setup</b>: Pre-Volatility Coil Expansion (Sell Futures - Option A)\n\u2022 <b>Technical Rationale</b>: Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 70.0/100. Entry: \u20b9159,254.00 | Stop tucked under structure: \u20b9161,970.30 | Target (1.8R): \u20b9154,364.66.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>9.4% Win Prob | -0.12R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9161,654.00 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9154,364.66 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: \u20b9154,364.66 (3.5R Explosive Runner)\n\u2022 <b>Capital Sizing</b>: \u20b91,50,000 Margin Allocated (Split into 2 concurrent trades on \u20b93 Lakhs capital)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+      },
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 159176.0,
+        "change_pct": -0.05
+      }
+    },
+    {
       "id": "ADV-30Nov2026-1001-GRASIM",
       "date": "30 Nov 2026",
       "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
@@ -106,8 +238,8 @@
         "entry_time": "10:01 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 8.8,
-        "pnl_inr": 132.0,
+        "pnl_points": 8.2,
+        "pnl_inr": 123.0,
         "status": "ACTIVE",
         "target": 3195.16,
         "stop_loss": 3130.33,
@@ -134,8 +266,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 3168.6,
-        "change_pct": 0.28
+        "current_price": 3168.0,
+        "change_pct": 0.26
       }
     },
     {
@@ -242,8 +374,8 @@
         "entry_time": "09:33 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -1.0,
-        "pnl_inr": -143.0,
+        "pnl_points": -1.75,
+        "pnl_inr": -250.25,
         "status": "ACTIVE",
         "target": 370.68,
         "stop_loss": 362.65,
@@ -270,8 +402,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 365.3,
-        "change_pct": -0.27
+        "current_price": 364.55,
+        "change_pct": -0.48
       }
     },
     {
@@ -378,8 +510,8 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 9.5,
-        "pnl_inr": 294.5,
+        "pnl_points": 8.2,
+        "pnl_inr": 254.2,
         "status": "ACTIVE",
         "target": 1653.31,
         "stop_loss": 1603.79,
@@ -406,8 +538,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1635.8,
-        "change_pct": 0.58
+        "current_price": 1634.5,
+        "change_pct": 0.5
       }
     },
     {
@@ -514,14 +646,14 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -13.0,
-        "pnl_inr": -52.0,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
         "status": "ACTIVE",
         "target": 12903.06,
         "stop_loss": 12638.95,
         "initial_stop_loss": 12638.95,
         "original_sl": 12638.95,
-        "peak_high": 12759.0,
+        "peak_high": 12764.0,
         "trough_low": 12725.0,
         "margin_required_inr": 10207.2,
         "product_type": "MIS_INTRADAY",
@@ -542,8 +674,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 12746.0,
-        "change_pct": -0.1
+        "current_price": 12759.0,
+        "change_pct": 0.0
       }
     },
     {
@@ -650,8 +782,8 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 11.9,
-        "pnl_inr": 428.4,
+        "pnl_points": 8.9,
+        "pnl_inr": 320.4,
         "status": "ACTIVE",
         "target": 1417.42,
         "stop_loss": 1385.85,
@@ -678,8 +810,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1412.1,
-        "change_pct": 0.85
+        "current_price": 1409.1,
+        "change_pct": 0.64
       }
     },
     {
@@ -14371,10 +14503,10 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 10:47 AM IST",
+  "last_updated": "30 Nov 2026, 10:54 AM IST",
   "summary": {
-    "total_signals": 211,
-    "executed_count": 32,
+    "total_signals": 212,
+    "executed_count": 33,
     "correct_count": 12,
     "wrong_count": 15,
     "protected_count": 179,
@@ -14387,12 +14519,12 @@
     "intraday_pnl_inr": 2470.51,
     "intraday_booked_profit_inr": 2470.51,
     "intraday_pool_balance_inr": 52470.51,
-    "avg_trade_pnl_inr": -422.39,
-    "active_trades_count": 5,
+    "avg_trade_pnl_inr": -409.59,
+    "active_trades_count": 6,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 286483.44,
-    "used_margin_inr": 50327.28,
-    "available_cash_inr": 236156.16,
+    "used_margin_inr": 98103.48,
+    "available_cash_inr": 188379.96,
     "net_worth_inr": 286483.44
   }
 }
