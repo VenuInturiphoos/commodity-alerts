@@ -549,8 +549,8 @@
         "entry_time": "10:49 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 4205.0,
-        "pnl_inr": 25230.0,
+        "pnl_points": 4904.0,
+        "pnl_inr": 29424.0,
         "status": "ACTIVE",
         "margin_required_inr": 143328.6,
         "holding_type": "INTRADAY",
@@ -558,11 +558,11 @@
         "target_1": 154364.66,
         "target_2": 154364.66,
         "breakeven_active": false,
-        "stop_loss": 159204.0,
+        "stop_loss": 155426.84,
         "initial_stop_loss": 161654.0,
         "original_sl": 161654.0,
         "peak_high": 155426.0,
-        "trough_low": 154546.0,
+        "trough_low": 154350.0,
         "entry_day_high": 159254.0,
         "entry_day_low": 159254.0,
         "gross_pnl_inr": 12750.0,
@@ -587,15 +587,19 @@
           "summary_text": "Gross: +\u20b912,750.00 | Dhan Charges: -\u20b9210.89 (Brok \u20b940.00 + Taxes \u20b9170.89) | Net: +\u20b912,539.11"
         },
         "net_pnl_inr": 12539.11,
-        "trailing_sl_active": true
+        "trailing_sl_active": true,
+        "target_runner_active": true,
+        "target_hit_milestone": true,
+        "target_hit_price": 154364.66,
+        "target_hit_time": "07:26 PM IST"
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Risk-Free Breakeven \ud83d\udee1\ufe0f (SL @ \u20b9159,204.00)",
+        "badge": "Target Runner \ud83c\udfaf\ud83d\ude80 (Floor @ \u20b9155,426.84)",
         "pnl_display": "+\u20b912,750.00",
-        "summary": "Approach A: Breakeven Shield active at \u20b9159,204.00 (+Fee Buffer). Running to 100% Target with full breathing room."
+        "summary": "100% Target Achieved! Uncapped Runner Active (Floor \u20b9155,426.84). Trailing along 20 EMA / structure for bonus upside."
       },
       "entry_alert": {
         "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Silver Micro SELL @ \u20b9159,254.00 (10:49 AM IST)",
@@ -603,8 +607,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 155049.0,
-        "change_pct": -2.64
+        "current_price": 154350.0,
+        "change_pct": -3.08
       }
     },
     {
@@ -1620,8 +1624,8 @@
         "entry_time": "09:00 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.1,
-        "pnl_inr": 4400.0,
+        "pnl_points": 1.4,
+        "pnl_inr": 5600.0,
         "status": "ACTIVE",
         "margin_required_inr": 138933.9,
         "holding_type": "INTRADAY",
@@ -1690,8 +1694,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 366.45,
-        "change_pct": -0.3
+        "current_price": 366.15,
+        "change_pct": -0.38
       }
     },
     {
@@ -15187,7 +15191,7 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 07:20 PM IST",
+  "last_updated": "30 Nov 2026, 07:26 PM IST",
   "summary": {
     "total_signals": 221,
     "executed_count": 33,
