@@ -18,15 +18,15 @@
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND CHOP",
-        "rationale": "Asset within tight range (-1.16%). Intraday Bearish Session Momentum: Price (\u20b9125,910.0) trading below VWAP (\u20b9126,790.6) and Day Open (\u20b9128,000.0) with downward expansion (-1.16%).. Capital preserved in cash.",
-        "reference_price": 125910.0,
+        "rationale": "Asset within tight range (-1.26%). Intraday Bearish Session Momentum: Price (\u20b9125,791.0) trading below VWAP (\u20b9126,726.6) and Day Open (\u20b9128,000.0) with downward expansion (-1.26%).. Capital preserved in cash.",
+        "reference_price": 125791.0,
         "stop_loss": 123571.21,
         "target": 127393.0
       },
       "check_615": {
         "checked": true,
         "status": "CONFIRMED_STAND_ASIDE",
-        "price_615": 125910.0,
+        "price_615": 125791.0,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Tight non-trending consolidation. Capital preserved."
       },
@@ -34,9 +34,9 @@
         "user": "venu.photos1@gmail.com",
         "action": "STAND_ASIDE",
         "quantity": 0,
-        "entry_price": 125910.0,
+        "entry_price": 125791.0,
         "entry_time": "07:00 PM IST",
-        "exit_price": 125910.0,
+        "exit_price": 125791.0,
         "exit_time": "11:45 PM IST",
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
@@ -67,17 +67,17 @@
       "suggestion_6pm": {
         "status": "WAIT_615",
         "action_text": "WAIT FOR 07:15 PM IST CANDLE CLOSE before entering SELL SILVERMIC",
-        "rationale": "US Pit Open Momentum: Aligned with HTF Bear Trend (50E: \u20b9193,282.5) & trading below Session VWAP (\u20b9156,743.4). Target 1.2R calibrated to ATR.",
-        "reference_price": 155550.0,
-        "stop_loss": 157950.0,
-        "target": 152910.0
+        "rationale": "US Pit Open Momentum: Aligned with HTF Bear Trend (50E: \u20b9193,278.0) & trading below Session VWAP (\u20b9156,645.8). Target 1.2R calibrated to ATR.",
+        "reference_price": 155426.0,
+        "stop_loss": 157826.0,
+        "target": 152786.0
       },
       "check_615": {
         "checked": false,
         "status": "PENDING_615",
         "price_615": null,
         "action_taken": "Awaiting 07:15 PM IST candle close to confirm SELL trend holds...",
-        "detail": "15-minute verification scheduled for 07:15 PM IST (Reference: \u20b9155,550.00)."
+        "detail": "15-minute verification scheduled for 07:15 PM IST (Reference: \u20b9155,426.00)."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
@@ -90,12 +90,12 @@
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
         "status": "PENDING_615",
-        "target": 152910.0,
-        "stop_loss": 157950.0
+        "target": 152786.0,
+        "stop_loss": 157826.0
       },
       "eod_outcome": {
         "session_close": null,
-        "circuit_limit": 157950.0,
+        "circuit_limit": 157826.0,
         "outcome": "PENDING",
         "badge": "Awaiting 07:15 \u23f3",
         "pnl_display": "Pending Confirmation",
@@ -118,15 +118,15 @@
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND CHOP",
-        "rationale": "Asset within tight range (+0.97%). Conflict: HTF is Bearish but price (\u20b97,806.0) is trading above Session VWAP (\u20b97,789.6). Counter-trend short blocked.. Capital preserved in cash.",
-        "reference_price": 7806.0,
+        "rationale": "Asset within tight range (+0.81%). Aligned with HTF Bear Trend (50E: \u20b98,260.7) & trading below Session VWAP (\u20b97,784.8).. Capital preserved in cash.",
+        "reference_price": 7794.0,
         "stop_loss": 7421.76,
         "target": 7731.0
       },
       "check_615": {
         "checked": true,
         "status": "CONFIRMED_STAND_ASIDE",
-        "price_615": 7806.0,
+        "price_615": 7794.0,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Tight non-trending consolidation. Capital preserved."
       },
@@ -134,14 +134,14 @@
         "user": "venu.photos1@gmail.com",
         "action": "STAND_ASIDE",
         "quantity": 50,
-        "entry_price": 7806.0,
+        "entry_price": 7794.0,
         "entry_time": "07:00 PM IST",
-        "exit_price": 7806.0,
+        "exit_price": 7794.0,
         "exit_time": "11:45 PM IST",
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
         "status": "CLOSED",
-        "margin_required_inr": 97575.0
+        "margin_required_inr": 97425.0
       },
       "eod_outcome": {
         "session_close": null,
@@ -163,42 +163,44 @@
       "time_exit": "11:45 PM IST",
       "symbol": "NATURALGASM",
       "name": "Natural Gas Mini",
-      "lot_size": 2750,
-      "event_context": "Option 2: Pullback Required Before Entry",
+      "lot_size": 2500,
+      "event_context": "US Pit Open Trend Momentum Sell (NYMEX/COMEX Open)",
       "suggestion_6pm": {
-        "status": "STAND_ASIDE",
-        "action_text": "STAND ASIDE / PULLBACK REQUIRED",
-        "rationale": "PULLBACK_REQUIRED: Chasing day low (Price \u20b9316.10 is within 1.00 pts of Day Low \u20b9315.10). Option 2 mandates waiting for pullback into resistance before shorting. Standing aside to avoid chasing at range extremes.",
-        "reference_price": 316.1,
-        "stop_loss": null,
-        "target": null
+        "status": "WAIT_615",
+        "action_text": "WAIT FOR 07:15 PM IST CANDLE CLOSE before entering SELL NATURALGASM",
+        "rationale": "US Pit Open Momentum: Aligned with HTF Bear Trend (50E: \u20b9348.1) & trading below Session VWAP (\u20b9319.3). Target 1.2R calibrated to ATR.",
+        "reference_price": 316.4,
+        "stop_loss": 321.4,
+        "target": 310.9
       },
       "check_615": {
-        "checked": true,
-        "status": "PULLBACK_REQUIRED_STAND_ASIDE",
-        "price_615": 316.1,
-        "action_taken": "Stood Aside (0 Units)",
-        "detail": "PULLBACK_REQUIRED: Chasing day low (Price \u20b9316.10 is within 1.00 pts of Day Low \u20b9315.10). Option 2 mandates waiting for pullback into resistance before shorting."
+        "checked": false,
+        "status": "PENDING_615",
+        "price_615": null,
+        "action_taken": "Awaiting 07:15 PM IST candle close to confirm SELL trend holds...",
+        "detail": "15-minute verification scheduled for 07:15 PM IST (Reference: \u20b9316.40)."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
-        "action": "STAND_ASIDE",
-        "quantity": 0,
-        "entry_price": 316.1,
-        "entry_time": "07:00 PM IST",
-        "exit_price": 316.1,
-        "exit_time": "11:45 PM IST",
+        "action": "SELL",
+        "quantity": 2500,
+        "entry_price": null,
+        "entry_time": null,
+        "exit_price": null,
+        "exit_time": null,
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
-        "status": "STAND_ASIDE"
+        "status": "PENDING_615",
+        "target": 310.9,
+        "stop_loss": 321.4
       },
       "eod_outcome": {
         "session_close": null,
-        "circuit_limit": null,
-        "outcome": "PROTECTED",
-        "badge": "Pullback Guard \ud83d\udee1\ufe0f",
-        "pnl_display": "\u20b90.00 (Protected)",
-        "summary": "Option 2 discipline: Price extended from resistance. Stood aside until pullback into supply."
+        "circuit_limit": 321.4,
+        "outcome": "PENDING",
+        "badge": "Awaiting 07:15 \u23f3",
+        "pnl_display": "Pending Confirmation",
+        "summary": "US Pit Open SELL momentum setup awaiting 07:15 PM IST candle close."
       }
     },
     {
@@ -217,25 +219,25 @@
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / PULLBACK REQUIRED",
-        "rationale": "PULLBACK_REQUIRED: Chasing day low (Price \u20b91,152.45 is within 0.45 pts of Day Low \u20b91,152.00). Option 2 mandates waiting for pullback into resistance before shorting. Standing aside to avoid chasing at range extremes.",
-        "reference_price": 1152.45,
+        "rationale": "PULLBACK_REQUIRED: Chasing day low (Price \u20b91,151.90 is within 0.80 pts of Day Low \u20b91,151.10). Option 2 mandates waiting for pullback into resistance before shorting. Standing aside to avoid chasing at range extremes.",
+        "reference_price": 1151.9,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "PULLBACK_REQUIRED_STAND_ASIDE",
-        "price_615": 1152.45,
+        "price_615": 1151.9,
         "action_taken": "Stood Aside (0 Units)",
-        "detail": "PULLBACK_REQUIRED: Chasing day low (Price \u20b91,152.45 is within 0.45 pts of Day Low \u20b91,152.00). Option 2 mandates waiting for pullback into resistance before shorting."
+        "detail": "PULLBACK_REQUIRED: Chasing day low (Price \u20b91,151.90 is within 0.80 pts of Day Low \u20b91,151.10). Option 2 mandates waiting for pullback into resistance before shorting."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
         "action": "STAND_ASIDE",
         "quantity": 0,
-        "entry_price": 1152.45,
+        "entry_price": 1151.9,
         "entry_time": "07:00 PM IST",
-        "exit_price": 1152.45,
+        "exit_price": 1151.9,
         "exit_time": "11:45 PM IST",
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
@@ -266,25 +268,25 @@
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / PULLBACK REQUIRED",
-        "rationale": "PULLBACK_REQUIRED: Chasing day low (Price \u20b9366.60 is within 0.30 pts of Day Low \u20b9366.30). Option 2 mandates waiting for pullback into resistance before shorting. Standing aside to avoid chasing at range extremes.",
-        "reference_price": 366.6,
+        "rationale": "PULLBACK_REQUIRED: Chasing day low (Price \u20b9366.55 is within 0.25 pts of Day Low \u20b9366.30). Option 2 mandates waiting for pullback into resistance before shorting. Standing aside to avoid chasing at range extremes.",
+        "reference_price": 366.55,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "PULLBACK_REQUIRED_STAND_ASIDE",
-        "price_615": 366.6,
+        "price_615": 366.55,
         "action_taken": "Stood Aside (0 Units)",
-        "detail": "PULLBACK_REQUIRED: Chasing day low (Price \u20b9366.60 is within 0.30 pts of Day Low \u20b9366.30). Option 2 mandates waiting for pullback into resistance before shorting."
+        "detail": "PULLBACK_REQUIRED: Chasing day low (Price \u20b9366.55 is within 0.25 pts of Day Low \u20b9366.30). Option 2 mandates waiting for pullback into resistance before shorting."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
         "action": "STAND_ASIDE",
         "quantity": 0,
-        "entry_price": 366.6,
+        "entry_price": 366.55,
         "entry_time": "07:00 PM IST",
-        "exit_price": 366.6,
+        "exit_price": 366.55,
         "exit_time": "11:45 PM IST",
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
@@ -366,17 +368,17 @@
       "suggestion_6pm": {
         "status": "WAIT_615",
         "action_text": "WAIT FOR 07:15 PM IST CANDLE CLOSE before entering SELL ZINCMINI",
-        "rationale": "US Pit Open Momentum: Intraday Bearish Session Momentum: Price (\u20b9366.6) trading below VWAP (\u20b9367.2) and Day Open (\u20b9367.6) with downward expansion (+0.03%). Target 1.2R calibrated to ATR.",
-        "reference_price": 366.6,
-        "stop_loss": 369.6,
-        "target": 363.3
+        "rationale": "US Pit Open Momentum: Intraday Bearish Session Momentum: Price (\u20b9366.6) trading below VWAP (\u20b9367.2) and Day Open (\u20b9367.6) with downward expansion (+0.01%). Target 1.2R calibrated to ATR.",
+        "reference_price": 366.55,
+        "stop_loss": 369.55,
+        "target": 363.25
       },
       "check_615": {
         "checked": false,
         "status": "PENDING_615",
         "price_615": null,
         "action_taken": "Awaiting 07:15 PM IST candle close to confirm SELL trend holds...",
-        "detail": "15-minute verification scheduled for 07:15 PM IST (Reference: \u20b9366.60)."
+        "detail": "15-minute verification scheduled for 07:15 PM IST (Reference: \u20b9366.55)."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
@@ -389,12 +391,12 @@
         "pnl_points": 0.0,
         "pnl_inr": 0.0,
         "status": "PENDING_615",
-        "target": 363.3,
-        "stop_loss": 369.6
+        "target": 363.25,
+        "stop_loss": 369.55
       },
       "eod_outcome": {
         "session_close": null,
-        "circuit_limit": 369.6,
+        "circuit_limit": 369.55,
         "outcome": "PENDING",
         "badge": "Awaiting 07:15 \u23f3",
         "pnl_display": "Pending Confirmation",
@@ -547,8 +549,8 @@
         "entry_time": "10:49 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 3704.0,
-        "pnl_inr": 22224.0,
+        "pnl_points": 4491.0,
+        "pnl_inr": 26946.0,
         "status": "ACTIVE",
         "margin_required_inr": 143328.6,
         "holding_type": "INTRADAY",
@@ -559,8 +561,8 @@
         "stop_loss": 159204.0,
         "initial_stop_loss": 161654.0,
         "original_sl": 161654.0,
-        "peak_high": 155572.0,
-        "trough_low": 155529.0,
+        "peak_high": 155426.0,
+        "trough_low": 154763.0,
         "entry_day_high": 159254.0,
         "entry_day_low": 159254.0,
         "gross_pnl_inr": 12750.0,
@@ -601,8 +603,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 155550.0,
-        "change_pct": -2.33
+        "current_price": 154763.0,
+        "change_pct": -2.82
       }
     },
     {
@@ -1618,8 +1620,8 @@
         "entry_time": "09:00 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.95,
-        "pnl_inr": 3800.0,
+        "pnl_points": 1.05,
+        "pnl_inr": 4200.0,
         "status": "ACTIVE",
         "margin_required_inr": 138933.9,
         "holding_type": "INTRADAY",
@@ -1688,8 +1690,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 366.6,
-        "change_pct": -0.26
+        "current_price": 366.5,
+        "change_pct": -0.29
       }
     },
     {
@@ -15185,13 +15187,13 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 07:00 PM IST",
+  "last_updated": "30 Nov 2026, 07:08 PM IST",
   "summary": {
     "total_signals": 221,
-    "executed_count": 36,
+    "executed_count": 37,
     "correct_count": 17,
     "wrong_count": 14,
-    "protected_count": 185,
+    "protected_count": 184,
     "win_rate_pct": 54.8,
     "broker": "Dhan",
     "total_gross_pnl_inr": -3484.84,
@@ -15201,7 +15203,7 @@
     "intraday_pnl_inr": 3276.51,
     "intraday_booked_profit_inr": 3276.51,
     "intraday_pool_balance_inr": 53276.51,
-    "avg_trade_pnl_inr": -187.91,
+    "avg_trade_pnl_inr": -182.83,
     "active_trades_count": 2,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 293235.26,
