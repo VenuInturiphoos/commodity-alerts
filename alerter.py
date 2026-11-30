@@ -294,6 +294,9 @@ class EmailAlerter:
                         with open(cache_path, 'r') as f:
                             data = json.load(f)
                         dedup_store.update(data.get('__email_dedup_cache__', {}))
+                        for k, v in data.items():
+                            if k.startswith(('EMAIL_', 'TELEGRAM_')) and isinstance(v, str):
+                                dedup_store[k] = v
                     except Exception:
                         pass
 
@@ -375,6 +378,11 @@ class EmailAlerter:
         if not alerts:
             return False, []
 
+        # GUARD: Ephemeral cloud CI/CD runners (GitHub Actions) MUST NEVER send trade alerts
+        # when the user's local daemon is running on their Mac. This eliminates duplicate email dispatch.
+        if os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true':
+            print("🛡️ [CI CLOUD GUARD] Email dispatch disabled in GitHub Actions runner to prevent duplicate emails (Local Mac Daemon is authoritative).")
+            return True, []
 
         telegram_sent_indices = set()
         # 1. Send Telegram notifications
