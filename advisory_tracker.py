@@ -1253,8 +1253,8 @@ def save_tracker(tracker_data):
             net_pnl = round(gross_pnl - charges['total_charges'], 2)
             pnl = net_pnl
             
-            exit_time_label = "03:20 PM IST" if is_eq else timing_now["eod_str"]
-            exit_trigger = "INTRADAY_320_SQUAREOFF" if is_eq else "EOD_SQUAREOFF"
+            exit_time_label = "03:05 PM IST" if is_eq else timing_now["eod_str"]
+            exit_trigger = "INTRADAY_305_SQUAREOFF" if is_eq else "EOD_SQUAREOFF"
             
             pt['exit_price'] = exit_p
             pt['exit_time'] = exit_time_label
@@ -4332,7 +4332,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 updated_any = True
                 
                 subject = f"⚡ [LIMIT ORDER FILLED] {trade['name']} {action} @ ₹{entry_p:,.2f} ({now_time_str})"
-                status_desc = "Active intraday stock trade running. Fixed initial Stop-Loss and 03:20 PM IST auto square-off enabled." if is_equity else "Active paper trade running. Auto-trailing SL and 11:30 PM settlement enabled."
+                status_desc = "Active intraday stock trade running. Fixed initial Stop-Loss and 03:05 PM IST auto square-off enabled." if is_equity else "Active paper trade running. Auto-trailing SL and 11:30 PM settlement enabled."
                 body = (
                     f"⚡ <b>LIMIT ORDER FILLED ON RETEST</b>\n"
                     f"📅 <i>{today_str}, {now_time_str}</i>\n"
@@ -4353,14 +4353,14 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             if is_equity:
                 # Per user instruction: For intraday stock trades, no trailing stop-loss and no fixed target capping.
                 # Keep initial stop-loss open with full breathing room throughout the session (no breakeven shift, no dynamic trailing).
-                # The trade flows continuously with the intraday trend until 03:20 PM IST EOD square-off unless stop-loss is hit.
+                # The trade flows continuously with the intraday trend until 03:05 PM IST EOD square-off unless stop-loss is hit.
                 if pt.get('initial_stop_loss') is not None:
                     stop_loss = float(pt['initial_stop_loss'])
                     pt['stop_loss'] = stop_loss
                 pt['trailing_sl_active'] = False
                 pt['target_runner_active'] = False
-                trade['eod_outcome']['badge'] = f"Trend Flow to 03:20 PM 🌊 (SL @ ₹{stop_loss:,.2f})"
-                trade['eod_outcome']['summary'] = f"Intraday stock trade active. Continuous trend flow until 03:20 PM IST EOD square-off (SL: ₹{stop_loss:,.2f}). Uncapped target."
+                trade['eod_outcome']['badge'] = f"Trend Flow to 03:05 PM 🌊 (SL @ ₹{stop_loss:,.2f})"
+                trade['eod_outcome']['summary'] = f"Intraday stock trade active. Continuous trend flow until 03:05 PM IST EOD square-off (SL: ₹{stop_loss:,.2f}). Uncapped target."
             else:
                 target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
                 if target_dist > 0:
@@ -4586,7 +4586,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         #      c) Technical structure broken (lost session VWAP support).
         entry_time_str = pt.get('entry_time')
         trade_date_str = trade.get('date', today_str)
-        # Intraday equities flow continuously until 03:20 PM IST EOD square-off (exempt from stagnation cutoffs)
+        # Intraday equities flow continuously until 03:05 PM IST EOD square-off (exempt from stagnation cutoffs)
         if not is_equity and trade_status == 'ACTIVE' and entry_time_str:
             try:
                 clean_time = entry_time_str.replace(' IST', '').strip()
@@ -4646,7 +4646,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         # TARGET HIT & UNCAPPED RUNNER MODE ACTIVATION (Commodities Only):
         # Per user instruction: For intraday stock trades, there is NO target exit.
-        # The stock trade runs continuously with the trend flow until 03:20 PM IST EOD square-off unless stop-loss is hit.
+        # The stock trade runs continuously with the trend flow until 03:05 PM IST EOD square-off unless stop-loss is hit.
         if not is_equity and calc_target is not None:
             target_reached = False
             if action == 'BUY' and (cur_p >= calc_target or (recent_high and recent_high >= calc_target) or (effective_high and effective_high >= calc_target)):
@@ -4736,11 +4736,11 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             reason = f"Stop-Loss Triggered 🛑 (Price pierced ₹{effective_low:,.2f} ≤ Stop ₹{stop_loss:,.2f} during interval and bounced to ₹{cur_p:,.2f})"
                         else:
                             reason = f"Stop-Loss Triggered 🛑 (Exit ₹{exit_p:,.2f})"
-                elif is_equity and ((now_dt.hour == 15 and now_dt.minute >= 20) or now_dt.hour >= 16 or now_dt.hour < 9):
+                elif is_equity and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
                     hit_exit = True
                     hit_eod = True
                     exit_p = cur_p
-                    reason = "Intraday EOD Square-off (03:20 PM) ⏰"
+                    reason = "Intraday EOD Square-off (03:05 PM) ⏰"
 
             elif action == 'SELL':
                 if is_trailing:
@@ -4768,11 +4768,11 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             reason = f"Stop-Loss Triggered 🛑 (Price spiked to ₹{effective_high:,.2f} ≥ Stop ₹{stop_loss:,.2f} during interval and pulled back to ₹{cur_p:,.2f})"
                         else:
                             reason = f"Stop-Loss Triggered 🛑 (Exit ₹{exit_p:,.2f})"
-                elif is_equity and ((now_dt.hour == 15 and now_dt.minute >= 20) or now_dt.hour >= 16 or now_dt.hour < 9):
+                elif is_equity and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
                     hit_exit = True
                     hit_eod = True
                     exit_p = cur_p
-                    reason = "Intraday EOD Square-off (03:20 PM) ⏰"
+                    reason = "Intraday EOD Square-off (03:05 PM) ⏰"
 
         if hit_exit or hit_stagnation or hit_eod:
             # If trade exited in the same check cycle as target milestone, remove redundant milestone alert
@@ -5960,11 +5960,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     # PART 2: REAL-TIME NIFTY 100 (NIFTY 50 + MIDCAP 50) CONTINUOUS SCANNER (Phase 1 & Phase 2)
     # Active Window: Mon-Fri, 09:30 AM to 02:45 PM IST
     # Strictly enforces 02:45 PM IST hard cutoff for any new stock or stock future entries.
-    # New intraday entries after 02:45 PM are prohibited since brokers auto square-off MIS orders by 03:15-03:20 PM.
-    # Sized <= ₹3,000 risk (1% of ₹3L Trading pool) with 03:20 PM EOD square-off
+    # New intraday entries after 02:30 PM are prohibited since brokers auto square-off MIS orders by 03:05 PM.
+    # Sized <= ₹3,000 risk (1% of ₹3L Trading pool) with 03:05 PM EOD square-off
     # =========================================================================
     ENABLE_EQUITY_DERIVATIVES_SCANNER = os.environ.get('ENABLE_EQUITY_SCANNER', 'true').lower() in ['true', '1', 'yes']
-    is_equity_window = ((hour == 9 and minute >= 30) or (10 <= hour < 14) or (hour == 14 and minute <= 45))
+    is_equity_window = ((hour == 9 and minute >= 30) or (10 <= hour < 14) or (hour == 14 and minute <= 30))
     cur_equity_positions = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
     cur_stock_futures_positions = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
 
@@ -6426,7 +6426,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                     "time_6pm": now_time_str,
                                                     "time_validation": now_time_str,
                                                     "time_615": now_time_str,
-                                                    "time_exit": "03:25 PM IST",
+                                                    "time_exit": "03:05 PM IST",
                                                     "symbol": fut_sym,
                                                     "name": sfc['name'],
                                                     "lot_size": fut_lot,
@@ -6461,7 +6461,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                         "entry_price": fut_entry_p,
                                                         "entry_time": now_time_str,
                                                         "exit_price": fut_entry_p,
-                                                        "exit_time": "03:25 PM IST",
+                                                        "exit_time": "03:05 PM IST",
                                                         "pnl_points": 0.0,
                                                         "pnl_inr": 0.0,
                                                         "status": "STAND_ASIDE",
@@ -6509,7 +6509,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                 "time_6pm": now_time_str,
                                                 "time_validation": now_time_str,
                                                 "time_615": now_time_str,
-                                                "time_exit": "03:25 PM IST",
+                                                "time_exit": "03:05 PM IST",
                                                 "symbol": fut_sym,
                                                 "name": sfc['name'],
                                                 "lot_size": fut_lot,
@@ -6582,7 +6582,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                 f"• <b>Stop-Loss</b>: <b>₹{fut_sl:,.2f}</b> (Max loss strictly ₹{round(fut_risk_per_share * fut_lot, 2):,.2f} <= ₹{MAX_LOSS_PER_TRADE_INR:,.0f})\n"
                                                 f"• <b>Target (2.0R)</b>: <b>₹{fut_tgt:,.2f}</b>\n"
                                                 f"• <b>Contract Value</b>: ₹{fut_entry_p * fut_lot:,.2f} (Margin Required: ₹{fut_margin_req:,.2f})\n"
-                                                f"• <b>Auto Square-off</b>: Strict 03:25 PM IST EOD flat exit\n\n"
+                                                f"• <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit\n\n"
                                                 f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
                                             )
                                             entry_obj["entry_alert"] = {'subject': subject, 'body': body}
@@ -6687,7 +6687,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             "time_6pm": now_time_str,
                             "time_validation": now_time_str,
                             "time_615": now_time_str,
-                            "time_exit": "03:25 PM IST",
+                            "time_exit": "03:05 PM IST",
                             "symbol": sym,
                             "name": name,
                             "lot_size": eq_shares,
@@ -6760,7 +6760,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             f"• <b>Stop-Loss</b>: <b>₹{eq_sl:,.2f}</b> (Risk at stop: ₹{round(risk_per_share * eq_shares, 2):,.2f})\n"
                             f"• <b>Target (2.0R)</b>: <b>₹{eq_tgt:,.2f}</b>\n"
                             f"• <b>Position Value</b>: ₹{cur_p * eq_shares:,.2f} (MIS Margin Blocked: ₹{round(cur_p * eq_shares * 0.20, 2):,.2f} / ₹50k pool | Slot: ₹10k)\n"
-                            f"• <b>Auto Square-off</b>: Strict 03:25 PM IST EOD flat exit (Zero overnight risk)\n\n"
+                            f"• <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n"
                             f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
                         )
                         entry_obj["entry_alert"] = {'subject': subject, 'body': body}
@@ -6791,10 +6791,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
 
 def square_off_intraday_equity_trades(checker=None, alerter=None):
     """
-    Called at 03:20 PM IST (15:20 - 15:35 IST window) on trading days.
+    Called at 03:05 PM IST (15:05 - 15:35 IST window) on trading days.
     Executes mandatory square-off for all active intraday equity and stock futures trades
     (MIS intraday and F&O intraday positions).
-    Settles final P&L, sets exit_trigger="INTRADAY_320_SQUAREOFF", status="CLOSED", and releases margin.
+    Settles final P&L, sets exit_trigger="INTRADAY_305_SQUAREOFF", status="CLOSED", and releases margin.
     """
     tracker = load_tracker()
     trades = tracker.get('trades', [])
@@ -6813,7 +6813,7 @@ def square_off_intraday_equity_trades(checker=None, alerter=None):
     if not active_equity_trades:
         return False
 
-    print(f"Executing 03:20 PM IST Intraday Square-off for {len(active_equity_trades)} active equity positions...")
+    print(f"Executing 03:05 PM IST Intraday Square-off for {len(active_equity_trades)} active equity positions...")
 
     # Load latest prices from nifty scanner or fallback
     nifty_prices = {}
@@ -6846,7 +6846,7 @@ def square_off_intraday_equity_trades(checker=None, alerter=None):
                 if not hist_1m.empty:
                     cur_p = round(float(hist_1m['Close'].iloc[-1]), 2)
         except Exception as e:
-            print(f"Warning: Could not fetch live yfinance price for 03:20 square-off {sym}: {e}")
+            print(f"Warning: Could not fetch live yfinance price for 03:05 square-off {sym}: {e}")
         
         action = pt.get('action', 'BUY')
         qty = pt.get('quantity') or trade.get('lot_size') or 1
@@ -6866,8 +6866,8 @@ def square_off_intraday_equity_trades(checker=None, alerter=None):
         pnl_inr = net_pnl_inr
         
         pt['exit_price'] = cur_p
-        pt['exit_time'] = "03:20 PM IST"
-        pt['exit_trigger'] = "INTRADAY_320_SQUAREOFF"
+        pt['exit_time'] = "03:05 PM IST"
+        pt['exit_trigger'] = "INTRADAY_305_SQUAREOFF"
         pt['pnl_points'] = round(pts, 2)
         pt['gross_pnl_inr'] = gross_pnl_inr
         pt['charges'] = charges
@@ -6876,18 +6876,18 @@ def square_off_intraday_equity_trades(checker=None, alerter=None):
         pt['status'] = "CLOSED"
         
         is_correct = gross_pnl_inr > 0
-        trade['time_exit'] = "03:20 PM IST"
+        trade['time_exit'] = "03:05 PM IST"
         eod = trade.setdefault('eod_outcome', {})
         eod['session_close'] = cur_p
-        eod['exit_time'] = "03:20 PM IST"
-        eod['exit_trigger'] = "INTRADAY_320_SQUAREOFF"
+        eod['exit_time'] = "03:05 PM IST"
+        eod['exit_trigger'] = "INTRADAY_305_SQUAREOFF"
         eod['outcome'] = "CORRECT" if net_pnl_inr > 0 else ("WRONG" if net_pnl_inr < 0 else "PROTECTED")
-        eod['badge'] = "Intraday Exit (03:20 PM)"
+        eod['badge'] = "Intraday Exit (03:05 PM)"
         eod['gross_pnl_inr'] = gross_pnl_inr
         eod['charges'] = charges
         eod['net_pnl_inr'] = net_pnl_inr
         eod['pnl_display'] = f"{'+' if pnl_inr >= 0 else ''}₹{pnl_inr:,.2f}"
-        eod['summary'] = f"Intraday 03:20 PM square-off executed. Entry: ₹{entry_p:,.2f} -> Exit: ₹{cur_p:,.2f} ({pts:+.2f} pts | Gross: {'+' if gross_pnl_inr >= 0 else ''}₹{gross_pnl_inr:,.2f} | Dhan: -₹{charges['total_charges']:,.2f} | Net: {'+' if pnl_inr >= 0 else ''}₹{pnl_inr:,.2f}). Margin released."
+        eod['summary'] = f"Intraday 03:05 PM square-off executed. Entry: ₹{entry_p:,.2f} -> Exit: ₹{cur_p:,.2f} ({pts:+.2f} pts | Gross: {'+' if gross_pnl_inr >= 0 else ''}₹{gross_pnl_inr:,.2f} | Dhan: -₹{charges['total_charges']:,.2f} | Net: {'+' if pnl_inr >= 0 else ''}₹{pnl_inr:,.2f}). Margin released."
         
         summary_lines.append(
             f"• <b>{trade['name']} ({action})</b>: Entry ₹{entry_p:,.2f} ➔ Exit ₹{cur_p:,.2f} | Gross: <b>{'+' if gross_pnl_inr >= 0 else ''}₹{gross_pnl_inr:,.2f}</b> | Dhan: -₹{charges['total_charges']:,.2f} | Net P&L: <b>{'+' if pnl_inr >= 0 else ''}₹{pnl_inr:,.2f}</b>"
@@ -6898,13 +6898,13 @@ def square_off_intraday_equity_trades(checker=None, alerter=None):
     if alerter and summary_lines:
         try:
             body = (
-                f"⏱️ <b>NSE INTRADAY 03:20 PM SQUARE-OFF COMPLETED</b>\n"
+                f"⏱️ <b>NSE INTRADAY 03:05 PM SQUARE-OFF COMPLETED</b>\n"
                 f"📅 <i>{today_str}</i>\n\n"
                 + "\n".join(summary_lines)
             )
-            alerter.send_alert("⏱️ NSE 03:20 PM Intraday Square-off Settled", body)
+            alerter.send_alert("⏱️ NSE 03:05 PM Intraday Square-off Settled", body)
         except Exception as e:
-            print(f"Error dispatching 3:20 PM alert: {e}")
+            print(f"Error dispatching 3:05 PM alert: {e}")
 
     return True
 
@@ -7028,8 +7028,8 @@ def exit_and_evaluate_eod_trades(checker, alerter):
         total_day_pnl += pnl_inr
         
         timing = get_us_aligned_session_times(now_dt)
-        exit_time_label = "03:20 PM IST" if is_eq else timing["eod_str"]
-        exit_trigger = "INTRADAY_320_SQUAREOFF" if is_eq else "EOD_SQUAREOFF"
+        exit_time_label = "03:05 PM IST" if is_eq else timing["eod_str"]
+        exit_trigger = "INTRADAY_305_SQUAREOFF" if is_eq else "EOD_SQUAREOFF"
         
         pt['exit_price'] = close_p
         pt['exit_time'] = exit_time_label

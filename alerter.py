@@ -219,6 +219,7 @@ class EmailAlerter:
                 return False
 
         square_off_signatures = [
+            "03:05 PM SQUARE-OFF",
             "03:20 PM SQUARE-OFF",
             "INTRADAY SQUARE-OFF",
             "EOD SQUARE-OFF",
