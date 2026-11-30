@@ -1,5 +1,5 @@
 {
-  "last_updated": "30 Nov 2026, 09:13 AM IST",
+  "last_updated": "30 Nov 2026, 09:15 AM IST",
   "starting_cash_inr": 300000.0,
   "summary": {
     "total_investments_count": 15,
@@ -19,30 +19,30 @@
     "stop_loss_hit_count": 0
   },
   "today_pick": {
-    "id": "STOCK-INV-20261127-BSE",
-    "date": "27 Nov 2026",
-    "time": "27 Nov 2026, 09:40 AM IST",
-    "symbol": "BSE.NS",
-    "name": "BSE",
-    "full_name": "BSE Ltd.",
-    "sector": "Finance",
-    "cap_category": "Large Cap",
-    "entry_price": 3996.2,
+    "id": "STOCK-INV-20261130-NYKAA",
+    "date": "30 Nov 2026",
+    "time": "30 Nov 2026, 09:15 AM IST",
+    "symbol": "NYKAA.NS",
+    "name": "NYKAA",
+    "full_name": "FSN E-Commerce Ventures Ltd.",
+    "sector": "Retail Trade",
+    "cap_category": "Mid Cap",
+    "entry_price": 350.65,
     "shares": 0,
     "invested_value": 0.0,
     "variance_from_30k": -30000.0,
-    "current_price": 3996.2,
+    "current_price": 350.65,
     "current_value": 0.0,
     "pnl_inr": 0.0,
     "pnl_pct": 0.0,
     "stop_loss": null,
     "stop_loss_note": "No Stop Loss (100% Cash Delivery - Hold for Target)",
-    "target_1": 5164.82,
-    "target_2": 4446.8,
-    "potential_upside_t1": 29.2,
-    "potential_upside_t2": 11.3,
+    "target_1": 385.37,
+    "target_2": 368.3,
+    "potential_upside_t1": 9.9,
+    "potential_upside_t2": 5.0,
     "risk_pct": null,
-    "win_probability": 81,
+    "win_probability": 85,
     "time_machine": {
       "replays": 3000,
       "passed": true,
@@ -53,8 +53,8 @@
       "p_neither_pct": 100.0,
       "resolved_win_rate_pct": 50.0,
       "expected_r": 0.0,
-      "target_r": 1.95,
-      "sample_bars": 661,
+      "target_r": 0.66,
+      "sample_bars": 656,
       "summary": "3,000 Replays: 0.0% Target | 0.0% Stop | Expected: +0.00R (Movement Opportunity \ud83d\udfe2 (Risk Accepted))"
     },
     "multi_agent_consensus": {
@@ -64,19 +64,19 @@
       "badge": "Quant Golden Cross \u2b50",
       "raw_result": {
         "success": false,
-        "symbol": "BSE.NS",
+        "symbol": "NYKAA.NS",
         "error": "1 validation error for NormalizedChatGoogleGenerativeAI\n  Value error, API key required for Gemini Developer API. Provide api_key parameter or set GOOGLE_API_KEY/GEMINI_API_KEY environment variable. [type=value_error, input_value={'model': 'gemini-3.8-fla...': {}, 'base_url': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
       }
     },
-    "rsi": 70.0,
-    "discount_pct": 10.13,
-    "ema_50": 3605.28,
-    "ema_200": 3375.17,
+    "rsi": 49.2,
+    "discount_pct": 4.79,
+    "ema_50": 345.58,
+    "ema_200": 309.19,
     "crossover_status": "Golden Cross Active \ud83c\udf1f",
     "action": "WATCHLIST / HERO SETUP (Display Only - Insufficient Cash)",
-    "rationale": "50 EMA > 200 EMA Golden Cross confirmed",
+    "rationale": "50 EMA > 200 EMA Golden Cross confirmed; Price testing lower Bollinger Band mean-reversion floor",
     "status": "SIGNAL_ONLY",
-    "execution_note": "Display Only: 0 Shares Purchased (Portfolio Fully Deployed - Cash < \u20b95,000 Threshold)",
+    "execution_note": "Display Only: 0 Shares Purchased (Available Cash \u20b9364.36 < Minimum \u20b95,000.00 Threshold)",
     "exit_price": null,
     "exit_time": null,
     "exit_trigger": null
@@ -908,5 +908,5 @@
       "stop_loss_note": "No Stop Loss (100% Cash Delivery - Hold for Target)"
     }
   ],
-  "last_evaluated_date": "27 Nov 2026"
+  "last_evaluated_date": "30 Nov 2026"
 }
