@@ -106,8 +106,8 @@
         "entry_time": "10:01 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2.0,
-        "pnl_inr": 30.0,
+        "pnl_points": 1.1,
+        "pnl_inr": 16.5,
         "status": "ACTIVE",
         "target": 3195.16,
         "stop_loss": 3130.33,
@@ -134,8 +134,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 3161.8,
-        "change_pct": 0.06
+        "current_price": 3160.9,
+        "change_pct": 0.03
       }
     },
     {
@@ -242,8 +242,8 @@
         "entry_time": "09:33 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -1.9,
-        "pnl_inr": -271.7,
+        "pnl_points": -1.95,
+        "pnl_inr": -278.85,
         "status": "ACTIVE",
         "target": 370.68,
         "stop_loss": 362.65,
@@ -270,8 +270,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 364.4,
-        "change_pct": -0.52
+        "current_price": 364.35,
+        "change_pct": -0.53
       }
     },
     {
@@ -378,8 +378,8 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 7.7,
-        "pnl_inr": 238.7,
+        "pnl_points": 6.8,
+        "pnl_inr": 210.8,
         "status": "ACTIVE",
         "target": 1653.31,
         "stop_loss": 1603.79,
@@ -406,8 +406,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1634.0,
-        "change_pct": 0.47
+        "current_price": 1633.1,
+        "change_pct": 0.42
       }
     },
     {
@@ -514,8 +514,8 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 11.7,
-        "pnl_inr": 421.2,
+        "pnl_points": 8.7,
+        "pnl_inr": 313.2,
         "status": "ACTIVE",
         "target": 1417.42,
         "stop_loss": 1385.85,
@@ -542,8 +542,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1411.9,
-        "change_pct": 0.84
+        "current_price": 1408.9,
+        "change_pct": 0.62
       }
     },
     {
@@ -651,15 +651,15 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -93.0,
-        "pnl_inr": -4650.0,
+        "pnl_points": -100.0,
+        "pnl_inr": -5000.0,
         "status": "ACTIVE",
         "target": 12924.02,
         "stop_loss": 12670.98,
         "initial_stop_loss": 12670.98,
         "original_sl": 12670.98,
         "peak_high": 12826.0,
-        "trough_low": 12692.0,
+        "trough_low": 12686.0,
         "margin_required_inr": 127540.0,
         "product_type": "NRML_FUTURES",
         "trailing_sl_active": false,
@@ -679,8 +679,205 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 12693.0,
-        "change_pct": -0.73
+        "current_price": 12686.0,
+        "change_pct": -0.78
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-0900-ZINCMINI",
+      "date": "30 Nov 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Ignition Volatility Coil (Trend-Aligned))",
+      "time_trigger": "09:00 AM IST",
+      "time_6pm": "09:00 AM IST",
+      "time_validation": "09:00 AM IST",
+      "time_615": "09:00 AM IST",
+      "time_exit": "09:15 AM IST",
+      "holding_type": "INTRADAY",
+      "is_swing_trade": false,
+      "confluence_score": null,
+      "target_1": null,
+      "target_2": 347.59,
+      "symbol": "ZINCMINI",
+      "name": "Zinc Mini",
+      "lot_size": 2000,
+      "event_context": "Indicator Confluence: Pre-Ignition Volatility Coil (Trend-Aligned)",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 35.4, RSI: 37.7). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 35.4,
+        "rsi": 37.7,
+        "change_pct": 1.61,
+        "bb_width_pct": 9.38,
+        "daily_vol_pct": 2.35,
+        "close": 366.5,
+        "ema50": 383.47295375177004,
+        "ema200": 383.47295375177004
+      },
+      "time_machine": {
+        "replays": 1000,
+        "passed": true,
+        "verdict": "PARAMETRIC_STATISTICAL_PASS",
+        "verdict_text": "Statistically Favorable \ud83c\udfaf (Parametric)",
+        "p_target_pct": 25.7,
+        "p_stop_pct": 55.7,
+        "p_neither_pct": 18.6,
+        "resolved_win_rate": 31.6,
+        "resolved_win_rate_pct": 31.6,
+        "expected_r": 1.062,
+        "target_r": 6.3,
+        "sample_bars": 0,
+        "summary": "Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 6.3,
+        "loss_at_stop_inr": 6000.0,
+        "potential_gain_inr": 37820.0,
+        "broker": "Dhan",
+        "est_charges_inr": 173.49,
+        "net_loss_at_stop_inr": 6173.49
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9366.50",
+        "rationale": "Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown. Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R",
+        "reference_price": 366.5,
+        "stop_loss": 369.5,
+        "target": 347.59,
+        "target_1": null,
+        "target_2": 347.59,
+        "original_stop_loss": 369.5,
+        "original_target": 347.59
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 366.5,
+        "action_taken": "Entered SELL 2000 units @ \u20b9366.50",
+        "detail": "Pre-Ignition Volatility Coil (Trend-Aligned): Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown. | Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 2000,
+        "entry_price": 366.5,
+        "entry_time": "09:00 AM IST",
+        "exit_price": 369.5,
+        "exit_time": "09:15 AM IST",
+        "pnl_points": -3.0,
+        "pnl_inr": -6173.49,
+        "status": "CLOSED",
+        "margin_required_inr": 69268.5,
+        "holding_type": "INTRADAY",
+        "target": 347.59,
+        "target_1": null,
+        "target_2": 347.59,
+        "breakeven_active": false,
+        "stop_loss": 369.5,
+        "initial_stop_loss": 369.5,
+        "original_sl": 369.5,
+        "peak_high": 369.55,
+        "trough_low": 366.5,
+        "entry_day_high": 366.5,
+        "entry_day_low": 366.5,
+        "live_broker_order": {
+          "status": "REJECTED",
+          "reason": {
+            "error_code": "DH-901",
+            "error_type": "Invalid_Authentication",
+            "error_message": "Client ID or user generated access token is invalid or expired."
+          },
+          "dhan_response": {
+            "status": "failure",
+            "remarks": {
+              "error_code": "DH-901",
+              "error_type": "Invalid_Authentication",
+              "error_message": "Client ID or user generated access token is invalid or expired."
+            },
+            "data": ""
+          }
+        },
+        "gross_pnl_inr": -6000.0,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "COMMODITY_FUTURES",
+          "buy_turnover": 739000.0,
+          "sell_turnover": 733000.0,
+          "total_turnover": 1472000.0,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 73.3,
+          "exchange_charges": 30.91,
+          "sebi_charges": 1.47,
+          "stamp_duty": 14.78,
+          "gst": 13.03,
+          "dp_charges": 0.0,
+          "total_charges": 173.49,
+          "gross_pnl": -6000.0,
+          "net_pnl": -6173.49,
+          "summary_text": "Gross: \u20b9-6,000.00 | Dhan Charges: -\u20b9173.49 (Brok \u20b940.00 + Taxes \u20b9133.49) | Net: \u20b9-6,173.49"
+        },
+        "net_pnl_inr": -6173.49,
+        "exit_trigger": "STOP_LOSS_HIT"
+      },
+      "eod_outcome": {
+        "session_close": 369.5,
+        "circuit_limit": null,
+        "outcome": "WRONG",
+        "badge": "Stop Loss Hit \ud83d\uded1 (09:15 AM IST)",
+        "pnl_display": "\u20b9-6,173.49",
+        "summary": "Stop-Loss Triggered \ud83d\uded1 (Exit \u20b9369.50) at 09:15 AM IST. Entry: \u20b9366.50 -> Exit: \u20b9369.50 (Gross: \u20b9-6,000.00 | Dhan: -\u20b9173.49 | Net: \u20b9-6,173.49).",
+        "exit_time": "09:15 AM IST",
+        "exit_trigger": "STOP_LOSS_HIT",
+        "gross_pnl_inr": -6000.0,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "COMMODITY_FUTURES",
+          "buy_turnover": 739000.0,
+          "sell_turnover": 733000.0,
+          "total_turnover": 1472000.0,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 73.3,
+          "exchange_charges": 30.91,
+          "sebi_charges": 1.47,
+          "stamp_duty": 14.78,
+          "gst": 13.03,
+          "dp_charges": 0.0,
+          "total_charges": 173.49,
+          "gross_pnl": -6000.0,
+          "net_pnl": -6173.49,
+          "summary_text": "Gross: \u20b9-6,000.00 | Dhan Charges: -\u20b9173.49 (Brok \u20b940.00 + Taxes \u20b9133.49) | Net: \u20b9-6,173.49"
+        },
+        "net_pnl_inr": -6173.49
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Zinc Mini SELL @ \u20b9366.50 (09:00 AM IST)",
+        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>30 Nov 2026, 09:00 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Zinc Mini (ZINCMINI)\n\u2022 <b>Signal</b>: <b>SELL 2000 units @ \u20b9366.50</b>\n\u2022 <b>Setup</b>: Pre-Ignition Volatility Coil (Trend-Aligned)\n\u2022 <b>Technical Rationale</b>: Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>25.7% Win Prob | +1.06R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9369.50 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9347.59 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: Trend Runner Mode\n\u2022 <b>Capital Sizing</b>: \u20b91,50,000 Margin Allocated (Split into 2 concurrent trades on \u20b93 Lakhs capital)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+      },
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 369.55,
+        "change_pct": 0.83
       }
     },
     {
@@ -14177,26 +14374,26 @@
   ],
   "last_updated": "30 Nov 2026, 10:21 AM IST",
   "summary": {
-    "total_signals": 210,
-    "executed_count": 31,
+    "total_signals": 211,
+    "executed_count": 32,
     "correct_count": 12,
-    "wrong_count": 14,
+    "wrong_count": 15,
     "protected_count": 179,
-    "win_rate_pct": 46.2,
+    "win_rate_pct": 44.4,
     "broker": "Dhan",
-    "total_gross_pnl_inr": -4558.34,
-    "total_charges_inr": 2784.73,
-    "total_pnl_inr": -7343.07,
-    "commodity_pnl_inr": -9813.58,
+    "total_gross_pnl_inr": -10558.34,
+    "total_charges_inr": 2958.22,
+    "total_pnl_inr": -13516.56,
+    "commodity_pnl_inr": -15987.07,
     "intraday_pnl_inr": 2470.51,
     "intraday_booked_profit_inr": 2470.51,
     "intraday_pool_balance_inr": 52470.51,
-    "avg_trade_pnl_inr": -236.87,
+    "avg_trade_pnl_inr": -422.39,
     "active_trades_count": 5,
     "starting_cash_inr": 300000.0,
-    "current_cash_inr": 292656.93,
+    "current_cash_inr": 286483.44,
     "used_margin_inr": 167660.08,
-    "available_cash_inr": 124996.85,
-    "net_worth_inr": 292656.93
+    "available_cash_inr": 118823.36,
+    "net_worth_inr": 286483.44
   }
 }
