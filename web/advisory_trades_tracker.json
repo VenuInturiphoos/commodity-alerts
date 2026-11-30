@@ -3,6 +3,104 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-30Nov2026-2100-GOLD",
+      "date": "30 Nov 2026",
+      "session_name": "Evening Review (09:00)",
+      "time_trigger": "09:00 PM IST",
+      "time_6pm": "09:00 PM IST",
+      "time_validation": "09:15 PM IST",
+      "time_615": "09:15 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "GOLDTEN",
+      "name": "Gold Ten (Micro)",
+      "lot_size": 0,
+      "event_context": "Counter-Trend Knife-Catching Guard",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / TREND GUARD",
+        "rationale": "Dumping into Lower Circuit (-1.17%): Intraday Bearish Session Momentum: Price (\u20b9125,900.0) trading below VWAP (\u20b9126,570.2) and Day Open (\u20b9128,000.0) with downward expansion (-1.17%).. Knife-catching prohibited.",
+        "reference_price": 125900.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "STAND_ASIDE_CONFIRMED",
+        "price_615": 125900.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Dumping into Lower Circuit (-1.17%): Intraday Bearish Session Momentum: Price (\u20b9125,900.0) trading below VWAP (\u20b9126,570.2) and Day Open (\u20b9128,000.0) with downward expansion (-1.17%).. Knife-catching prohibited."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:00 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": 123571.21,
+        "outcome": "PROTECTED",
+        "badge": "Direction Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Protected)",
+        "summary": "Stood aside: Dumping into Lower Circuit (-1.17%): Intraday Bearish Session Momentum: Price (\u20b9125,900.0) trading below VWAP (\u20b9126,570.2) and Day Open (\u20b9128,000.0) with downward expansion (-1.17%).. Knife-catching prohibited."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-2100-SILVER",
+      "date": "30 Nov 2026",
+      "session_name": "Evening Review (09:00)",
+      "time_trigger": "09:00 PM IST",
+      "time_6pm": "09:00 PM IST",
+      "time_validation": "09:15 PM IST",
+      "time_615": "09:15 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "SILVERMIC",
+      "name": "Silver Micro",
+      "lot_size": 0,
+      "event_context": "Counter-Trend Knife-Catching Guard",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / TREND GUARD",
+        "rationale": "Dumping into Lower Circuit (-2.45%): Intraday Bearish Session Momentum: Price (\u20b9154,335.0) trading below VWAP (\u20b9156,461.6) and Day Open (\u20b9159,240.0) with downward expansion (-1.55%).. Knife-catching prohibited.",
+        "reference_price": 154335.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "STAND_ASIDE_CONFIRMED",
+        "price_615": 154335.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Dumping into Lower Circuit (-2.45%): Intraday Bearish Session Momentum: Price (\u20b9154,335.0) trading below VWAP (\u20b9156,461.6) and Day Open (\u20b9159,240.0) with downward expansion (-1.55%).. Knife-catching prohibited."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:00 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": 151887.36,
+        "outcome": "PROTECTED",
+        "badge": "Direction Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Protected)",
+        "summary": "Stood aside: Dumping into Lower Circuit (-2.45%): Intraday Bearish Session Momentum: Price (\u20b9154,335.0) trading below VWAP (\u20b9156,461.6) and Day Open (\u20b9159,240.0) with downward expansion (-1.55%).. Knife-catching prohibited."
+      }
+    },
+    {
       "id": "ADV-30Nov2026-1900-GOLDTEN",
       "date": "30 Nov 2026",
       "session_name": "US Pit Open (07:00)",
@@ -15191,13 +15289,13 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 07:25 PM IST",
+  "last_updated": "30 Nov 2026, 09:01 PM IST",
   "summary": {
-    "total_signals": 221,
+    "total_signals": 223,
     "executed_count": 33,
     "correct_count": 17,
     "wrong_count": 14,
-    "protected_count": 188,
+    "protected_count": 190,
     "win_rate_pct": 54.8,
     "broker": "Dhan",
     "total_gross_pnl_inr": -3484.84,
