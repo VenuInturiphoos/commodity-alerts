@@ -1,10 +1,10 @@
 {
-  "last_updated": "30 Nov 2026, 09:15 AM IST",
+  "last_updated": "30 Nov 2026, 09:34 AM IST",
   "account_email": "venu.photos1@gmail.com",
   "starting_cash_inr": 300000.0,
   "summary": {
-    "total_signals": 213,
-    "executed_count": 27,
+    "total_signals": 214,
+    "executed_count": 28,
     "correct_count": 12,
     "wrong_count": 15,
     "protected_count": 186,
@@ -17,15 +17,145 @@
     "intraday_pnl_inr": 2470.51,
     "intraday_booked_profit_inr": 2470.51,
     "intraday_pool_balance_inr": 52470.51,
-    "avg_trade_pnl_inr": -500.61,
-    "active_trades_count": 0,
+    "avg_trade_pnl_inr": -482.73,
+    "active_trades_count": 1,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 286483.44,
-    "used_margin_inr": 0,
-    "available_cash_inr": 286483.44,
+    "used_margin_inr": 10476.18,
+    "available_cash_inr": 276007.26,
     "net_worth_inr": 286483.44
   },
   "trades": [
+    {
+      "id": "ADV-30Nov2026-0933-FEDERALBNK",
+      "date": "30 Nov 2026",
+      "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
+      "time_trigger": "09:33 AM IST",
+      "time_6pm": "09:33 AM IST",
+      "time_validation": "09:33 AM IST",
+      "time_615": "09:33 AM IST",
+      "time_exit": "03:25 PM IST",
+      "symbol": "FEDERALBNK.NS",
+      "name": "Federal Bank Ltd. (India)",
+      "lot_size": 143,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: 20-Day / High-Beta Volatility Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 20.0, RSI: 60.6). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 20.0,
+        "rsi": 60.6,
+        "change_pct": 0.0,
+        "bb_width_pct": 13.4,
+        "daily_vol_pct": 1.5,
+        "close": 366.3,
+        "ema50": 347.61,
+        "ema200": 318.44
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 39.0,
+        "p_stop_pct": 39.9,
+        "p_neither_pct": 21.1,
+        "resolved_win_rate_pct": 49.4,
+        "expected_r": 0.069,
+        "target_r": 1.2,
+        "sample_bars": 659,
+        "summary": "3,000 Replays: 39.0% Target | 39.9% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 521.95,
+        "potential_gain_inr": 626.34,
+        "broker": "Dhan",
+        "est_charges_inr": 55.2,
+        "net_loss_at_stop_inr": 577.15
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKOUT_CONFIRMED",
+        "reason": "ORB BUY Confirmed: Solid bar close \u20b9366.30 breaking above range high \u20b9366.70 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY @ \u20b9366.30",
+        "rationale": "High-Beta breakout momentum (Chg: +1.75%) with healthy RSI (60.6) holding above VWAP. Sized with realistic intraday 1.2R target. 3,000 Replays: 39.0% Target | 39.9% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 366.3,
+        "stop_loss": 362.65,
+        "target": 370.68
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 366.3,
+        "action_taken": "Entered BUY 143 shares @ \u20b9366.30",
+        "detail": "20-Day / High-Beta Volatility Breakout: High-Beta breakout momentum (Chg: +1.75%) with healthy RSI (60.6) holding above VWAP. Sized with realistic intraday 1.2R target. | 3,000 Replays: 39.0% Target | 39.9% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 143,
+        "entry_price": 366.3,
+        "entry_time": "09:33 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 370.68,
+        "stop_loss": 362.65,
+        "initial_stop_loss": 362.65,
+        "original_sl": 362.65,
+        "peak_high": 366.3,
+        "trough_low": 366.3,
+        "margin_required_inr": 10476.18,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "20-Day / High-Beta Volatility Breakout active: BUY @ \u20b9366.30 (Target: \u20b9370.68, SL: \u20b9362.65) | 3,000 Replays: 39.0% Target | 39.9% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Federal Bank Ltd. (India) BUY @ \u20b9366.30 (09:33 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>30 Nov 2026, 09:33 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Federal Bank Ltd. (India) (FEDERALBNK)</b>\n\u2022 <b>Signal</b>: <b>BUY 143 shares @ \u20b9366.30</b>\n\u2022 <b>Setup</b>: 20-Day / High-Beta Volatility Breakout\n\u2022 <b>Technical Rationale</b>: High-Beta breakout momentum (Chg: +1.75%) with healthy RSI (60.6) holding above VWAP. Sized with realistic intraday 1.2R target.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>39.0% Win Prob | +0.07R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9362.65</b> (Risk at stop: \u20b9521.95)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9370.68</b>\n\u2022 <b>Position Value</b>: \u20b952,380.90 (MIS Margin Blocked: \u20b910,476.18 / \u20b950k pool | Slot: \u20b910k)\n\u2022 <b>Auto Square-off</b>: Strict 03:25 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
     {
       "id": "ADV-30Nov2026-0901-GOLDTEN",
       "date": "30 Nov 2026",
