@@ -3,6 +3,447 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-30Nov2026-1330-GOLDTEN",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "GOLDTEN",
+      "name": "Gold Ten (Micro)",
+      "lot_size": 1,
+      "event_context": "Hard Risk Stop Guard (No Choked Stops)",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / HARD RISK STOP",
+        "rationale": "Reward:Risk ratio 0.44 is below minimum requirement of 1.1R (Risk: 3869.8 pts, Reward: 1699.2 pts).",
+        "reference_price": 126884.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "HARD_RISK_STAND_ASIDE",
+        "price_615": 126884.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Reward:Risk ratio 0.44 is below minimum requirement of 1.1R (Risk: 3869.8 pts, Reward: 1699.2 pts)."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Risk Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside: Reward:Risk ratio 0.44 is below minimum requirement of 1.1R (Risk: 3869.8 pts, Reward: 1699.2 pts)."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-SILVERMIC",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "SILVERMIC",
+      "name": "Silver Micro",
+      "lot_size": 1,
+      "event_context": "Range-Bound Asian Range [\u20b9158,056.00 \u2013 \u20b9161,258.00]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9158,056.00 \u2013 \u20b9161,258.00]. Standing aside awaiting range breakout.",
+        "reference_price": 158303.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 158303.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-CRUDEOILM",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "CRUDEOILM",
+      "name": "Crude Oil Mini",
+      "lot_size": 10,
+      "event_context": "Range-Bound Asian Range [\u20b97,750.00 \u2013 \u20b97,850.00]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b97,750.00 \u2013 \u20b97,850.00]. Standing aside awaiting range breakout.",
+        "reference_price": 7801.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 7801.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-NATURALGASM",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "NATURALGASM",
+      "name": "Natural Gas Mini",
+      "lot_size": 250,
+      "event_context": "Range-Bound Asian Range [\u20b9318.60 \u2013 \u20b9327.50]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9318.60 \u2013 \u20b9327.50]. Standing aside awaiting range breakout.",
+        "reference_price": 320.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 320.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-COPPERM",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "COPPERM",
+      "name": "Copper Mini",
+      "lot_size": 1000,
+      "event_context": "Range-Bound Asian Range [\u20b91,163.25 \u2013 \u20b91,176.60]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b91,163.25 \u2013 \u20b91,176.60]. Standing aside awaiting range breakout.",
+        "reference_price": 1166.05,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 1166.05,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-ZINCMINI",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ZINCMINI",
+      "name": "Zinc Mini",
+      "lot_size": 1000,
+      "event_context": "Range-Bound Asian Range [\u20b9365.25 \u2013 \u20b9369.95]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9365.25 \u2013 \u20b9369.95]. Standing aside awaiting range breakout.",
+        "reference_price": 366.4,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 366.4,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-ALUMINI",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ALUMINI",
+      "name": "Aluminium Mini",
+      "lot_size": 1000,
+      "event_context": "Range-Bound Asian Range [\u20b9300.85 \u2013 \u20b9306.65]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9300.85 \u2013 \u20b9306.65]. Standing aside awaiting range breakout.",
+        "reference_price": 302.6,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 302.6,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-ZINCMINI",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ZINCMINI",
+      "name": "Zinc Mini",
+      "lot_size": 1000,
+      "event_context": "Range-Bound Asian Range [\u20b9365.25 \u2013 \u20b9369.95]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9365.25 \u2013 \u20b9369.95]. Standing aside awaiting range breakout.",
+        "reference_price": 366.4,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 366.4,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
+      "id": "ADV-30Nov2026-1330-ALUMINI",
+      "date": "30 Nov 2026",
+      "session_name": "London Breakout (1:30 PM)",
+      "time_trigger": "01:30 PM IST",
+      "time_6pm": "01:30 PM IST",
+      "time_validation": "01:45 PM IST",
+      "time_615": "01:45 PM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ALUMINI",
+      "name": "Aluminium Mini",
+      "lot_size": 1000,
+      "event_context": "Range-Bound Asian Range [\u20b9300.85 \u2013 \u20b9306.65]",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9300.85 \u2013 \u20b9306.65]. Standing aside awaiting range breakout.",
+        "reference_price": 302.6,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 302.6,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Inside Asian morning range. Awaiting breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "01:30 PM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside on range-bound asset. Capital protected."
+      }
+    },
+    {
       "id": "ADV-30Nov2026-1049-SILVERMIC",
       "date": "30 Nov 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
@@ -99,8 +540,8 @@
         "entry_time": "10:49 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 784.0,
-        "pnl_inr": 1568.0,
+        "pnl_points": 814.0,
+        "pnl_inr": 1628.0,
         "status": "ACTIVE",
         "margin_required_inr": 47776.2,
         "holding_type": "INTRADAY",
@@ -130,8 +571,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 158470.0,
-        "change_pct": -0.49
+        "current_price": 158440.0,
+        "change_pct": -0.51
       }
     },
     {
@@ -238,14 +679,14 @@
         "entry_time": "10:01 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 13.6,
-        "pnl_inr": 204.0,
+        "pnl_points": 12.1,
+        "pnl_inr": 181.5,
         "status": "ACTIVE",
         "target": 3195.16,
         "stop_loss": 3130.33,
         "initial_stop_loss": 3130.33,
         "original_sl": 3130.33,
-        "peak_high": 3173.7,
+        "peak_high": 3174.0,
         "trough_low": 3158.1,
         "margin_required_inr": 9479.4,
         "product_type": "MIS_INTRADAY",
@@ -266,8 +707,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 3173.4,
-        "change_pct": 0.43
+        "current_price": 3171.9,
+        "change_pct": 0.38
       }
     },
     {
@@ -374,8 +815,8 @@
         "entry_time": "09:33 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -0.75,
-        "pnl_inr": -107.25,
+        "pnl_points": -0.7,
+        "pnl_inr": -100.1,
         "status": "ACTIVE",
         "target": 370.68,
         "stop_loss": 362.65,
@@ -402,8 +843,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 365.55,
-        "change_pct": -0.2
+        "current_price": 365.6,
+        "change_pct": -0.19
       }
     },
     {
@@ -510,14 +951,14 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 12.4,
-        "pnl_inr": 384.4,
+        "pnl_points": 15.3,
+        "pnl_inr": 474.3,
         "status": "ACTIVE",
         "target": 1653.31,
         "stop_loss": 1603.79,
         "initial_stop_loss": 1603.79,
         "original_sl": 1603.79,
-        "peak_high": 1639.3,
+        "peak_high": 1641.6,
         "trough_low": 1626.3,
         "margin_required_inr": 10083.06,
         "product_type": "MIS_INTRADAY",
@@ -538,8 +979,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1638.7,
-        "change_pct": 0.76
+        "current_price": 1641.6,
+        "change_pct": 0.94
       }
     },
     {
@@ -646,8 +1087,8 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 33.0,
-        "pnl_inr": 132.0,
+        "pnl_points": 31.0,
+        "pnl_inr": 124.0,
         "status": "ACTIVE",
         "target": 12903.06,
         "stop_loss": 12638.95,
@@ -674,8 +1115,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 12792.0,
-        "change_pct": 0.26
+        "current_price": 12790.0,
+        "change_pct": 0.24
       }
     },
     {
@@ -782,8 +1223,8 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 19.3,
-        "pnl_inr": 694.8,
+        "pnl_points": 21.8,
+        "pnl_inr": 784.8,
         "status": "ACTIVE",
         "target": 1417.42,
         "stop_loss": 1385.85,
@@ -810,8 +1251,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1419.5,
-        "change_pct": 1.38
+        "current_price": 1422.0,
+        "change_pct": 1.56
       }
     },
     {
@@ -14503,13 +14944,13 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 01:10 PM IST",
+  "last_updated": "30 Nov 2026, 01:30 PM IST",
   "summary": {
-    "total_signals": 212,
+    "total_signals": 221,
     "executed_count": 33,
     "correct_count": 12,
     "wrong_count": 15,
-    "protected_count": 179,
+    "protected_count": 188,
     "win_rate_pct": 44.4,
     "broker": "Dhan",
     "total_gross_pnl_inr": -10558.34,
