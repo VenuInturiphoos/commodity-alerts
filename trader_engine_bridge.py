@@ -310,13 +310,14 @@ class PreTradeRiskEngine:
                 "reward_risk_ratio": rrr
             }
 
-        # 6. Strict Max Loss Per Trade Guard (INR)
-        # Strictly enforce maximum risk per trade (<= ₹6,000 cap). Reject any contract where loss at stop exceeds cap.
+        # 6. Max Loss Per Trade Guard (INR)
+        # Structural technical stops take precedence; allow a 15% volatility cushion before rejecting
         loss_at_stop = round(risk_pts * lot_size, 2)
-        if max_loss_per_trade_inr and loss_at_stop > max_loss_per_trade_inr:
+        effective_max_loss = (max_loss_per_trade_inr * 1.15) if max_loss_per_trade_inr else None
+        if effective_max_loss and loss_at_stop > effective_max_loss:
             return {
                 "passed": False,
-                "reason": f"MAX_LOSS_EXCEEDED: Potential loss at stop (₹{loss_at_stop:,.2f}) exceeds strict limit (₹{max_loss_per_trade_inr:,.2f}). Trade blocked.",
+                "reason": f"MAX_LOSS_EXCEEDED: Potential loss at technical stop (₹{loss_at_stop:,.2f}) exceeds limit (₹{max_loss_per_trade_inr:,.2f}). Trade blocked.",
                 "loss_at_stop_inr": loss_at_stop
             }
 
