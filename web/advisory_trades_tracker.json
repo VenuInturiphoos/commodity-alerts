@@ -64,9 +64,9 @@
       },
       "risk_check": {
         "passed": true,
-        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reason": "RISK_PASSED: Technical structural stop loss tucked outside volatility coil boundary.",
         "reward_risk_ratio": 2.04,
-        "loss_at_stop_inr": 14400.0,
+        "loss_at_stop_inr": 16297.8,
         "potential_gain_inr": 29336.04,
         "broker": "Dhan",
         "est_charges_inr": 102.18,
@@ -77,11 +77,11 @@
         "action_text": "SELL @ \u20b9159,254.00",
         "rationale": "Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 70.0/100. Entry: \u20b9159,254.00 | Stop tucked under structure: \u20b9161,970.30 | Target (1.8R): \u20b9154,364.66. 3,000 Replays: 9.4% Target | 31.6% Stop | Expected: -0.12R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))",
         "reference_price": 159254.0,
-        "stop_loss": 161654.0,
+        "stop_loss": 161970.3,
         "target": 154364.66,
         "target_1": 154364.66,
         "target_2": 154364.66,
-        "original_stop_loss": 161654.0,
+        "original_stop_loss": 161970.3,
         "original_target": 154364.66
       },
       "check_615": {
@@ -99,8 +99,8 @@
         "entry_time": "10:49 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2024.0,
-        "pnl_inr": 12144.0,
+        "pnl_points": 2004.0,
+        "pnl_inr": 12024.0,
         "status": "ACTIVE",
         "margin_required_inr": 143328.6,
         "holding_type": "INTRADAY",
@@ -108,9 +108,9 @@
         "target_1": 154364.66,
         "target_2": 154364.66,
         "breakeven_active": false,
-        "stop_loss": 161654.0,
-        "initial_stop_loss": 161654.0,
-        "original_sl": 161654.0,
+        "stop_loss": 161970.3,
+        "initial_stop_loss": 161970.3,
+        "original_sl": 161970.3,
         "peak_high": 159951.0,
         "trough_low": 156465.0,
         "entry_day_high": 159254.0,
@@ -152,8 +152,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 157230.0,
-        "change_pct": -1.27
+        "current_price": 157250.0,
+        "change_pct": -1.26
       }
     },
     {
@@ -1134,9 +1134,9 @@
       },
       "risk_check": {
         "passed": true,
-        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reason": "RISK_PASSED: Technical structural stop loss placed above Day High resistance.",
         "reward_risk_ratio": 6.3,
-        "loss_at_stop_inr": 12000.0,
+        "loss_at_stop_inr": 14400.0,
         "potential_gain_inr": 75640.0,
         "broker": "Dhan",
         "est_charges_inr": 173.49,
@@ -1147,11 +1147,11 @@
         "action_text": "SELL @ \u20b9367.55",
         "rationale": "Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown entered at session open \u20b9367.55.",
         "reference_price": 367.55,
-        "stop_loss": 370.55,
+        "stop_loss": 371.15,
         "target": 348.64,
         "target_1": null,
         "target_2": 348.64,
-        "original_stop_loss": 370.55,
+        "original_stop_loss": 371.15,
         "original_target": 347.59
       },
       "check_615": {
@@ -1169,8 +1169,8 @@
         "entry_time": "09:00 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": 0.05,
+        "pnl_inr": 200.0,
         "status": "ACTIVE",
         "margin_required_inr": 138933.9,
         "holding_type": "INTRADAY",
@@ -1178,9 +1178,9 @@
         "target_1": null,
         "target_2": 348.64,
         "breakeven_active": false,
-        "stop_loss": 370.55,
-        "initial_stop_loss": 370.55,
-        "original_sl": 370.55,
+        "stop_loss": 371.15,
+        "initial_stop_loss": 371.15,
+        "original_sl": 371.15,
         "peak_high": 369.95,
         "trough_low": 365.25,
         "entry_day_high": 366.5,
@@ -1239,8 +1239,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 367.55,
-        "change_pct": 0.0
+        "current_price": 367.5,
+        "change_pct": -0.01
       }
     },
     {
@@ -14736,7 +14736,7 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 04:14 PM IST",
+  "last_updated": "30 Nov 2026, 04:15 PM IST",
   "summary": {
     "total_signals": 212,
     "executed_count": 33,
