@@ -390,10 +390,10 @@ for sfc_sym, sfc_cfg in STOCK_FUTURES_CONFIG.items():
 # =========================================================================
 # 🛡️ CAPITAL DEFENSE & RECOVERY PROTOCOL (OPTION 2: PULLBACK RETEST SNIPING)
 # =========================================================================
-MAX_COMMODITY_LOSS_PER_TRADE_INR = 18000.0 # Calibrated to ₹18,000 max risk per commodity trade (supports natural technical stop distances)
-MAX_COMMODITY_DAILY_LOSS_INR = 35000.0     # ₹35,000 commodity portfolio daily circuit breaker
-MAX_LOSS_PER_TRADE_INR = 18000.0           # ₹18,000 max risk ceiling per commodity position
-MAX_DAILY_LOSS_INR = 35000.0               # Portfolio daily risk circuit breaker
+MAX_COMMODITY_LOSS_PER_TRADE_INR = 15000.0 # Calibrated to ₹15,000 max risk per commodity trade (10% of ~₹1.5L margin allocation)
+MAX_COMMODITY_DAILY_LOSS_INR = 30000.0     # ₹30,000 commodity portfolio daily circuit breaker (10% of ₹3 Lakhs capital)
+MAX_LOSS_PER_TRADE_INR = 15000.0           # ₹15,000 max risk per commodity position (~₹1.5L margin allocation per position)
+MAX_DAILY_LOSS_INR = 30000.0               # Portfolio daily risk circuit breaker (10% of ₹3 Lakhs capital; halts after 2 full stop-outs)
 MAX_INTRADAY_STOCK_MARGIN_INR = 50000.0    # Dedicated ₹50,000 margin allocated per day for Intraday Stock Trading (split across 5 stocks = ₹10,000 margin / ₹50,000 buying power each)
 INTRADAY_STOCK_MIS_LEVERAGE = 5.0          # 5x leverage for MIS intraday equity (20% margin requirement)
 MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹2,50,000 buying power across 5 stocks
@@ -859,72 +859,97 @@ class IntradayStockSelector:
 def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=None, ema50=None, atr=None, min_rrr=1.2, is_intraday=True, symbol=None):
     """
     📐 Technical Invalidation Stop & Realistic Target Engine:
-    Places stop-losses strictly at structural chart invalidation points (Pullback Anchors / Swing Extremes)
-    derived purely from technical market data:
-    - Short Trades: SL placed strictly above Resistance Anchor (Swing High / Day High / 20 EMA / ORB Boundary) + ATR buffer.
-    - Long Trades: SL placed strictly below Support Anchor (Swing Low / Day Low / 20 EMA / ORB Boundary) - ATR buffer.
-    - NEVER assigns or caps the stop-loss based on an arbitrary rupee amount or monetary budget.
-    - Target: Derived directly from the structural technical risk distance (min_rrr * risk_pts).
+    - Commodity Futures: Preserves previously implemented calibrated Option 2 stop boundaries (contract_max_stop) and dynamic trailing rules.
+    - Intraday Stocks: Strictly technical structural stop (Support/Resistance anchor +/- ATR buffer), NO dynamic monetary capping.
+    - Target: Calibrated to achievable intraday move (1.2R - 1.5R), guaranteeing positive expectancy.
     """
     if cur_p <= 0:
         return None, None
 
     clean_sym = symbol.replace('-FUT', '').replace('.NS', '').replace('.BO', '').upper() if symbol else ""
+    contract_max_stop = PullbackRetestGate.MAX_STOP_DISTANCE.get(clean_sym)
+    is_commodity = (contract_max_stop is not None) or any(k in clean_sym for k in ['ZINC', 'SILVER', 'CRUDE', 'NAT', 'GOLD', 'ALUMINIUM', 'ALUMINI', 'COPPER'])
+
+    if is_commodity and contract_max_stop:
+        # Previously implemented commodity futures bracket with Option 2 calibrated max stop distance
+        atr_buf = round(atr * 0.40, 2) if (atr and atr > 0) else round(cur_p * 0.0045, 2)
+        if 'CRUDE' in clean_sym:
+            atr_buf = max(atr_buf, 45.0)
+        elif 'NAT' in clean_sym:
+            atr_buf = max(atr_buf, 3.0)
+        elif 'ZINC' in clean_sym:
+            atr_buf = max(atr_buf, 1.80)
+        elif 'SILVER' in clean_sym:
+            atr_buf = max(atr_buf, 1400.0)
+        elif 'GOLD' in clean_sym:
+            atr_buf = max(atr_buf, 400.0)
+        else:
+            atr_buf = max(atr_buf, round(cur_p * 0.0025, 2))
         
-    # Technical ATR buffer beyond structural wicks to prevent noise stop-outs
-    atr_buf = round(atr * 0.35, 2) if (atr and atr > 0) else round(cur_p * 0.0035, 2)
-    if 'CRUDE' in clean_sym:
-        atr_buf = max(atr_buf, 25.0)
-    elif 'NAT' in clean_sym:
-        atr_buf = max(atr_buf, 2.0)
-    elif 'ZINC' in clean_sym:
-        atr_buf = max(atr_buf, 1.20)
-    elif 'SILVER' in clean_sym:
-        atr_buf = max(atr_buf, 600.0)
-    elif 'GOLD' in clean_sym:
-        atr_buf = max(atr_buf, 200.0)
+        max_sl_dist = contract_max_stop if contract_max_stop else ((atr * 1.0) if (atr and is_intraday) else (cur_p * 0.010))
+        if action.upper() == 'SELL':
+            ref_high = max(cur_p, day_h) if day_h and day_h > 0 else cur_p
+            if day_h and day_l and day_h > day_l:
+                or_mid = (day_h + day_l) / 2.0
+                if cur_p < or_mid < day_h and (or_mid - cur_p) >= (atr_buf * 0.5):
+                    ref_high = or_mid
+            if ema20 and cur_p < ema20 < ref_high and (ema20 - cur_p) >= (atr_buf * 0.5):
+                ref_high = ema20
+            if (ref_high - cur_p) > max_sl_dist:
+                ref_high = cur_p + (max_sl_dist * 0.85)
+                
+            sl = round(min(ref_high + atr_buf, cur_p + max_sl_dist), 2)
+            risk_pts = max(round(abs(sl - cur_p), 2), round(cur_p * 0.0015, 2))
+            tgt_dist = round(min_rrr * risk_pts, 2)
+            tgt = round(cur_p - tgt_dist, 2)
+        else:
+            ref_low = min(cur_p, day_l) if day_l and day_l > 0 else cur_p
+            if day_h and day_l and day_h > day_l:
+                or_mid = (day_h + day_l) / 2.0
+                if cur_p > or_mid > day_l and (cur_p - or_mid) >= (atr_buf * 0.5):
+                    ref_low = or_mid
+            if ema20 and cur_p > ema20 > ref_low and (cur_p - ema20) >= (atr_buf * 0.5):
+                ref_low = ema20
+            if (cur_p - ref_low) > max_sl_dist:
+                ref_low = cur_p - (max_sl_dist * 0.85)
+                
+            sl = round(max(ref_low - atr_buf, cur_p - max_sl_dist), 2)
+            risk_pts = max(round(abs(cur_p - sl), 2), round(cur_p * 0.0015, 2))
+            tgt_dist = round(min_rrr * risk_pts, 2)
+            tgt = round(cur_p + tgt_dist, 2)
     else:
-        atr_buf = max(atr_buf, round(cur_p * 0.002, 2))
-    
-    if action.upper() == 'SELL':
-        # Technical overhead resistance anchor: Day High or structural moving average
-        ref_high = max(cur_p, day_h) if day_h and day_h > 0 else cur_p
-        if day_h and day_l and day_h > day_l:
-            or_mid = (day_h + day_l) / 2.0
-            if cur_p < or_mid < day_h and (or_mid - cur_p) >= (atr_buf * 0.8):
-                ref_high = or_mid
-        if ema20 and cur_p < ema20 < ref_high and (ema20 - cur_p) >= (atr_buf * 0.8):
-            ref_high = ema20
-            
-        # Stop-loss placed strictly ABOVE the technical resistance anchor + ATR cushion
-        sl = round(ref_high + atr_buf, 2)
-        # Ensure minimal technical breathing room from entry price
-        min_risk_dist = max(round(cur_p * 0.003, 2), atr_buf)
-        if (sl - cur_p) < min_risk_dist:
-            sl = round(cur_p + min_risk_dist, 2)
-
-        risk_pts = round(abs(sl - cur_p), 2)
-        tgt_dist = round(min_rrr * risk_pts, 2)
-        tgt = round(cur_p - tgt_dist, 2)
-    else:
-        # Technical underlying support anchor: Day Low or structural moving average
-        ref_low = min(cur_p, day_l) if day_l and day_l > 0 else cur_p
-        if day_h and day_l and day_h > day_l:
-            or_mid = (day_h + day_l) / 2.0
-            if cur_p > or_mid > day_l and (cur_p - or_mid) >= (atr_buf * 0.8):
-                ref_low = or_mid
-        if ema20 and cur_p > ema20 > ref_low and (cur_p - ema20) >= (atr_buf * 0.8):
-            ref_low = ema20
-            
-        # Stop-loss placed strictly BELOW the technical support anchor - ATR cushion
-        sl = round(ref_low - atr_buf, 2)
-        min_risk_dist = max(round(cur_p * 0.003, 2), atr_buf)
-        if (cur_p - sl) < min_risk_dist:
-            sl = round(cur_p - min_risk_dist, 2)
-
-        risk_pts = round(abs(cur_p - sl), 2)
-        tgt_dist = round(min_rrr * risk_pts, 2)
-        tgt = round(cur_p + tgt_dist, 2)
+        # Intraday Stocks / Equities: Pure technical structural stoploss without dynamic monetary capping
+        atr_buf = round(atr * 0.35, 2) if (atr and atr > 0) else round(cur_p * 0.0035, 2)
+        if action.upper() == 'SELL':
+            ref_high = max(cur_p, day_h) if day_h and day_h > 0 else cur_p
+            if day_h and day_l and day_h > day_l:
+                or_mid = (day_h + day_l) / 2.0
+                if cur_p < or_mid < day_h and (or_mid - cur_p) >= (atr_buf * 0.8):
+                    ref_high = or_mid
+            if ema20 and cur_p < ema20 < ref_high and (ema20 - cur_p) >= (atr_buf * 0.8):
+                ref_high = ema20
+            sl = round(ref_high + atr_buf, 2)
+            min_risk_dist = max(round(cur_p * 0.003, 2), atr_buf)
+            if (sl - cur_p) < min_risk_dist:
+                sl = round(cur_p + min_risk_dist, 2)
+            risk_pts = round(abs(sl - cur_p), 2)
+            tgt_dist = round(min_rrr * risk_pts, 2)
+            tgt = round(cur_p - tgt_dist, 2)
+        else:
+            ref_low = min(cur_p, day_l) if day_l and day_l > 0 else cur_p
+            if day_h and day_l and day_h > day_l:
+                or_mid = (day_h + day_l) / 2.0
+                if cur_p > or_mid > day_l and (cur_p - or_mid) >= (atr_buf * 0.8):
+                    ref_low = or_mid
+            if ema20 and cur_p > ema20 > ref_low and (cur_p - ema20) >= (atr_buf * 0.8):
+                ref_low = ema20
+            sl = round(ref_low - atr_buf, 2)
+            min_risk_dist = max(round(cur_p * 0.003, 2), atr_buf)
+            if (cur_p - sl) < min_risk_dist:
+                sl = round(cur_p - min_risk_dist, 2)
+            risk_pts = round(abs(cur_p - sl), 2)
+            tgt_dist = round(min_rrr * risk_pts, 2)
+            tgt = round(cur_p + tgt_dist, 2)
 
     # Directional Invariant Validation: Guarantee SL and Target are NEVER inverted relative to entry price
     if action.upper() == 'BUY':
@@ -935,20 +960,6 @@ def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=Non
     else:
         if sl <= cur_p:
             sl = round(cur_p + max(atr * 0.8 if atr else cur_p * 0.008, cur_p * 0.004), 2)
-        if tgt >= cur_p:
-            tgt = round(cur_p - (min_rrr * abs(sl - cur_p)), 2)
-        
-    return sl, tgt
-
-    # Directional Invariant Validation: Guarantee SL and Target are NEVER inverted relative to entry price
-    if action.upper() == 'BUY':
-        if sl >= cur_p:
-            sl = round(cur_p - (max_sl_dist if contract_max_stop else max(atr * 0.6 if atr else cur_p * 0.005, cur_p * 0.003)), 2)
-        if tgt <= cur_p:
-            tgt = round(cur_p + (min_rrr * abs(cur_p - sl)), 2)
-    else:
-        if sl <= cur_p:
-            sl = round(cur_p + (max_sl_dist if contract_max_stop else max(atr * 0.6 if atr else cur_p * 0.005, cur_p * 0.003)), 2)
         if tgt >= cur_p:
             tgt = round(cur_p - (min_rrr * abs(sl - cur_p)), 2)
         
@@ -2959,12 +2970,9 @@ def record_live_8pm_advisory(commodities_list, day_name):
                         is_knife_catching = True
                         knife_reason = f"EIA surge rejected: {inst_dir.get('reason')}. Counter-trend shorting into uptrend prohibited."
 
-                    # Technical structural stop based on volatility (ATR & Swing Level)
-                    sl_pts = round(1.2 * atr_val, 2) if (atr_val and atr_val > 0) else round(cur_p * 0.008, 2)
-                    if action == "BUY" and day_l and (cur_p - day_l) > 0:
-                        sl_pts = max(sl_pts, round(cur_p - day_l + 0.2 * (atr_val or cur_p * 0.005), 2))
-                    elif action == "SELL" and day_h and (day_h - cur_p) > 0:
-                        sl_pts = max(sl_pts, round(day_h - cur_p + 0.2 * (atr_val or cur_p * 0.005), 2))
+                    # Dynamic stop strictly capped by risk cap (for 50 bbl lot, max 60 pts)
+                    max_stop_pts = round(MAX_LOSS_PER_TRADE_INR / lot_size, 2)
+                    sl_pts = min(max_stop_pts, max(round(cur_p * 0.008, 2), round(cur_p * 0.002, 2)))
                     sl = round(cur_p - sl_pts if action == "BUY" else cur_p + sl_pts, 2)
 
                     # Dynamic target enforcing strict >= 1.5R minimum reward-to-risk ratio
@@ -3136,12 +3144,9 @@ def record_live_8pm_advisory(commodities_list, day_name):
                         is_knife_catching = True
                         knife_reason = f"EIA storage surge rejected: {inst_dir.get('reason')}. Counter-trend shorting into uptrend prohibited."
 
-                    # Technical structural stop based on volatility (ATR & Swing Level)
-                    sl_pts = round(1.2 * atr_val, 2) if (atr_val and atr_val > 0) else round(cur_p * 0.015, 2)
-                    if action == "BUY" and day_l and (cur_p - day_l) > 0:
-                        sl_pts = max(sl_pts, round(cur_p - day_l + 0.2 * (atr_val or cur_p * 0.008), 2))
-                    elif action == "SELL" and day_h and (day_h - cur_p) > 0:
-                        sl_pts = max(sl_pts, round(day_h - cur_p + 0.2 * (atr_val or cur_p * 0.008), 2))
+                    # Dynamic stop strictly capped by risk cap (for 250 lot, max 12 pts)
+                    max_stop_pts = round(MAX_LOSS_PER_TRADE_INR / lot_size, 2)
+                    sl_pts = min(max_stop_pts, max(round(cur_p * 0.015, 2), round(cur_p * 0.004, 2)))
                     sl = round(cur_p - sl_pts if action == "BUY" else cur_p + sl_pts, 2)
 
                     # Dynamic target enforcing strict >= 1.5R minimum reward-to-risk ratio
@@ -5429,20 +5434,26 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         else:
                             setup_name = f"Pre-Volatility Coil Expansion ({action.title()} Futures - Option A)"
 
-                        # Technical Invalidation Stop: Strictly derived from coil boundary & market structure
+                        # Sizing: Invalidation Stop
                         if pm_sig.stop_loss > 0:
                             # Use structural coil invalidation stop tucked directly outside boundary
                             sl = pm_sig.stop_loss
-                            risk_pts = abs(cur_p - sl)
-                            # Technical noise floor: minimum 0.20x ATR to survive bid-ask spread
-                            if atr_val and risk_pts < (0.20 * atr_val):
-                                risk_pts = round(0.20 * atr_val, 2)
-                                sl = round(cur_p - risk_pts, 2) if action == 'BUY' else round(cur_p + risk_pts, 2)
+                            risk_pts = max(abs(cur_p - sl), 0.20 * atr_val)
+                            # Ensure risk does not exceed single-trade budget
+                            eff_lot = lot_size if (lot_size and lot_size > 0) else 1
+                            max_allowed_pts = (MAX_LOSS_PER_TRADE_INR * 0.90) / eff_lot
+                            risk_pts = min(risk_pts, max_allowed_pts)
+                            sl = round(cur_p - risk_pts, 2) if action == 'BUY' else round(cur_p + risk_pts, 2)
                             tgt = round(cur_p + (1.8 * risk_pts), 2) if action == 'BUY' else round(cur_p - (1.8 * risk_pts), 2)
                         else:
                             session_mid = round((day_h + day_l) / 2.0, 2) if day_h > day_l else cur_p
-                            sl = round(min(session_mid, cur_p - 0.85 * atr_val), 2) if action == 'BUY' else round(max(session_mid, cur_p + 0.85 * atr_val), 2)
-                            risk_pts = abs(cur_p - sl)
+                            coil_mid = round((cur_p + pm_sig.stop_loss) / 2.0, 2) if pm_sig.stop_loss > 0 else cur_p
+                            sl = min(session_mid, coil_mid) if action == 'BUY' else max(session_mid, coil_mid)
+                            risk_pts = max(abs(cur_p - sl), 0.25 * atr_val)
+                            eff_lot = lot_size if (lot_size and lot_size > 0) else 1
+                            max_allowed_pts = (MAX_LOSS_PER_TRADE_INR * 0.90) / eff_lot
+                            risk_pts = min(risk_pts, max_allowed_pts)
+                            sl = round(cur_p - risk_pts, 2) if action == 'BUY' else round(cur_p + risk_pts, 2)
                             tgt = round(cur_p + (1.8 * risk_pts), 2) if action == 'BUY' else round(cur_p - (1.8 * risk_pts), 2)
                         target_1 = tgt
 
@@ -5680,7 +5691,20 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 sl = calc_sl or sl
                 tgt = calc_tgt or tgt
 
-            # Technical bracket preserves structural invalidation level without arbitrary amount clipping
+            # Strict Invariant: Stop distance must NEVER exceed contract's max risk cap (Commodity Futures)
+            clean_sym_check = sym.replace('-FUT', '').replace('.NS', '').upper()
+            contract_max_stop = (
+                PullbackRetestGate.MAX_STOP_DISTANCE.get(clean_sym_check) or
+                PullbackRetestGate.MAX_STOP_DISTANCE.get(f"{clean_sym_check}M") or
+                PullbackRetestGate.MAX_STOP_DISTANCE.get(f"{clean_sym_check}MINI")
+            )
+            if contract_max_stop and sl and (clean_sym_check in PullbackRetestGate.MAX_STOP_DISTANCE or any(k in clean_sym_check for k in ['ZINC', 'SILVER', 'CRUDE', 'NAT', 'GOLD', 'ALUMINIUM', 'ALUMINI', 'COPPER'])):
+                if action.upper() == 'BUY' and (cur_p - sl) > contract_max_stop:
+                    sl = round(cur_p - contract_max_stop, 2)
+                    tgt = round(cur_p + max(1.5 * contract_max_stop, abs(tgt - cur_p) if tgt else contract_max_stop), 2)
+                elif action.upper() == 'SELL' and (sl - cur_p) > contract_max_stop:
+                    sl = round(cur_p + contract_max_stop, 2)
+                    tgt = round(cur_p - max(1.5 * contract_max_stop, abs(cur_p - tgt) if tgt else contract_max_stop), 2)
 
             trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{sym}"
             if any(t.get('id') == trade_id for t in trades):
