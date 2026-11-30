@@ -1521,12 +1521,16 @@ def record_live_9am_advisory(commodities_list):
         seen_bases.add(base)
 
         sym, name, lot_size, quote_item = resolve_defense_contract_and_quote(raw_sym, item, commodities_map)
-        cur_p = quote_item['current_price']
-        day_o = quote_item.get('open', cur_p)
-        day_h = quote_item.get('day_high', cur_p)
-        day_l = quote_item.get('day_low', cur_p)
-        p_close = quote_item.get('prev_close', cur_p)
-        chg_pct = quote_item.get('change_pct', 0.0)
+        cur_p = float(quote_item.get('current_price') or 0)
+        day_o = float(quote_item.get('open_price') or quote_item.get('open') or item.get('open_price') or item.get('open') or cur_p)
+        day_h = float(quote_item.get('day_high') or cur_p)
+        day_l = float(quote_item.get('day_low') or cur_p)
+        p_close = float(quote_item.get('prev_close') or cur_p)
+        chg_pct = float(quote_item.get('change_pct') or 0.0)
+
+        # Pre-market / opening bell execution price priority: use true session open
+        if day_o > 0 and ((now_dt.hour == 9 and now_dt.minute <= 5) or abs(cur_p - p_close) < 0.05 or cur_p <= 0):
+            cur_p = day_o
 
         trade_id = f"ADV-{today_str.replace(' ', '')}-0901-{sym}"
         trade_id_alt = f"ADV-{today_str.replace(' ', '')}-0900-{sym}"
@@ -5140,6 +5144,17 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             vol_ratio = (vol / avg_vol) if (avg_vol > 0 and vol > 0) else vol_ratio
             atr_val = atr if (atr and atr > 0) else (cur_p * 0.008)
 
+        # 🎯 Market-Open Execution Price Priority:
+        # Pre-market setups, opening coil triggers, and signals formed at or right before/after the 09:00 AM opening bell
+        # MUST execute at the official session opening print (open_price), NEVER stale previous day close (prev_close).
+        open_p = float(quote_item.get('open_price') or quote_item.get('open') or item.get('open_price') or item.get('open') or 0.0)
+        if open_p > 0:
+            is_opening_window = (now_dt.hour == 9 and now_dt.minute <= 5)
+            is_stale_close = (abs(cur_p - p_close) < 0.05 and abs(open_p - p_close) >= 0.05)
+            if is_opening_window or is_stale_close or cur_p <= 0:
+                print(f"🎯 Market Open Priority ({sym}): Executing @ session open ₹{open_p:,.2f} (over stale/prev_close ₹{cur_p:,.2f})")
+                cur_p = open_p
+
         bb_lower = float(quote_item.get('bb_lower') or (cur_p - 2.0 * atr_val))
         bb_upper = float(quote_item.get('bb_upper') or (cur_p + 2.0 * atr_val))
 
@@ -5161,7 +5176,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
         is_trend_asset = any(k in clean_sym_upper for k in ['GOLD', 'CRUDE'])
         is_momentum_asset = any(k in clean_sym_upper for k in ['NATURALGAS', 'NATGAS', 'SILVER'])
         day_range = max(day_h - day_l, cur_p * 0.005) if (day_h and day_l and day_h > day_l) else (cur_p * 0.01)
-        session_vwap = round((float(item.get('open') or p_close) + day_h + day_l + (2.0 * cur_p)) / 5.0, 2)
+        session_vwap = round((open_p if open_p > 0 else float(item.get('open_price') or item.get('open') or p_close) + day_h + day_l + (2.0 * cur_p)) / 5.0, 2)
 
         # -------------------------------------------------------------
         # PERSONALITY A: GOLD & CRUDE OIL -> ELITE MULTI-FACTOR INSTITUTIONAL CONFLUENCE ENGINE (>=85)
@@ -5568,7 +5583,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             regime_obj = item.get('market_regime') or {}
             macro_regime = regime_obj.get('regime', '')
             session_mid = round((day_h + day_l) / 2.0, 2) if (day_h > day_l) else cur_p
-            session_vwap = round((float(item.get('open') or cur_p) + day_h + day_l + (2.0 * cur_p)) / 5.0, 2)
+            session_vwap = round(((open_p if open_p > 0 else float(item.get('open_price') or item.get('open') or cur_p)) + day_h + day_l + (2.0 * cur_p)) / 5.0, 2)
 
             if not is_reversal and not is_breakout:
                 # Rule 1: Macro Regime Filter (The 68% Win-Rate Alignment Rule)
