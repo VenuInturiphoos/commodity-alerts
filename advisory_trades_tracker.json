@@ -1,10 +1,10 @@
 {
-  "last_updated": "30 Nov 2026, 08:55 AM IST",
+  "last_updated": "30 Nov 2026, 09:00 AM IST",
   "account_email": "venu.photos1@gmail.com",
   "starting_cash_inr": 300000.0,
   "summary": {
-    "total_signals": 205,
-    "executed_count": 26,
+    "total_signals": 206,
+    "executed_count": 27,
     "correct_count": 12,
     "wrong_count": 14,
     "protected_count": 179,
@@ -17,15 +17,161 @@
     "intraday_pnl_inr": 2470.51,
     "intraday_booked_profit_inr": 2470.51,
     "intraday_pool_balance_inr": 52470.51,
-    "avg_trade_pnl_inr": -282.43,
-    "active_trades_count": 0,
+    "avg_trade_pnl_inr": -271.97,
+    "active_trades_count": 1,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 292656.93,
-    "used_margin_inr": 0,
-    "available_cash_inr": 292656.93,
+    "used_margin_inr": 69268.5,
+    "available_cash_inr": 223388.43,
     "net_worth_inr": 292656.93
   },
   "trades": [
+    {
+      "id": "ADV-30Nov2026-0900-ZINCMINI",
+      "date": "30 Nov 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Ignition Volatility Coil (Trend-Aligned))",
+      "time_trigger": "09:00 AM IST",
+      "time_6pm": "09:00 AM IST",
+      "time_validation": "09:00 AM IST",
+      "time_615": "09:00 AM IST",
+      "time_exit": "11:45 PM IST",
+      "holding_type": "INTRADAY",
+      "is_swing_trade": false,
+      "confluence_score": null,
+      "target_1": null,
+      "target_2": 347.59,
+      "symbol": "ZINCMINI",
+      "name": "Zinc Mini",
+      "lot_size": 2000,
+      "event_context": "Indicator Confluence: Pre-Ignition Volatility Coil (Trend-Aligned)",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 35.4, RSI: 37.7). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 35.4,
+        "rsi": 37.7,
+        "change_pct": 1.61,
+        "bb_width_pct": 9.38,
+        "daily_vol_pct": 2.35,
+        "close": 366.5,
+        "ema50": 383.47295375177004,
+        "ema200": 383.47295375177004
+      },
+      "time_machine": {
+        "replays": 1000,
+        "passed": true,
+        "verdict": "PARAMETRIC_STATISTICAL_PASS",
+        "verdict_text": "Statistically Favorable \ud83c\udfaf (Parametric)",
+        "p_target_pct": 25.7,
+        "p_stop_pct": 55.7,
+        "p_neither_pct": 18.6,
+        "resolved_win_rate": 31.6,
+        "resolved_win_rate_pct": 31.6,
+        "expected_r": 1.062,
+        "target_r": 6.3,
+        "sample_bars": 0,
+        "summary": "Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 6.3,
+        "loss_at_stop_inr": 6000.0,
+        "potential_gain_inr": 37820.0,
+        "broker": "Dhan",
+        "est_charges_inr": 173.49,
+        "net_loss_at_stop_inr": 6173.49
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9366.50",
+        "rationale": "Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown. Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R",
+        "reference_price": 366.5,
+        "stop_loss": 369.5,
+        "target": 347.59,
+        "target_1": null,
+        "target_2": 347.59,
+        "original_stop_loss": 369.5,
+        "original_target": 347.59
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 366.5,
+        "action_taken": "Entered SELL 2000 units @ \u20b9366.50",
+        "detail": "Pre-Ignition Volatility Coil (Trend-Aligned): Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown. | Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 2000,
+        "entry_price": 366.5,
+        "entry_time": "09:00 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "margin_required_inr": 69268.5,
+        "holding_type": "INTRADAY",
+        "target": 347.59,
+        "target_1": null,
+        "target_2": 347.59,
+        "breakeven_active": false,
+        "stop_loss": 369.5,
+        "initial_stop_loss": 369.5,
+        "original_sl": 369.5,
+        "peak_high": 366.5,
+        "trough_low": 366.5,
+        "entry_day_high": 366.5,
+        "entry_day_low": 366.5,
+        "live_broker_order": {
+          "status": "REJECTED",
+          "reason": {
+            "error_code": "DH-901",
+            "error_type": "Invalid_Authentication",
+            "error_message": "Client ID or user generated access token is invalid or expired."
+          },
+          "dhan_response": {
+            "status": "failure",
+            "remarks": {
+              "error_code": "DH-901",
+              "error_type": "Invalid_Authentication",
+              "error_message": "Client ID or user generated access token is invalid or expired."
+            },
+            "data": ""
+          }
+        }
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Ignition Volatility Coil (Trend-Aligned) active: SELL @ \u20b9366.50 (Target: \u20b9347.59, SL: \u20b9369.50) | Parametric Model: 25.7% Target | 55.7% Stop | Expected: +1.06R"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Zinc Mini SELL @ \u20b9366.50 (09:00 AM IST)",
+        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>30 Nov 2026, 09:00 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Zinc Mini (ZINCMINI)\n\u2022 <b>Signal</b>: <b>SELL 2000 units @ \u20b9366.50</b>\n\u2022 <b>Setup</b>: Pre-Ignition Volatility Coil (Trend-Aligned)\n\u2022 <b>Technical Rationale</b>: Zinc Volatility Coil breakdown below 50 EMA (\u20b9383.47) & 20 EMA (\u20b9378.60) with ADX 35.4. High-probability trend breakdown.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>25.7% Win Prob | +1.06R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9369.50 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9347.59 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: Trend Runner Mode\n\u2022 <b>Capital Sizing</b>: \u20b91,50,000 Margin Allocated (Split into 2 concurrent trades on \u20b93 Lakhs capital)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+      },
+      "entry_alert_sent": true
+    },
     {
       "id": "ADV-27Nov2026-2100-GOLD",
       "date": "27 Nov 2026",
