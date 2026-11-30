@@ -7076,7 +7076,7 @@ function switchTradingSubTab(subtab) {
     } else {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> Intraday MIS Allocation: Base ₹50,000 Margin (+ Booked Profits) | 5x Buying Power';
         if (titleEl) titleEl.innerHTML = '⚡ Intraday Stock Trading Tracker (MIS Margin Benefit)';
-        if (descEl) descEl.innerHTML = 'Autonomous Nifty 50 intraday stock day-trades with 5x MIS margin benefit (Base ₹50,000 daily refreshed margin + booked profits). Mandatory 03:05 PM IST EOD square-off (Zero overnight risk).';
+        if (descEl) descEl.innerHTML = 'Autonomous Nifty 50 intraday stock day-trades with 5x MIS margin benefit (Base ₹50,000 daily refreshed margin + booked profits). Mandatory 03:20 PM IST EOD square-off (Zero overnight risk).';
         if (sessionFilterContainer) sessionFilterContainer.style.display = 'none';
     }
 
@@ -8007,9 +8007,9 @@ function renderAdvisorySummaryCards() {
     if (marginSubEl) {
         if (isIntradayActive) {
             if (intradayBookedProfit > 0) {
-                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Pool: <strong>₹${intradayBasePool.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (₹50k Base + ₹${intradayBookedProfit.toFixed(0)} Profit) | Flat 03:05 PM`;
+                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Pool: <strong>₹${intradayBasePool.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (₹50k Base + ₹${intradayBookedProfit.toFixed(0)} Profit) | Flat 03:25 PM`;
             } else {
-                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹50,000 (Refreshed Daily) | Flat 03:05 PM`;
+                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹50,000 (Refreshed Daily) | Flat 03:25 PM`;
             }
         } else {
             if (intradayBookedProfit > 0) {
@@ -8499,7 +8499,7 @@ function renderAdvisoryTradesTable() {
                 }
             } else if (isSessionExpired) {
                 const isWin = (pt.pnl_inr || 0) > 0;
-                outcomeBadge = `<span class="${isWin ? 'adv-badge-correct' : 'adv-badge-wrong'}"><i class="fa-solid ${isWin ? 'fa-check' : 'fa-xmark'}"></i> ${isWin ? 'Correct ✅' : 'Wrong ❌'} (${isEqTrade ? '03:05 PM' : (t.time_exit || '11:45 PM')})</span>`;
+                outcomeBadge = `<span class="${isWin ? 'adv-badge-correct' : 'adv-badge-wrong'}"><i class="fa-solid ${isWin ? 'fa-check' : 'fa-xmark'}"></i> ${isWin ? 'Correct ✅' : 'Wrong ❌'} (${isEqTrade ? '03:20 PM' : (t.time_exit || '11:45 PM')})</span>`;
             } else if (pt.target_runner_active) {
                 outcomeBadge = `<span class="adv-badge-active" style="background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.45); color:#4ade80;"><i class="fa-solid fa-rocket"></i> Target Runner 🚀 (SL @ ₹${curSl.toFixed(2)})</span>`;
             } else if (pt.stage_3_target_approaching || pt.target_scrapped) {
@@ -8668,7 +8668,7 @@ function renderAdvisoryTradesTable() {
         }
 
         // Format Exit Price & Logged Exit Time
-        const exitTimeStr = pt.exit_time || outcome.exit_time || t.time_exit || (isEqTrade ? '03:05 PM Close' : '11:45 PM Close');
+        const exitTimeStr = pt.exit_time || outcome.exit_time || t.time_exit || (isEqTrade ? '03:20 PM Close' : '11:45 PM Close');
         let exitDetailHtml = `<div style="font-size:0.75rem; color:#94a3b8;"><i class="fa-regular fa-clock"></i> ${exitTimeStr}</div>`;
         
         if (c15.status === 'INSUFFICIENT_MARGIN_STAND_ASIDE' || outcome.badge?.includes('Margin Skipped')) {
@@ -8681,7 +8681,7 @@ function renderAdvisoryTradesTable() {
                     : `<div style="font-size:0.75rem; color:#fb7185; font-weight:700;"><i class="fa-solid fa-shield"></i> Stop Triggered</div>`;
             } else if (isSessionExpired) {
                 exitDetailHtml = isEqTrade
-                    ? `<div style="font-size:0.75rem; color:#f59e0b; font-weight:700;"><i class="fa-solid fa-clock"></i> Intraday Exit (03:05 PM)</div>`
+                    ? `<div style="font-size:0.75rem; color:#f59e0b; font-weight:700;"><i class="fa-solid fa-clock"></i> Intraday Exit (03:20 PM)</div>`
                     : `<div style="font-size:0.75rem; color:#4ade80; font-weight:700;"><i class="fa-solid fa-clock"></i> Session Close (${t.time_exit || '11:45 PM'})</div>`;
             } else {
                 exitDetailHtml = `<div style="font-size:0.75rem; color:#fbbf24; font-weight:700;"><i class="fa-solid fa-bolt"></i> Active (Open)</div>`;
@@ -8921,7 +8921,7 @@ function renderAdvisoryTradesTable() {
                     }
                 } else if (isSessionExpired) {
                     const isWin = (pt.pnl_inr || 0) > 0;
-                    outcomeBadge = `<span class="${isWin ? 'adv-badge-correct' : 'adv-badge-wrong'}"><i class="fa-solid ${isWin ? 'fa-check' : 'fa-xmark'}"></i> ${isWin ? 'Correct ✅' : 'Wrong ❌'} (${isEqTrade ? '03:05 PM' : (t.time_exit || '11:45 PM')})</span>`;
+                    outcomeBadge = `<span class="${isWin ? 'adv-badge-correct' : 'adv-badge-wrong'}"><i class="fa-solid ${isWin ? 'fa-check' : 'fa-xmark'}"></i> ${isWin ? 'Correct ✅' : 'Wrong ❌'} (${isEqTrade ? '03:20 PM' : (t.time_exit || '11:45 PM')})</span>`;
                 } else if (pt.target_runner_active) {
                     outcomeBadge = `<span class="adv-badge-active" style="background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.45); color:#4ade80;"><i class="fa-solid fa-rocket"></i> Target Runner 🚀</span>`;
                 } else {
@@ -9030,7 +9030,7 @@ function renderAdvisoryTradesTable() {
                 executedText = `${pt.action} ${pt.quantity} ${unitLabel} <span style="font-size:0.68rem; color:#a5b4fc; background:rgba(99,102,241,0.15); padding:1px 4px; border-radius:3px;">${multLabel}</span><div style="font-size:0.75rem; color:#cbd5e1; margin-top:2px;">@ ₹${Number(pt.entry_price).toLocaleString('en-IN', {minimumFractionDigits:2})}</div>`;
             }
 
-            const exitTimeStr = pt.exit_time || outcome.exit_time || t.time_exit || (isEqTrade ? '03:05 PM' : '11:45 PM');
+            const exitTimeStr = pt.exit_time || outcome.exit_time || t.time_exit || (isEqTrade ? '03:20 PM' : '11:45 PM');
             let mobileExitLabel = 'Exit (EOD)';
             let mobileExitVal = pt.exit_price ? '₹' + Number(pt.exit_price).toLocaleString('en-IN', {minimumFractionDigits:2}) : '--';
 
@@ -9044,7 +9044,7 @@ function renderAdvisoryTradesTable() {
                         ? `<span style="color:#4ade80; font-weight:700;"><i class="fa-solid fa-lock"></i> Profit Secured @ ₹${Number(curSl).toFixed(2)}</span>`
                         : `<span style="color:#fb7185; font-weight:700;"><i class="fa-solid fa-shield"></i> SL Hit @ ₹${Number(curSl).toFixed(2)}</span>`)
                     : (isSessionExpired
-                        ? `<span style="color:#4ade80; font-weight:700;"><i class="fa-solid fa-clock"></i> Session Close (${isEqTrade ? '03:05 PM' : (t.time_exit || '11:45 PM')})</span>`
+                        ? `<span style="color:#4ade80; font-weight:700;"><i class="fa-solid fa-clock"></i> Session Close (${isEqTrade ? '03:20 PM' : (t.time_exit || '11:45 PM')})</span>`
                         : '<span style="color:#fbbf24; font-weight:700;"><i class="fa-solid fa-bolt"></i> Active (Open)</span>');
             } else if (pt.status === 'PENDING_615') {
                 mobileExitLabel = 'Position Status';
