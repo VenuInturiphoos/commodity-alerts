@@ -7532,8 +7532,8 @@ async function loadAdvisoryTracker(forceNetwork = false) {
         };
         const cacheBuster = '?v=' + Date.now();
         const liveCandidates = [
-            'advisory_trades_tracker.json' + cacheBuster,
             'https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/advisory_trades_tracker.json' + cacheBuster,
+            'advisory_trades_tracker.json' + cacheBuster,
             'web/advisory_trades_tracker.json' + cacheBuster
         ];
 
@@ -7697,6 +7697,22 @@ function renderAdvisorySummaryCards() {
     const allDatasetTrades = advisoryTrackerData.trades || [];
     const isIntradayActive = (currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks');
     const trades = allDatasetTrades.filter(t => isIntradayActive ? isIntradayStockTrade(t) : isFuturesTrade(t));
+
+    // Update active count badges on subtab buttons
+    try {
+        const btnFutures = document.getElementById('trading-subtab-futures-btn') || document.getElementById('trading-subtab-commodities-btn');
+        const btnIntraday = document.getElementById('trading-subtab-intraday-btn') || document.getElementById('trading-subtab-stocks-btn');
+        const activeFuturesCount = allDatasetTrades.filter(t => isFuturesTrade(t) && t.paper_trade?.status === 'ACTIVE').length;
+        const activeStocksCount = allDatasetTrades.filter(t => isIntradayStockTrade(t) && t.paper_trade?.status === 'ACTIVE').length;
+        if (btnFutures) {
+            const badgeSpan = activeFuturesCount > 0 ? ` <span style="background: rgba(99,102,241,0.35); border: 1px solid #818cf8; color: #fff; padding: 1px 7px; border-radius: 12px; font-size: 0.75rem; margin-left: 6px;">${activeFuturesCount} Active</span>` : '';
+            btnFutures.innerHTML = `<i class="fa-solid fa-chart-line" style="color: #a5b4fc;"></i> 🎯 Futures (Commodities & Stock Futures)${badgeSpan}`;
+        }
+        if (btnIntraday) {
+            const badgeSpan = activeStocksCount > 0 ? ` <span style="background: rgba(245,158,11,0.35); border: 1px solid #fbbf24; color: #fff; padding: 1px 7px; border-radius: 12px; font-size: 0.75rem; margin-left: 6px;">${activeStocksCount} Active</span>` : '';
+            btnIntraday.innerHTML = `<i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> ⚡ Intraday Stocks (MIS Margin Benefit)${badgeSpan}`;
+        }
+    } catch(e) {}
 
     const countAll = trades.length;
     const calledTrades = trades.filter(isCalledAdvisoryTrade);

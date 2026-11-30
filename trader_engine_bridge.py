@@ -353,17 +353,31 @@ class PreTradeRiskEngine:
             }
 
         # 8. Maximum Concurrent Open Positions (Segregated by Asset Class so stock paper trades do not block commodities)
-        active_positions = sum(
-            1 for t in existing_trades
-            if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and (
-                (is_target_eq and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] or '-FUT' in str(t.get('symbol', '')))) or
-                (not is_target_eq and t.get('asset_type') not in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', '')))
+        is_target_fut = ('-FUT' in symbol)
+        is_target_eq = (symbol.endswith('.NS') or symbol.endswith('.BO')) and not is_target_fut
+        if is_target_fut:
+            max_limit = 2
+            active_positions = sum(
+                1 for t in existing_trades
+                if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and '-FUT' in str(t.get('symbol', ''))
             )
-        )
-        if active_positions >= max_active_positions:
+        elif is_target_eq:
+            max_limit = 5
+            active_positions = sum(
+                1 for t in existing_trades
+                if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', '')))
+            )
+        else: # Commodity
+            max_limit = 2
+            active_positions = sum(
+                1 for t in existing_trades
+                if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and t.get('asset_type') not in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', ''))
+            )
+
+        if active_positions >= max_limit:
             return {
                 "passed": False,
-                "reason": f"MAX_CONCURRENT_POSITIONS: Already holding {active_positions} active trades. Risk limit is {max_active_positions} max."
+                "reason": f"MAX_CONCURRENT_POSITIONS: Already holding {active_positions} active trades. Risk limit is {max_limit} max."
             }
 
         # 9. Time Window Guard (No entries in final 45 mins before session close)
