@@ -108,8 +108,13 @@ def git_sync_changes():
     """
     Syncs updated web tracker and circuit JSON data files to GitHub origin main.
     Guarded against staging HTML/CSS/JS frontend files to prevent accidental truncation or clobbering.
+    Includes self-healing rebase recovery to prevent repository lockups.
     """
     try:
+        # Pre-check: clean up any stale rebase states
+        if os.path.exists('.git/rebase-merge') or os.path.exists('.git/rebase-apply'):
+            subprocess.run(["git", "rebase", "--abort"], capture_output=True)
+
         status = subprocess.run(
             ["git", "status", "--porcelain"] + DATA_SYNC_FILES,
             capture_output=True,
@@ -120,11 +125,19 @@ def git_sync_changes():
             print("[SYNC] Detected changes in data files. Pushing to GitHub...")
             subprocess.run(["git", "add"] + DATA_SYNC_FILES, check=True)
             subprocess.run(["git", "commit", "-m", "Auto-update trades and alerts via Local Daemon [skip ci]"], check=True)
-            subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=True)
+            pull_res = subprocess.run(["git", "pull", "--rebase", "-X", "theirs", "--autostash", "origin", "main"], capture_output=True, text=True)
+            if pull_res.returncode != 0:
+                print(f"[SYNC WARNING] Rebase failed ({pull_res.stderr.strip()}), auto-aborting rebase to protect working copy...")
+                subprocess.run(["git", "rebase", "--abort"], capture_output=True)
+                subprocess.run(["git", "pull", "origin", "main", "--no-rebase", "-X", "theirs"], capture_output=True)
             subprocess.run(["git", "push", "origin", "main"], check=True)
             print("[SYNC] Successfully pushed to origin main.")
     except Exception as e:
         print(f"[SYNC ERROR] Git sync failed: {e}")
+        try:
+            subprocess.run(["git", "rebase", "--abort"], capture_output=True)
+        except Exception:
+            pass
 
 def run_daemon():
     print("=" * 65)
