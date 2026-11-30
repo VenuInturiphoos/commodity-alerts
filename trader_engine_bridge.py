@@ -208,7 +208,7 @@ class PreTradeRiskEngine:
 
     @staticmethod
     def check_risk(symbol, action, entry, stop, target, lot_size, existing_trades,
-                   max_loss_per_trade_inr=6000.0, max_daily_loss_inr=12000.0,
+                   max_loss_per_trade_inr=15000.0, max_daily_loss_inr=30000.0,
                    min_reward_risk=1.1, max_active_positions=3,
                    day_h=None, day_l=None, ema20=None, atr=None,
                    ema50=None, vwap=None, chg_pct=None, rsi=None,
@@ -913,26 +913,26 @@ class PositionSizer:
         'COPPERM': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot_size': 1000},
     }
 
-    # Canonical 1-Lot Specification Mapping for MCX Mini/Micro Commodities
+    # Canonical Specification Mapping for MCX Mini/Micro Commodities scaled to ~₹1,50,000 target margin allocation
     COMMODITY_SPECS_150K = {
-        'SILVER': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 1},
-        'SILVERM': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 1},
-        'SILVERMIC': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 1},
-        'GOLD': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 1},
-        'GOLDM': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 1},
-        'GOLDTEN': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 1},
-        'ZINC': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 1000},
-        'ZINCM': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 1000},
-        'ZINCMINI': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 1000},
-        'COPPER': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 1000},
-        'COPPERM': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 1000},
-        'CRUDEOIL': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 10},
-        'CRUDEOILM': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 10},
-        'NATURALGAS': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 250},
-        'NATURALGASM': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 250},
-        'NATGASMINI': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 250},
-        'ALUMINIUM': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 1000},
-        'ALUMINI': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 1000}
+        'SILVER': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 6},
+        'SILVERM': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 6},
+        'SILVERMIC': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 6},
+        'GOLD': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 19},
+        'GOLDM': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 19},
+        'GOLDTEN': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 19},
+        'ZINC': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 4000},
+        'ZINCM': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 4000},
+        'ZINCMINI': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 4000},
+        'COPPER': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 2000},
+        'COPPERM': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 2000},
+        'CRUDEOIL': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 100},
+        'CRUDEOILM': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 100},
+        'NATURALGAS': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 2750},
+        'NATURALGASM': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 2750},
+        'NATGASMINI': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 2750},
+        'ALUMINIUM': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 6000},
+        'ALUMINI': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 6000}
     }
 
     TARGET_COMMODITY_MARGIN_INR = 150000.0  # ₹1,50,000 target margin (50% of ₹3.0L pool to allow exactly 2 concurrent trades)
@@ -1006,7 +1006,7 @@ class PositionSizer:
             resolved_lot = canonical_lot
 
         # 3. Strict Single-Trade Risk Cap Enforcement (Commodities & Equities):
-        # Sizing by margin must NEVER breach the single-trade risk limit (<= ₹6,000 max risk).
+        # Sizing by margin must NEVER breach the single-trade risk limit (<= ₹15,000 max risk for ₹1.5L commodity margin).
         # If total risk at stop-loss exceeds max_risk_inr, downscale whole contract lots to fit inside budget.
         risk_pts = abs(entry - stop)
         total_trade_risk = risk_pts * resolved_lot

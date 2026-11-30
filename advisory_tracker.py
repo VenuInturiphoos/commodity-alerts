@@ -390,47 +390,49 @@ for sfc_sym, sfc_cfg in STOCK_FUTURES_CONFIG.items():
 # =========================================================================
 # 🛡️ CAPITAL DEFENSE & RECOVERY PROTOCOL (OPTION 2: PULLBACK RETEST SNIPING)
 # =========================================================================
-MAX_LOSS_PER_TRADE_INR = 6000.0   # Option 2 Calibrated: ₹6,000 max risk per commodity position (2% of ₹3 Lakhs capital)
-MAX_DAILY_LOSS_INR = 12000.0      # Portfolio daily risk circuit breaker (strictly 4% of ₹3 Lakhs capital; halts after 2 full stop-outs)
-MAX_INTRADAY_STOCK_MARGIN_INR = 50000.0 # Dedicated ₹50,000 margin allocated per day for Intraday Stock Trading (split across 5 stocks = ₹10,000 margin / ₹50,000 buying power each)
-INTRADAY_STOCK_MIS_LEVERAGE = 5.0 # 5x leverage for MIS intraday equity (20% margin requirement)
+MAX_COMMODITY_LOSS_PER_TRADE_INR = 15000.0 # Calibrated to ₹15,000 max risk per commodity trade (10% of ~₹1.5L margin allocation)
+MAX_COMMODITY_DAILY_LOSS_INR = 30000.0     # ₹30,000 commodity portfolio daily circuit breaker (10% of ₹3 Lakhs capital)
+MAX_LOSS_PER_TRADE_INR = 15000.0           # ₹15,000 max risk per commodity position (~₹1.5L margin allocation per position)
+MAX_DAILY_LOSS_INR = 30000.0               # Portfolio daily risk circuit breaker (10% of ₹3 Lakhs capital; halts after 2 full stop-outs)
+MAX_INTRADAY_STOCK_MARGIN_INR = 50000.0    # Dedicated ₹50,000 margin allocated per day for Intraday Stock Trading (split across 5 stocks = ₹10,000 margin / ₹50,000 buying power each)
+INTRADAY_STOCK_MIS_LEVERAGE = 5.0          # 5x leverage for MIS intraday equity (20% margin requirement)
 MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹2,50,000 buying power across 5 stocks
 MAX_EQUITY_POSITION_INR = MAX_INTRADAY_STOCK_POSITION_INR # Backward compatibility alias
-MAX_INTRADAY_STOCK_RISK_INR = 3000.0 # Full portfolio risk ceiling - no arbitrary micro-cap restriction per user instruction
+MAX_INTRADAY_STOCK_RISK_INR = 3000.0       # Full portfolio risk ceiling - no arbitrary micro-cap restriction per user instruction
 MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit breaker
-MAX_CONCURRENT_COMMODITIES = 2    # Allows 2 concurrent active commodity trades (2 x ~₹1.5L margin = ₹3.0L total portfolio capacity)
-MAX_CONCURRENT_STOCK_FUTURES = 2  # Allows 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
-MAX_CONCURRENT_EQUITIES = 5       # Diversify into up to 5 distinct intraday stocks (₹10,000 margin each within ₹50,000 margin)
-MAX_CONCURRENT_TOTAL = 8          # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + up to 5 intraday equities)
-MAX_TRADES_PER_SYMBOL_DAY = 2     # Max 2 trades per symbol per day to prevent over-trading
-COOLDOWN_MINUTES_BETWEEN_TRADES = 120 # Strict 120-min (2 hours) spacing between trades on the same symbol
-INTRADAY_STAGNATION_MINUTES = 210.0  # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
-STOCK_FUTURES_STAGNATION_MINUTES = 240.0 # 240 minutes (4.0 hours) for stock futures - never prematurely abort high-conviction futures
-COMMODITY_STAGNATION_MINUTES = 360.0  # 360 minutes (6.0 hours) for commodities; protected prior to US evening session
-STAGNATION_MIN_ADVERSE_PCT = 0.005   # Minimum 0.5% adverse move required; hovering near breakeven is protected consolidation
-ENFORCE_MINI_ONLY_COMMODITIES = False # Calibrated to ~₹1.5 Lakhs commodity margin per position per user instruction
+MAX_CONCURRENT_COMMODITIES = 2             # Allows 2 concurrent active commodity trades (2 x ~₹1.5L margin = ₹3.0L total portfolio capacity)
+MAX_CONCURRENT_STOCK_FUTURES = 2           # Allows 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
+MAX_CONCURRENT_EQUITIES = 5                # Diversify into up to 5 distinct intraday stocks (₹10,000 margin each within ₹50,000 margin)
+MAX_CONCURRENT_TOTAL = 8                   # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + up to 5 intraday equities)
+MAX_TRADES_PER_SYMBOL_DAY = 2              # Max 2 trades per symbol per day to prevent over-trading
+COOLDOWN_MINUTES_BETWEEN_TRADES = 120      # Strict 120-min (2 hours) spacing between trades on the same symbol
+INTRADAY_STAGNATION_MINUTES = 210.0        # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
+STOCK_FUTURES_STAGNATION_MINUTES = 240.0   # 240 minutes (4.0 hours) for stock futures - never prematurely abort high-conviction futures
+COMMODITY_STAGNATION_MINUTES = 360.0       # 360 minutes (6.0 hours) for commodities; protected prior to US evening session
+STAGNATION_MIN_ADVERSE_PCT = 0.005         # Minimum 0.5% adverse move required; hovering near breakeven is protected consolidation
+ENFORCE_MINI_ONLY_COMMODITIES = False      # Calibrated to ~₹1.5 Lakhs commodity margin per position per user instruction
 
-# Canonical specification mapping for trading futures with 50% split (~₹70,000 - ₹75,000 margin per position)
-# Calibrated to allow 2 concurrent diverse commodity positions within user's ₹1.5L available pool
+# Canonical specification mapping for trading futures scaled to ~₹1,50,000 target margin allocation per position
+# Calibrated to allow 2 concurrent diverse commodity positions within user's ₹3.0L pool (50% split = ₹1.5L each)
 COMMODITY_SPECS_150K = {
-    'SILVER': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 1},
-    'SILVERM': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 1},
-    'SILVERMIC': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 1},
-    'GOLD': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 1},
-    'GOLDM': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 1},
-    'GOLDTEN': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 1},
-    'ZINC': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 1000},
-    'ZINCM': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 1000},
-    'ZINCMINI': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 1000},
-    'COPPER': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 1000},
-    'COPPERM': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 1000},
-    'CRUDEOIL': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 10},
-    'CRUDEOILM': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 10},
-    'NATURALGAS': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 250},
-    'NATURALGASM': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 250},
-    'NATGASMINI': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 250},
-    'ALUMINIUM': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 1000},
-    'ALUMINI': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 1000}
+    'SILVER': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 6},
+    'SILVERM': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 6},
+    'SILVERMIC': {'symbol': 'SILVERMIC', 'name': 'Silver Micro', 'lot': 6},
+    'GOLD': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 19},
+    'GOLDM': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 19},
+    'GOLDTEN': {'symbol': 'GOLDTEN', 'name': 'Gold Ten (Micro)', 'lot': 19},
+    'ZINC': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 4000},
+    'ZINCM': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 4000},
+    'ZINCMINI': {'symbol': 'ZINCMINI', 'name': 'Zinc Mini', 'lot': 4000},
+    'COPPER': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 2000},
+    'COPPERM': {'symbol': 'COPPERM', 'name': 'Copper Mini', 'lot': 2000},
+    'CRUDEOIL': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 100},
+    'CRUDEOILM': {'symbol': 'CRUDEOILM', 'name': 'Crude Oil Mini', 'lot': 100},
+    'NATURALGAS': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 2750},
+    'NATURALGASM': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 2750},
+    'NATGASMINI': {'symbol': 'NATURALGASM', 'name': 'Natural Gas Mini', 'lot': 2750},
+    'ALUMINIUM': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 6000},
+    'ALUMINI': {'symbol': 'ALUMINI', 'name': 'Aluminium Mini', 'lot': 6000}
 }
 
 # Direct mapping to low-margin, micro/mini contracts for capital defense
@@ -1146,6 +1148,22 @@ def save_tracker(tracker_data):
             eod['summary'] = '15-minute confirmation check elapsed without executed entry. 100% capital protected in cash.'
 
         # Enforce ~₹1.5L Value Parity Whole Contract Lot Sizing for MCX Commodities
+        if t.get('symbol') == 'SILVERMIC' and (t.get('lot_size') == 2 or pt.get('quantity') == 2):
+            t['lot_size'] = 6
+            pt['quantity'] = 6
+            if pt.get('entry_price'):
+                pt['margin_required_inr'] = round(float(pt['entry_price']) * 6 * 0.15, 2)
+            if t.get('check_615', {}).get('action_taken'):
+                t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2 units', '6 units')
+
+        if t.get('symbol') == 'ZINCMINI' and (t.get('lot_size') == 2000 or pt.get('quantity') == 2000):
+            t['lot_size'] = 4000
+            pt['quantity'] = 4000
+            if pt.get('entry_price'):
+                pt['margin_required_inr'] = round(float(pt['entry_price']) * 4000 * 0.0945, 2)
+            if t.get('check_615', {}).get('action_taken'):
+                t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2000 units', '4000 units')
+
         if t.get('symbol') == 'ALUMINI' and (t.get('lot_size') == 276 or pt.get('quantity') == 276):
             t['lot_size'] = 1000
             pt['quantity'] = 1000
@@ -4281,7 +4299,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         
         pt = trade['paper_trade']
         action = pt['action']
-        lot_size = trade.get('lot_size', 1)
+        lot_size = pt.get('quantity') or trade.get('lot_size', 1)
         trade_status = pt.get('status')
         
         s6 = trade.get('suggestion_6pm', {})
