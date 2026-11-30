@@ -106,8 +106,8 @@
         "entry_time": "10:01 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 7.6,
-        "pnl_inr": 114.0,
+        "pnl_points": 4.6,
+        "pnl_inr": 69.0,
         "status": "ACTIVE",
         "target": 3195.16,
         "stop_loss": 3130.33,
@@ -134,8 +134,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 3167.4,
-        "change_pct": 0.24
+        "current_price": 3164.4,
+        "change_pct": 0.15
       }
     },
     {
@@ -242,8 +242,8 @@
         "entry_time": "09:33 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -1.35,
-        "pnl_inr": -193.05,
+        "pnl_points": -1.0,
+        "pnl_inr": -143.0,
         "status": "ACTIVE",
         "target": 370.68,
         "stop_loss": 362.65,
@@ -270,8 +270,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 364.95,
-        "change_pct": -0.37
+        "current_price": 365.3,
+        "change_pct": -0.27
       }
     },
     {
@@ -411,6 +411,142 @@
       }
     },
     {
+      "id": "ADV-30Nov2026-0936-ULTRACEMCO",
+      "date": "30 Nov 2026",
+      "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
+      "time_trigger": "09:36 AM IST",
+      "time_6pm": "09:36 AM IST",
+      "time_validation": "09:36 AM IST",
+      "time_615": "09:36 AM IST",
+      "time_exit": "03:25 PM IST",
+      "symbol": "ULTRACEMCO.NS",
+      "name": "UltraTech Cement Limited",
+      "lot_size": 4,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: 20-Day / High-Beta Volatility Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 20.0, RSI: 64.6). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 20.0,
+        "rsi": 64.6,
+        "change_pct": 0.0,
+        "bb_width_pct": 11.75,
+        "daily_vol_pct": 1.5,
+        "close": 12759.0,
+        "ema50": 11821.69,
+        "ema200": 11632.89
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 28.3,
+        "p_stop_pct": 24.9,
+        "p_neither_pct": 46.8,
+        "resolved_win_rate_pct": 53.3,
+        "expected_r": 0.091,
+        "target_r": 1.2,
+        "sample_bars": 659,
+        "summary": "3,000 Replays: 28.3% Target | 24.9% Stop | Expected: +0.09R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 480.2,
+        "potential_gain_inr": 576.24,
+        "broker": "Dhan",
+        "est_charges_inr": 53.82,
+        "net_loss_at_stop_inr": 534.02
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKOUT_CONFIRMED",
+        "reason": "ORB BUY Confirmed: Solid bar close \u20b912,759.00 breaking above range high \u20b912,785.00 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY @ \u20b912,759.00",
+        "rationale": "High-Beta breakout momentum (Chg: +1.43%) with healthy RSI (64.6) holding above VWAP. Sized with realistic intraday 1.2R target. 3,000 Replays: 28.3% Target | 24.9% Stop | Expected: +0.09R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 12759.0,
+        "stop_loss": 12638.95,
+        "target": 12903.06
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 12759.0,
+        "action_taken": "Entered BUY 4 shares @ \u20b912,759.00",
+        "detail": "20-Day / High-Beta Volatility Breakout: High-Beta breakout momentum (Chg: +1.43%) with healthy RSI (64.6) holding above VWAP. Sized with realistic intraday 1.2R target. | 3,000 Replays: 28.3% Target | 24.9% Stop | Expected: +0.09R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 4,
+        "entry_price": 12759.0,
+        "entry_time": "09:36 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": -34.0,
+        "pnl_inr": -136.0,
+        "status": "ACTIVE",
+        "target": 12903.06,
+        "stop_loss": 12638.95,
+        "initial_stop_loss": 12638.95,
+        "original_sl": 12638.95,
+        "peak_high": 12759.0,
+        "trough_low": 12725.0,
+        "margin_required_inr": 10207.2,
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "target_runner_active": false
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Trend Flow to 03:20 PM \ud83c\udf0a (SL @ \u20b912,638.95)",
+        "pnl_display": "-176.00 INR (-44.00 pts)",
+        "summary": "Intraday stock trade active. Continuous trend flow until 03:20 PM IST EOD square-off (SL: \u20b912,638.95). Uncapped target."
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] UltraTech Cement Limited BUY @ \u20b912,759.00 (09:36 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>30 Nov 2026, 09:36 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>UltraTech Cement Limited (ULTRACEMCO)</b>\n\u2022 <b>Signal</b>: <b>BUY 4 shares @ \u20b912,759.00</b>\n\u2022 <b>Setup</b>: 20-Day / High-Beta Volatility Breakout\n\u2022 <b>Technical Rationale</b>: High-Beta breakout momentum (Chg: +1.43%) with healthy RSI (64.6) holding above VWAP. Sized with realistic intraday 1.2R target.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>28.3% Win Prob | +0.09R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b912,638.95</b> (Risk at stop: \u20b9480.20)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b912,903.06</b>\n\u2022 <b>Position Value</b>: \u20b951,036.00 (MIS Margin Blocked: \u20b910,207.20 / \u20b950k pool | Slot: \u20b910k)\n\u2022 <b>Auto Square-off</b>: Strict 03:25 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 12725.0,
+        "change_pct": -0.27
+      }
+    },
+    {
       "id": "ADV-30Nov2026-0939-AXISBANK",
       "date": "30 Nov 2026",
       "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
@@ -514,8 +650,8 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 9.8,
-        "pnl_inr": 352.8,
+        "pnl_points": 9.6,
+        "pnl_inr": 345.6,
         "status": "ACTIVE",
         "target": 1417.42,
         "stop_loss": 1385.85,
@@ -542,145 +678,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1410.0,
-        "change_pct": 0.7
-      }
-    },
-    {
-      "id": "ADV-30Nov2026-0939-ULTRACEMCOFUT",
-      "date": "30 Nov 2026",
-      "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
-      "time_trigger": "09:39 AM IST",
-      "time_6pm": "09:39 AM IST",
-      "time_validation": "09:39 AM IST",
-      "time_615": "09:39 AM IST",
-      "time_exit": "03:25 PM IST",
-      "symbol": "ULTRACEMCO-FUT",
-      "name": "UltraTech Cement Futures",
-      "lot_size": 50,
-      "asset_type": "FUTURES",
-      "contract_ticker": "NSE:ULTRACEMCO1!",
-      "event_context": "NSE Stock Future (CEMENT): 20-Day / High-Beta Volatility Breakout",
-      "regime": {
-        "regime": "BULL_TREND",
-        "badge": "\ud83d\ude80 Bull Trend",
-        "short_tag": "Bull Trend",
-        "color": "#34d399",
-        "bg_color": "rgba(52, 211, 153, 0.12)",
-        "border_color": "rgba(52, 211, 153, 0.35)",
-        "mandate": "Strong structural uptrend (50E > 200E, ADX: 20.0, RSI: 64.5). Favorable for Golden Cross accumulation & swing longs.",
-        "allowed_strategies": [
-          "GOLDEN_CROSS_BUY",
-          "PULLBACK_LONG",
-          "BULL_PUT_SPREAD"
-        ],
-        "blocked_strategies": [
-          "NAKED_CALL_SELLING",
-          "SHORTING"
-        ],
-        "icon": "fa-solid fa-arrow-trend-up",
-        "adx": 20.0,
-        "rsi": 64.5,
-        "change_pct": 0.0,
-        "bb_width_pct": 11.75,
-        "daily_vol_pct": 1.5,
-        "close": 12754.0,
-        "ema50": 11821.49,
-        "ema200": 11632.84
-      },
-      "time_machine": {
-        "replays": 3000,
-        "passed": true,
-        "verdict": "POSITIVE_EXPECTANCY",
-        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
-        "p_target_pct": 29.5,
-        "p_stop_pct": 26.6,
-        "p_neither_pct": 43.9,
-        "resolved_win_rate_pct": 52.5,
-        "expected_r": 0.088,
-        "target_r": 1.2,
-        "sample_bars": 659,
-        "summary": "3,000 Replays: 29.5% Target | 26.6% Stop | Expected: +0.09R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
-      },
-      "risk_check": {
-        "passed": true,
-        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
-        "reward_risk_ratio": 1.2,
-        "loss_at_stop_inr": 5751.0,
-        "potential_gain_inr": 6901.0,
-        "broker": "Dhan",
-        "est_charges_inr": 214.18,
-        "net_loss_at_stop_inr": 5965.18
-      },
-      "orb_check": {
-        "passed": true,
-        "status": "ORB_BREAKOUT_CONFIRMED",
-        "reason": "ORB BUY Confirmed: Solid bar close \u20b912,754.00 breaking above range high \u20b912,785.00 with volume confirmation."
-      },
-      "event_check": {
-        "passed": true,
-        "status": "CLEAR",
-        "event_name": null,
-        "reason": "No high-impact event risk active."
-      },
-      "pullback_check": {
-        "passed": true,
-        "status": "CONFIRMED",
-        "reason": "Standard pullback confluence."
-      },
-      "suggestion_6pm": {
-        "status": "REALTIME_TRIGGER",
-        "action_text": "BUY 1 Lot @ \u20b912,786.00",
-        "rationale": "High-Beta breakout momentum (Chg: +1.39%) with healthy RSI (64.5) holding above VWAP. Sized with realistic intraday 1.2R target. 3,000 Replays: 29.5% Target | 26.6% Stop | Expected: +0.09R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
-        "reference_price": 12786.0,
-        "stop_loss": 12670.98,
-        "target": 12924.02
-      },
-      "check_615": {
-        "checked": true,
-        "status": "TECHNICAL_TRIGGER_ENTERED",
-        "price_615": 12786.0,
-        "action_taken": "Entered BUY 1 Lot (50 units) @ \u20b912,786.00",
-        "detail": "20-Day / High-Beta Volatility Breakout: High-Beta breakout momentum (Chg: +1.39%) with healthy RSI (64.5) holding above VWAP. Sized with realistic intraday 1.2R target. | 3,000 Replays: 29.5% Target | 26.6% Stop | Expected: +0.09R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
-      },
-      "paper_trade": {
-        "user": "venu.photos1@gmail.com",
-        "action": "BUY",
-        "quantity": 50,
-        "entry_price": 12786.0,
-        "entry_time": "09:39 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": -55.0,
-        "pnl_inr": -2750.0,
-        "status": "ACTIVE",
-        "target": 12924.02,
-        "stop_loss": 12670.98,
-        "initial_stop_loss": 12670.98,
-        "original_sl": 12670.98,
-        "peak_high": 12826.0,
-        "trough_low": 12684.0,
-        "margin_required_inr": 127540.0,
-        "product_type": "NRML_FUTURES",
-        "trailing_sl_active": false,
-        "target_runner_active": false
-      },
-      "eod_outcome": {
-        "session_close": null,
-        "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Trend Flow to 03:20 PM \ud83c\udf0a (SL @ \u20b912,670.98)",
-        "pnl_display": "Ticking Live...",
-        "summary": "Intraday stock trade active. Continuous trend flow until 03:20 PM IST EOD square-off (SL: \u20b912,670.98). Uncapped target."
-      },
-      "entry_alert": {
-        "subject": "\ud83c\udfaf [NSE STOCK FUTURE TRIGGER] UltraTech Cement Futures BUY @ \u20b912,786.00 (09:39 AM IST)",
-        "body": "\ud83c\udfaf <b>REAL-TIME NSE STOCK FUTURE TRIGGER</b>\n\ud83d\udcc5 <i>30 Nov 2026, 09:39 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Contract</b>: <b>UltraTech Cement Futures (ULTRACEMCO-FUT)</b> [Ticker: NSE:ULTRACEMCO1!]\n\u2022 <b>Action</b>: <b>BUY 1 Lot (50 units) @ \u20b912,786.00</b>\n\u2022 <b>Technical Setup</b>: 20-Day / High-Beta Volatility Breakout\n\u2022 <b>Technical Rationale</b>: High-Beta breakout momentum (Chg: +1.39%) with healthy RSI (64.5) holding above VWAP. Sized with realistic intraday 1.2R target.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>29.5% Win Prob | +0.09R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b912,670.98</b> (Max loss strictly \u20b95,751.00 <= \u20b96,000)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b912,924.02</b>\n\u2022 <b>Contract Value</b>: \u20b9639,300.00 (Margin Required: \u20b9127,540.00)\n\u2022 <b>Auto Square-off</b>: Strict 03:25 PM IST EOD flat exit\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
-      },
-      "entry_alert_sent": true,
-      "live_price_data": {
-        "current_price": 12731.0,
-        "change_pct": -0.43
+        "current_price": 1409.8,
+        "change_pct": 0.69
       }
     },
     {
@@ -14372,7 +14371,7 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 10:39 AM IST",
+  "last_updated": "30 Nov 2026, 10:40 AM IST",
   "summary": {
     "total_signals": 211,
     "executed_count": 32,
@@ -14392,8 +14391,8 @@
     "active_trades_count": 5,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 286483.44,
-    "used_margin_inr": 167660.08,
-    "available_cash_inr": 118823.36,
+    "used_margin_inr": 50327.28,
+    "available_cash_inr": 236156.16,
     "net_worth_inr": 286483.44
   }
 }
