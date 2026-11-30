@@ -6927,7 +6927,13 @@ function isFuturesTrade(t) {
 }
 
 function isIntradayStockTrade(t) {
-    return !isFuturesTrade(t);
+    if (!t) return false;
+    const asset = (t.asset_type || '').toUpperCase();
+    const sym = (t.symbol || '').toUpperCase();
+    if (asset === 'INTRADAY_STOCK' || asset === 'EQUITY') return true;
+    if (sym.endsWith('.NS') || sym.endsWith('.BO')) return true;
+    if (sym.includes('-FUT') || asset === 'STOCK_FUTURES') return true;
+    return false;
 }
 
 // 🏛️ Official Dhan Brokerage & Regulatory Taxes Calculator (Raise Financial Services / DhanHQ)
