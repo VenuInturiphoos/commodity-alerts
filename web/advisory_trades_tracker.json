@@ -3,6 +3,142 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-30Nov2026-1001-GRASIM",
+      "date": "30 Nov 2026",
+      "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
+      "time_trigger": "10:01 AM IST",
+      "time_6pm": "10:01 AM IST",
+      "time_validation": "10:01 AM IST",
+      "time_615": "10:01 AM IST",
+      "time_exit": "03:25 PM IST",
+      "symbol": "GRASIM.NS",
+      "name": "Grasim Industries Ltd.",
+      "lot_size": 15,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: 20-Day / High-Beta Volatility Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend. Favorable for momentum breakouts.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 20.0,
+        "rsi": 62.4,
+        "change_pct": 0.0,
+        "bb_width_pct": 14.2,
+        "daily_vol_pct": 1.5,
+        "close": 3159.8,
+        "ema50": 2950.0,
+        "ema200": 2820.0
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 34.1,
+        "p_stop_pct": 29.9,
+        "p_neither_pct": 36.1,
+        "resolved_win_rate_pct": 53.3,
+        "expected_r": 0.11,
+        "target_r": 1.2,
+        "sample_bars": 667,
+        "summary": "3,000 Replays: 34.1% Target | 29.9% Stop | Expected: +0.11R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 442.05,
+        "potential_gain_inr": 530.4,
+        "broker": "Dhan",
+        "est_charges_inr": 52.8,
+        "net_loss_at_stop_inr": 494.85
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKOUT_CONFIRMED",
+        "reason": "ORB BUY Confirmed: Solid bar close \u20b93,159.80 breaking above range high with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY @ \u20b93,159.80",
+        "rationale": "High-Beta breakout momentum holding above VWAP. Sized with realistic intraday 1.2R target.",
+        "reference_price": 3159.8,
+        "stop_loss": 3130.33,
+        "target": 3195.16
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 3159.8,
+        "action_taken": "Entered BUY 15 shares @ \u20b93,159.80",
+        "detail": "20-Day / High-Beta Volatility Breakout: BUY 15 shares @ \u20b93,159.80"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 15,
+        "entry_price": 3159.8,
+        "entry_time": "10:01 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 11.2,
+        "pnl_inr": 168.0,
+        "status": "ACTIVE",
+        "target": 3195.16,
+        "stop_loss": 3130.33,
+        "initial_stop_loss": 3130.33,
+        "original_sl": 3130.33,
+        "peak_high": 3171.0,
+        "trough_low": 3159.8,
+        "margin_required_inr": 9479.4,
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "target_runner_active": false
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Trend Flow to 03:20 PM \ud83c\udf0a (SL @ \u20b93,130.33)",
+        "pnl_display": "Ticking Live...",
+        "summary": "Intraday stock trade active. Continuous trend flow until 03:20 PM IST EOD square-off (SL: \u20b93,130.33). Uncapped target."
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Grasim Industries Ltd. BUY @ \u20b93,159.80 (10:01 AM IST)",
+        "body": "\u26a1 REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)"
+      },
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 3171.0,
+        "change_pct": 0.35
+      }
+    },
+    {
       "id": "ADV-30Nov2026-0933-FEDERALBNK",
       "date": "30 Nov 2026",
       "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
@@ -242,8 +378,8 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 8.2,
-        "pnl_inr": 254.2,
+        "pnl_points": 7.4,
+        "pnl_inr": 229.4,
         "status": "ACTIVE",
         "target": 1653.31,
         "stop_loss": 1603.79,
@@ -270,8 +406,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1634.5,
-        "change_pct": 0.5
+        "current_price": 1633.7,
+        "change_pct": 0.46
       }
     },
     {
@@ -14041,8 +14177,8 @@
   ],
   "last_updated": "30 Nov 2026, 10:12 AM IST",
   "summary": {
-    "total_signals": 209,
-    "executed_count": 30,
+    "total_signals": 210,
+    "executed_count": 31,
     "correct_count": 12,
     "wrong_count": 14,
     "protected_count": 179,
@@ -14055,12 +14191,12 @@
     "intraday_pnl_inr": 2470.51,
     "intraday_booked_profit_inr": 2470.51,
     "intraday_pool_balance_inr": 52470.51,
-    "avg_trade_pnl_inr": -244.77,
-    "active_trades_count": 4,
+    "avg_trade_pnl_inr": -236.87,
+    "active_trades_count": 5,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 292656.93,
-    "used_margin_inr": 158180.68,
-    "available_cash_inr": 134476.25,
+    "used_margin_inr": 167660.08,
+    "available_cash_inr": 124996.85,
     "net_worth_inr": 292656.93
   }
 }
