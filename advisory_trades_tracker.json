@@ -18,17 +18,17 @@
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / HARD RISK STOP",
-        "rationale": "Reward:Risk ratio 0.50 is below minimum requirement of 1.1R (Risk: 3876.0 pts, Reward: 1951.4 pts).",
-        "reference_price": 126694.0,
+        "rationale": "Reward:Risk ratio 0.60 is below minimum requirement of 1.1R (Risk: 3804.4 pts, Reward: 2284.0 pts).",
+        "reference_price": 126580.0,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "HARD_RISK_STAND_ASIDE",
-        "price_615": 126694.0,
+        "price_615": 126580.0,
         "action_taken": "Stood Aside (0 Units)",
-        "detail": "Reward:Risk ratio 0.50 is below minimum requirement of 1.1R (Risk: 3876.0 pts, Reward: 1951.4 pts)."
+        "detail": "Reward:Risk ratio 0.60 is below minimum requirement of 1.1R (Risk: 3804.4 pts, Reward: 2284.0 pts)."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
@@ -48,7 +48,7 @@
         "outcome": "PROTECTED",
         "badge": "Risk Protected \ud83d\udee1\ufe0f",
         "pnl_display": "\u20b90.00",
-        "summary": "Stood aside: Reward:Risk ratio 0.50 is below minimum requirement of 1.1R (Risk: 3876.0 pts, Reward: 1951.4 pts)."
+        "summary": "Stood aside: Reward:Risk ratio 0.60 is below minimum requirement of 1.1R (Risk: 3804.4 pts, Reward: 2284.0 pts)."
       }
     },
     {
@@ -63,21 +63,21 @@
       "symbol": "SILVERMIC",
       "name": "Silver Micro",
       "lot_size": 1,
-      "event_context": "Hard Risk Stop Guard (No Choked Stops)",
+      "event_context": "Range-Bound Asian Range [\u20b9157,258.00 \u2013 \u20b9161,258.00]",
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
-        "action_text": "STAND ASIDE / HARD RISK STOP",
-        "rationale": "Reward:Risk ratio 0.56 is below minimum requirement of 1.1R (Risk: 8055.5 pts, Reward: 4533.2 pts).",
-        "reference_price": 157748.0,
+        "action_text": "STAND ASIDE / RANGE-BOUND",
+        "rationale": "Trading within morning Asian range [\u20b9157,258.00 \u2013 \u20b9161,258.00]. Standing aside awaiting range breakout.",
+        "reference_price": 157560.0,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
-        "status": "HARD_RISK_STAND_ASIDE",
-        "price_615": 157748.0,
+        "status": "RANGE_BOUND_STAND_ASIDE",
+        "price_615": 157560.0,
         "action_taken": "Stood Aside (0 Units)",
-        "detail": "Reward:Risk ratio 0.56 is below minimum requirement of 1.1R (Risk: 8055.5 pts, Reward: 4533.2 pts)."
+        "detail": "Inside Asian morning range. Awaiting breakout."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
@@ -95,9 +95,9 @@
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PROTECTED",
-        "badge": "Risk Protected \ud83d\udee1\ufe0f",
+        "badge": "Avoided Range \ud83d\udee1\ufe0f",
         "pnl_display": "\u20b90.00",
-        "summary": "Stood aside: Reward:Risk ratio 0.56 is below minimum requirement of 1.1R (Risk: 8055.5 pts, Reward: 4533.2 pts)."
+        "summary": "Stood aside on range-bound asset. Capital protected."
       }
     },
     {
@@ -112,19 +112,19 @@
       "symbol": "CRUDEOILM",
       "name": "Crude Oil Mini",
       "lot_size": 10,
-      "event_context": "Range-Bound Asian Range [\u20b97,736.00 \u2013 \u20b97,850.00]",
+      "event_context": "Range-Bound Asian Range [\u20b97,726.00 \u2013 \u20b97,850.00]",
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND",
-        "rationale": "Trading within morning Asian range [\u20b97,736.00 \u2013 \u20b97,850.00]. Standing aside awaiting range breakout.",
-        "reference_price": 7758.0,
+        "rationale": "Trading within morning Asian range [\u20b97,726.00 \u2013 \u20b97,850.00]. Standing aside awaiting range breakout.",
+        "reference_price": 7751.0,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "RANGE_BOUND_STAND_ASIDE",
-        "price_615": 7758.0,
+        "price_615": 7751.0,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Inside Asian morning range. Awaiting breakout."
       },
@@ -166,14 +166,14 @@
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND",
         "rationale": "Trading within morning Asian range [\u20b9318.60 \u2013 \u20b9327.50]. Standing aside awaiting range breakout.",
-        "reference_price": 321.5,
+        "reference_price": 320.0,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "RANGE_BOUND_STAND_ASIDE",
-        "price_615": 321.5,
+        "price_615": 320.0,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Inside Asian morning range. Awaiting breakout."
       },
@@ -214,17 +214,17 @@
       "suggestion_6pm": {
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / HARD RISK STOP",
-        "rationale": "Reward:Risk ratio 0.44 is below minimum requirement of 1.1R (Risk: 37.7 pts, Reward: 16.8 pts).",
-        "reference_price": 1164.0,
+        "rationale": "Reward:Risk ratio 0.46 is below minimum requirement of 1.1R (Risk: 38.1 pts, Reward: 17.6 pts).",
+        "reference_price": 1162.8,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "HARD_RISK_STAND_ASIDE",
-        "price_615": 1164.0,
+        "price_615": 1162.8,
         "action_taken": "Stood Aside (0 Units)",
-        "detail": "Reward:Risk ratio 0.44 is below minimum requirement of 1.1R (Risk: 37.7 pts, Reward: 16.8 pts)."
+        "detail": "Reward:Risk ratio 0.46 is below minimum requirement of 1.1R (Risk: 38.1 pts, Reward: 17.6 pts)."
       },
       "paper_trade": {
         "user": "venu.photos1@gmail.com",
@@ -244,7 +244,7 @@
         "outcome": "PROTECTED",
         "badge": "Risk Protected \ud83d\udee1\ufe0f",
         "pnl_display": "\u20b90.00",
-        "summary": "Stood aside: Reward:Risk ratio 0.44 is below minimum requirement of 1.1R (Risk: 37.7 pts, Reward: 16.8 pts)."
+        "summary": "Stood aside: Reward:Risk ratio 0.46 is below minimum requirement of 1.1R (Risk: 38.1 pts, Reward: 17.6 pts)."
       }
     },
     {
@@ -264,14 +264,14 @@
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND",
         "rationale": "Trading within morning Asian range [\u20b9365.25 \u2013 \u20b9369.95]. Standing aside awaiting range breakout.",
-        "reference_price": 366.2,
+        "reference_price": 365.8,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "RANGE_BOUND_STAND_ASIDE",
-        "price_615": 366.2,
+        "price_615": 365.8,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Inside Asian morning range. Awaiting breakout."
       },
@@ -313,14 +313,14 @@
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND",
         "rationale": "Trading within morning Asian range [\u20b9300.85 \u2013 \u20b9306.65]. Standing aside awaiting range breakout.",
-        "reference_price": 302.55,
+        "reference_price": 302.7,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "RANGE_BOUND_STAND_ASIDE",
-        "price_615": 302.55,
+        "price_615": 302.7,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Inside Asian morning range. Awaiting breakout."
       },
@@ -362,14 +362,14 @@
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND",
         "rationale": "Trading within morning Asian range [\u20b9365.25 \u2013 \u20b9369.95]. Standing aside awaiting range breakout.",
-        "reference_price": 366.2,
+        "reference_price": 365.8,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "RANGE_BOUND_STAND_ASIDE",
-        "price_615": 366.2,
+        "price_615": 365.8,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Inside Asian morning range. Awaiting breakout."
       },
@@ -411,14 +411,14 @@
         "status": "STAND_ASIDE",
         "action_text": "STAND ASIDE / RANGE-BOUND",
         "rationale": "Trading within morning Asian range [\u20b9300.85 \u2013 \u20b9306.65]. Standing aside awaiting range breakout.",
-        "reference_price": 302.55,
+        "reference_price": 302.7,
         "stop_loss": null,
         "target": null
       },
       "check_615": {
         "checked": true,
         "status": "RANGE_BOUND_STAND_ASIDE",
-        "price_615": 302.55,
+        "price_615": 302.7,
         "action_taken": "Stood Aside (0 Units)",
         "detail": "Inside Asian morning range. Awaiting breakout."
       },
@@ -540,8 +540,8 @@
         "entry_time": "10:49 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1700.0,
-        "pnl_inr": 3400.0,
+        "pnl_points": 2069.0,
+        "pnl_inr": 4138.0,
         "status": "ACTIVE",
         "margin_required_inr": 47776.2,
         "holding_type": "INTRADAY",
@@ -553,7 +553,7 @@
         "initial_stop_loss": 161654.0,
         "original_sl": 161654.0,
         "peak_high": 159951.0,
-        "trough_low": 157554.0,
+        "trough_low": 157185.0,
         "entry_day_high": 159254.0,
         "entry_day_low": 159254.0
       },
@@ -571,8 +571,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 157554.0,
-        "change_pct": -1.07
+        "current_price": 157185.0,
+        "change_pct": -1.3
       }
     },
     {
@@ -679,14 +679,14 @@
         "entry_time": "10:01 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 23.1,
-        "pnl_inr": 346.5,
+        "pnl_points": 20.0,
+        "pnl_inr": 300.0,
         "status": "ACTIVE",
         "target": 3195.16,
         "stop_loss": 3130.33,
         "initial_stop_loss": 3130.33,
         "original_sl": 3130.33,
-        "peak_high": 3184.8,
+        "peak_high": 3189.0,
         "trough_low": 3158.1,
         "margin_required_inr": 9479.4,
         "product_type": "MIS_INTRADAY",
@@ -707,8 +707,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 3182.9,
-        "change_pct": 0.73
+        "current_price": 3179.8,
+        "change_pct": 0.63
       }
     },
     {
@@ -815,14 +815,14 @@
         "entry_time": "09:33 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.6,
-        "pnl_inr": 85.8,
+        "pnl_points": -2.0,
+        "pnl_inr": -286.0,
         "status": "ACTIVE",
         "target": 370.68,
         "stop_loss": 362.65,
         "initial_stop_loss": 362.65,
         "original_sl": 362.65,
-        "peak_high": 366.9,
+        "peak_high": 367.15,
         "trough_low": 363.4,
         "margin_required_inr": 10476.18,
         "product_type": "MIS_INTRADAY",
@@ -843,8 +843,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 366.9,
-        "change_pct": 0.16
+        "current_price": 364.3,
+        "change_pct": -0.55
       }
     },
     {
@@ -951,8 +951,8 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 14.9,
-        "pnl_inr": 461.9,
+        "pnl_points": 12.0,
+        "pnl_inr": 372.0,
         "status": "ACTIVE",
         "target": 1653.31,
         "stop_loss": 1603.79,
@@ -979,8 +979,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1641.2,
-        "change_pct": 0.92
+        "current_price": 1638.3,
+        "change_pct": 0.74
       }
     },
     {
@@ -1087,8 +1087,8 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 60.0,
-        "pnl_inr": 240.0,
+        "pnl_points": 56.0,
+        "pnl_inr": 224.0,
         "status": "ACTIVE",
         "target": 12903.06,
         "stop_loss": 12638.95,
@@ -1115,8 +1115,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 12819.0,
-        "change_pct": 0.47
+        "current_price": 12815.0,
+        "change_pct": 0.44
       }
     },
     {
@@ -1223,8 +1223,8 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 14.0,
-        "pnl_inr": 504.0,
+        "pnl_points": 8.3,
+        "pnl_inr": 298.8,
         "status": "ACTIVE",
         "target": 1417.42,
         "stop_loss": 1385.85,
@@ -1251,8 +1251,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1414.2,
-        "change_pct": 1.0
+        "current_price": 1408.5,
+        "change_pct": 0.59
       }
     },
     {
@@ -14944,7 +14944,7 @@
       }
     }
   ],
-  "last_updated": "30 Nov 2026, 02:00 PM IST",
+  "last_updated": "30 Nov 2026, 02:30 PM IST",
   "summary": {
     "total_signals": 221,
     "executed_count": 33,
