@@ -6918,7 +6918,7 @@ function isFuturesTrade(t) {
     if (!t) return false;
     const asset = (t.asset_type || '').toUpperCase();
     const sym = (t.symbol || '').toUpperCase();
-    if (asset === 'FUTURES' || asset === 'COMMODITY') return true;
+    if (asset === 'FUTURES' || asset === 'COMMODITY' || asset === 'STOCK_FUTURES') return true;
     if (sym.includes('-FUT') || sym.includes('.FUT') || sym.endsWith('FUT')) return true;
     const commoditySymbols = ['CRUDEOIL', 'CRUDEOILM', 'NATURALGAS', 'NATURALGASM', 'SILVER', 'SILVERM', 'SILVERMIC', 'GOLD', 'GOLDM', 'GOLDTEN', 'COPPER', 'COPPERM', 'ZINC', 'ZINCM', 'ZINCMINI', 'ALUMINIUM', 'ALUMINI'];
     if (commoditySymbols.includes(sym)) return true;
@@ -6930,9 +6930,10 @@ function isIntradayStockTrade(t) {
     if (!t) return false;
     const asset = (t.asset_type || '').toUpperCase();
     const sym = (t.symbol || '').toUpperCase();
+    if (sym.includes('-FUT') || sym.includes('.FUT') || sym.endsWith('FUT')) return false;
+    if (asset === 'FUTURES' || asset === 'STOCK_FUTURES') return false;
     if (asset === 'INTRADAY_STOCK' || asset === 'EQUITY') return true;
     if (sym.endsWith('.NS') || sym.endsWith('.BO')) return true;
-    if (sym.includes('-FUT') || asset === 'STOCK_FUTURES') return true;
     return false;
 }
 
