@@ -753,6 +753,15 @@ class IntradayStockSelector:
     @classmethod
     def rank_candidates(cls, raw_stocks, action="BUY"):
         ranked = []
+        now_ist = datetime.now(pytz.timezone('Asia/Kolkata'))
+        # Scale intraday cumulative turnover floor linearly across the 375-min NSE session (09:15 - 15:30 IST)
+        # so early morning breakouts/breakdowns (09:30 AM) aren't choked by full-day ₹20 Cr thresholds.
+        if now_ist.weekday() < 5 and (now_ist.hour > 9 or (now_ist.hour == 9 and now_ist.minute >= 15)):
+            elapsed_mins = max(5.0, (now_ist.hour * 60 + now_ist.minute) - (9 * 60 + 15))
+            min_turnover_cr = max(0.5, 20.0 * min(1.0, elapsed_mins / 375.0))
+        else:
+            min_turnover_cr = 10.0
+
         for s in raw_stocks:
             cur_p = float(s.get('close') or 0.0)
             if cur_p <= 0:
@@ -764,19 +773,21 @@ class IntradayStockSelector:
                 continue
 
             vol = float(s.get('volume') or 0)
+            avg_vol_10d = float(s.get('avg_volume_10d') or 0)
             turnover_cr = (vol * cur_p) / 10000000.0  # Turnover in INR Crores
-            # Pillar 4: Institutional Turnover Filter (>= ₹20 Crores minimum turnover)
-            if turnover_cr < 20.0:
+            avg_turnover_cr = (avg_vol_10d * cur_p) / 10000000.0 if avg_vol_10d > 0 else 0.0
+            # Pillar 4: Institutional Turnover Filter (time-prorated intraday OR >= ₹20 Cr avg daily turnover)
+            if turnover_cr < min_turnover_cr and avg_turnover_cr < 20.0:
                 continue
 
-            # Pillar 4: High-Beta / Volatility Filter (>= 1.4% ATR / Daily Range)
-            # Kills sluggish low-beta giants that trigger 120-minute stagnation exits and bleed brokerage/taxes.
+            # Pillar 4: High-Beta / Volatility Filter (>= 1.2% 14-day ATR%)
+            # Prefer true atr_14 over intraday partial-day Volatility.D (which starts < 1% at 09:20 AM)
             regime_meta = s.get('market_regime') or {}
-            daily_vol_pct = float(regime_meta.get('daily_vol_pct') or 0.0)
             atr_val = float(s.get('atr_14') or s.get('atr') or 0.0)
-            atr_pct = (atr_val / cur_p * 100.0) if (cur_p > 0 and atr_val > 0) else daily_vol_pct
-            if atr_pct > 0 and atr_pct < 1.4:
-                continue
+            if cur_p > 0 and atr_val > 0:
+                atr_pct = (atr_val / cur_p) * 100.0
+                if atr_pct < 1.2:
+                    continue
 
             chg_pct = float(s.get('change_pct') or 0.0)
             h52 = float(s.get('price_52_week_high') or cur_p)
@@ -817,7 +828,7 @@ class IntradayStockSelector:
                 elif 66.0 < rsi <= 72.0:
                     score += 15.0
                 # Liquidity bonus (institutions driving the tape)
-                score += min(turnover_cr / 20.0, 15.0)
+                score += min(turnover_cr / max(min_turnover_cr, 1.0), 15.0)
 
                 s_cand = dict(s)
                 s_cand['_selector_action'] = 'BUY'
@@ -828,25 +839,28 @@ class IntradayStockSelector:
                 # 1. Clearly negative price action today (-0.6% to -3.5%)
                 if chg_pct > -0.60 or chg_pct < -3.50:
                     continue
-                # 2. Bearish or Volatile Expansion Regime (No strong bull trends)
-                if regime in ['BULL_TREND', 'CHOP_CONSOLIDATION']:
-                    continue
-                # 3. Macro Trend Stack: Price below 50 EMA
-                if cur_p > ema50:
-                    continue
+                # 2. Bearish breakdown alignment OR sharp intraday breakdown expansion (<=-1.0% selloff)
+                is_strong_intraday_drop = (chg_pct <= -1.00)
+                if not is_strong_intraday_drop:
+                    if regime == 'BULL_TREND' or cur_p > ema50:
+                        continue
 
                 score = 0.0
-                # Downward momentum (up to 40 pts)
+                # Downward momentum (up to 52 pts)
                 score += abs(chg_pct) * 15.0
+                if cur_p <= ema50:
+                    score += 15.0
+                if regime == 'BREAKDOWN':
+                    score += 15.0
                 # Proximity to multi-month breakdown (Deeper discount = confirmed breakdown)
                 if discount >= 25.0:
-                    score += 35.0
+                    score += 30.0
                 elif discount >= 15.0:
+                    score += 15.0
+                # Breakdown RSI zone (30 to 55)
+                if 30.0 <= rsi <= 55.0:
                     score += 20.0
-                # Breakdown RSI zone (32 to 46)
-                if 32.0 <= rsi <= 46.0:
-                    score += 25.0
-                score += min(turnover_cr / 20.0, 15.0)
+                score += min(turnover_cr / max(min_turnover_cr, 1.0), 15.0)
 
                 s_cand = dict(s)
                 s_cand['_selector_action'] = 'SELL'
@@ -4153,6 +4167,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
     - Trails Stop-Loss to Breakeven once price moves 50% towards target (risk-free trade).
     - Executes Target and Stop-Loss auto-exits with instant alert notifications.
     """
+    if os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true':
+        print("🛡️ [CI CLOUD GUARD] Skipping check_and_execute_intraday_targets_and_stops in GitHub Actions (Local Mac Daemon is authoritative).")
+        return False
     if alerter is None:
         try:
             from alerter import EmailAlerter
@@ -4469,6 +4486,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
                     # Target Runner Mode: Dynamically trail beyond 100% Target to capture explosive runaway trends
                     if pt.get('target_runner_active'):
+                        c_atr = float(c_item.get('atr_14', 0) if c_item else (eq_item.get('atr_14', 0) if eq_item else (cur_p * 0.012)))
+                        atr_pad = round(max(c_atr * 0.15, 0.05), 2)
+                        c_ema20 = float(c_item.get('ema_20', 0) if c_item else (eq_item.get('ema_20', 0) if eq_item else 0)) or None
                         if action == 'BUY':
                             target_floor = round(calc_target - atr_pad, 2)
                             ema_anchor = round(c_ema20 - atr_pad, 2) if (c_ema20 and c_ema20 > target_floor) else target_floor
@@ -4964,6 +4984,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     now_dt = datetime.now(pytz.timezone('Asia/Kolkata'))
     today_str = now_dt.strftime('%d %b %Y')
     now_time_str = now_dt.strftime('%I:%M %p IST')
+
+    if os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true':
+        print("🛡️ [CI CLOUD GUARD] Skipping evaluate_realtime_technical_triggers in GitHub Actions (Local Mac Daemon is authoritative).")
+        return False
     
     # Market day check (Mon - Fri)
     if now_dt.weekday() >= 5:
@@ -6014,6 +6038,22 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     can_scan_futures = (cur_stock_futures_positions < MAX_CONCURRENT_STOCK_FUTURES)
 
     if ENABLE_EQUITY_DERIVATIVES_SCANNER and is_equity_window and (can_scan_equities or can_scan_futures):
+        # Auto-refresh Nifty 100 scanner JSON if missing or older than 90 seconds during live NSE hours
+        needs_nifty_refresh = not os.path.exists(NIFTY_JSON_FILE)
+        if not needs_nifty_refresh:
+            try:
+                file_age_secs = time.time() - os.path.getmtime(NIFTY_JSON_FILE)
+                if file_age_secs > 90.0:
+                    needs_nifty_refresh = True
+            except Exception:
+                needs_nifty_refresh = True
+        if needs_nifty_refresh:
+            try:
+                from nifty_scanner import scan_nifty50_opportunities
+                scan_nifty50_opportunities(NIFTY_JSON_FILE)
+            except Exception as rf_err:
+                print(f"Warning: Auto-refresh of nifty_scanner failed: {rf_err}")
+
         if os.path.exists(NIFTY_JSON_FILE):
             try:
                 with open(NIFTY_JSON_FILE, 'r') as nf:
@@ -6285,7 +6325,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"Trend continuation entry targeting realistic intraday 1.2R upside.")
 
                 # Setup D: Intraday Breakdown / Weakness Expansion (SELL - High Velocity Short)
-                elif ((chg_pct <= -0.60 and vol_ratio >= 1.0) or (cur_p <= day_l * 1.015 and chg_pct <= -0.60)) and (26.0 <= rsi <= 52.0) and (cur_p <= ema20 * 1.005) and (cur_p <= vwap * 1.002):
+                elif ((chg_pct <= -0.60 and vol_ratio >= 0.85) or (cur_p <= day_l * 1.015 and chg_pct <= -0.60)) and (26.0 <= rsi <= 65.0) and (cur_p <= ema20 * 1.008) and (cur_p <= vwap * 1.005):
                     eq_action = "SELL"
                     eq_setup = "Intraday Breakdown / Weakness Expansion"
                     orb_metrics = ORBTimer.check_orb_confirmation(
@@ -6300,7 +6340,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     eq_sl = calc_sl or round(cur_p * 1.015, 2)
                     eq_tgt = calc_tgt or round(cur_p - (1.2 * abs(eq_sl - cur_p)), 2)
                     eq_triggered = True
-                    eq_rationale = (f"Breaking towards Day Low (Chg: {chg_pct:+.2f}%) with accelerating downward RSI momentum ({rsi:.1f}) "
+                    eq_rationale = (f"Breaking towards Day Low (Chg: {chg_pct:+.2f}%) with accelerating downward momentum (RSI: {rsi:.1f}) "
                                     f"and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.")
 
                 # Setup E: Overbought Mean Reversion Rejection (SELL - Upper Band Exhaustion Fade)
@@ -6347,7 +6387,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
 
                     # Pillar 3: Option 2 Pullback-Only Retest Sniping Gate (Anti-Chasing & Structural Proximity)
                     # Forbids buying near day high / shorting near day low on Pullback & Mean-Reversion setups
-                    if "Breakout" not in eq_setup:
+                    if "Breakout" not in eq_setup and "Breakdown" not in eq_setup:
                         pullback_eval = PullbackRetestGate.validate_retest_entry(clean_sym, eq_action, cur_p, day_h, day_l, ema20=ema20, atr=atr)
                         if not pullback_eval.get('passed'):
                             print(f"🛡️ Option 2 Pullback Gate Blocked {clean_sym} {eq_action}: {pullback_eval.get('reason')}")
@@ -6838,6 +6878,9 @@ def square_off_intraday_equity_trades(checker=None, alerter=None):
     (MIS intraday and F&O intraday positions).
     Settles final P&L, sets exit_trigger="INTRADAY_305_SQUAREOFF", status="CLOSED", and releases margin.
     """
+    if os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true':
+        print("🛡️ [CI CLOUD GUARD] Skipping square_off_intraday_equity_trades in GitHub Actions (Local Mac Daemon is authoritative).")
+        return False
     tracker = load_tracker()
     trades = tracker.get('trades', [])
     now_dt = datetime.now(pytz.timezone('Asia/Kolkata'))

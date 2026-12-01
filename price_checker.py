@@ -822,7 +822,8 @@ class PriceChecker:
                     # Determine active front-month contract:
                     # 🔄 Institutional Tender & Liquidity Roll-Over:
                     # 1. Tender Guard: If nearest contract expires in <= 3 calendar days, ALWAYS roll to the 2nd contract.
-                    # 2. Volume Shift: Or if the 2nd contract has higher or equal volume, roll to the 2nd contract.
+                    # 2. Volume Shift: Only roll if 2nd contract has meaningful liquidity (> 100 lots) AND strictly exceeds near-month volume
+                    #    (when days_left > 10, require 2nd contract volume > 1.5x near-month & > 500 lots to prevent 09:00 AM zero-volume false rollovers).
                     front_contract = None
                     if monthly_contracts:
                         days_left = 999
@@ -833,9 +834,17 @@ class PriceChecker:
                         except Exception:
                             days_left = monthly_contracts[0]['exp'] - today_int
 
-                        if len(monthly_contracts) > 1 and (days_left <= 3 or monthly_contracts[1]['vol'] >= monthly_contracts[0]['vol']):
+                        vol0 = monthly_contracts[0]['vol'] or 0
+                        vol1 = monthly_contracts[1]['vol'] or 0 if len(monthly_contracts) > 1 else 0
+                        is_vol_roll = (
+                            len(monthly_contracts) > 1 and (
+                                (days_left <= 10 and vol1 > max(100, vol0)) or
+                                (days_left > 10 and vol1 > max(500, vol0 * 1.5))
+                            )
+                        )
+                        if len(monthly_contracts) > 1 and (days_left <= 3 or is_vol_roll):
                             front_contract = monthly_contracts[1]
-                            print(f"🔄 [ROLLOVER ACTIVE] {sym}: Front contract {monthly_contracts[0]['ticker']} ({days_left}d left, Vol: {monthly_contracts[0]['vol']}) auto-rolled to {front_contract['ticker']} (Vol: {front_contract['vol']}).")
+                            print(f"🔄 [ROLLOVER ACTIVE] {sym}: Front contract {monthly_contracts[0]['ticker']} ({days_left}d left, Vol: {vol0}) auto-rolled to {front_contract['ticker']} (Vol: {vol1}).")
                         else:
                             front_contract = monthly_contracts[0]
                             

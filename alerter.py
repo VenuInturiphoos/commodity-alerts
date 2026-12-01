@@ -380,10 +380,11 @@ class EmailAlerter:
             return False, []
 
         # GUARD: Ephemeral cloud CI/CD runners (GitHub Actions) MUST NEVER send trade alerts
-        # when the user's local daemon is running on their Mac. This eliminates duplicate email dispatch.
+        # when the user's local daemon is running on their Mac. Return False so callers NEVER
+        # falsely mark entry_alert_sent=True without an actual email dispatch.
         if os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true':
-            print("🛡️ [CI CLOUD GUARD] Email dispatch disabled in GitHub Actions runner to prevent duplicate emails (Local Mac Daemon is authoritative).")
-            return True, []
+            print("🛡️ [CI CLOUD GUARD] Email dispatch disabled in GitHub Actions runner (Local Mac Daemon is authoritative).")
+            return False, []
 
         telegram_sent_indices = set()
         # 1. Send Telegram notifications
@@ -494,6 +495,16 @@ class EmailAlerter:
                 print("Email credentials (SENDER_PASSWORD) not configured. Email dispatch skipped.")
             elif not recipient_emails:
                 print("No email recipients found. Email dispatch skipped.")
+
+        # For trade execution alerts, require actual email dispatch confirmation before returning True
+        # so entry_alert_sent is never marked True if SMTP failed or credentials were missing.
+        has_trade_exec = any(
+            self.is_trade_execution_alert(a.get('subject', ''), a.get('body', ''))
+            for a in alerts
+        )
+        if has_trade_exec:
+            sent_trade_alerts = [alerts[i] for i in sorted(email_sent_indices)]
+            return (len(email_sent_indices) > 0), sent_trade_alerts
 
         dispatched_indices = telegram_sent_indices | email_sent_indices | email_filtered_indices
         sent_alerts = [alerts[i] for i in sorted(dispatched_indices)]

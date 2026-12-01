@@ -1,13 +1,14 @@
 name: Commodity Price Alerter
 
 on:
-  # Schedule disabled to prevent cloud CI/CD from competing with local Mac daemon and sending duplicate emails.
+  # Schedule & external webhook triggers disabled to prevent cloud CI/CD from competing with local Mac daemon
+  # and creating un-emailed trades without the static Dhan IP.
   # Local daemon runs 24/7 on the local Mac host with the required static IP.
   # schedule:
   #   - cron: '*/5 * * * 1-5'
   workflow_dispatch: # Allows manual trigger from the UI
-  repository_dispatch:
-    types: [trigger-cron] # Allows triggering via external webhook
+  # repository_dispatch:
+  #   types: [trigger-cron]
 
 permissions:
   contents: write

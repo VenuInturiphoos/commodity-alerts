@@ -177,11 +177,11 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
     cols = [
         'name', 'description', 'close', 'open', 'high', 'low', 'change', 'change_abs', 'volume',
         'price_52_week_high', 'price_52_week_low',
-        'EMA50', 'EMA200', 'EMA50[1]', 'EMA200[1]',
+        'EMA20', 'EMA50', 'EMA200', 'EMA50[1]', 'EMA200[1]',
         'SMA50', 'SMA200', 'SMA50[1]', 'SMA200[1]',
         'RSI', 'RSI[1]', 'MACD.macd', 'MACD.signal',
         'BB.lower', 'BB.upper', 'Recommend.All', 'sector',
-        'Volatility.D', 'ATR', 'ADX'
+        'Volatility.D', 'ATR', 'ADX', 'average_volume_10d_calc'
     ]
 
     payload = {
@@ -261,6 +261,18 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
         volatility_d = float(d.get('Volatility.D') or 1.8)
         atr_val = float(d.get('ATR') or (close * 0.02))
         adx_val = float(d.get('ADX') or 20.0)
+        ema20_val = float(d.get('EMA20') or close)
+        avg_vol_10d = float(d.get('average_volume_10d_calc') or 0.0)
+        # Prorate 10-day average full-day volume by elapsed fraction of the 375-min NSE session (09:15 - 15:30 IST)
+        if avg_vol_10d > 0 and volume > 0:
+            if now_ist.weekday() < 5 and (9 * 60 + 15) <= (now_ist.hour * 60 + now_ist.minute) < (15 * 60 + 30):
+                elapsed_mins = max(5.0, (now_ist.hour * 60 + now_ist.minute) - (9 * 60 + 15))
+                expected_vol_so_far = avg_vol_10d * min(1.0, elapsed_mins / 375.0)
+                vol_ratio = round(volume / max(expected_vol_so_far, 1.0), 2)
+            else:
+                vol_ratio = round(volume / avg_vol_10d, 2)
+        else:
+            vol_ratio = 1.15
 
         # Technical Metrics
         discount_pct = round(((h52 - close) / h52) * 100, 2) if h52 > 0 else 0.0
@@ -566,8 +578,11 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
                     rsi=rsi,
                     bb_lower=bb_low,
                     bb_upper=bb_high,
-                    daily_vol_pct=volatility_d,
-                    atr=atr_val
+                    daily_vol_pct=round((atr_val / close) * 100.0, 2) if (close > 0 and atr_val > 0) else volatility_d,
+                    atr=atr_val,
+                    chg_pct=change_pct,
+                    day_h=day_h,
+                    day_l=day_l
                 )
             except Exception:
                 pass
@@ -605,6 +620,11 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
             'change_pct': round(change_pct, 2),
             'change_abs': round(change_abs, 2),
             'volume': volume,
+            'avg_volume_10d': int(avg_vol_10d),
+            'volume_ratio': vol_ratio,
+            'atr_14': round(atr_val, 2),
+            'adx': round(adx_val, 1),
+            'ema_20': round(ema20_val, 2),
             'price_52_week_high': round(h52, 2),
             'price_52_week_low': round(l52, 2),
             'discount_pct': discount_pct,
