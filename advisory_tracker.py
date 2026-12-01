@@ -5416,10 +5416,14 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 continue
 
         # -------------------------------------------------------------
-        # PERSONALITY B: SILVER -> VOLATILITY BREAKOUT & EXPANSION ENGINE
+        # PERSONALITY B: NATURAL GAS & SILVER -> VOLATILITY BREAKOUT & US-SESSION VWAP RECOVERY ENGINE
         # -------------------------------------------------------------
         elif is_momentum_asset and not triggered:
-            # Bullish Day-High Breakout (Strict Anti-Chasing Cap: chg_pct strictly <= 1.00% | Trend-Aligned: cur_p >= ema50)
+            in_us_recovery_window = (now_dt.hour == 17 and now_dt.minute >= 30) or (18 <= now_dt.hour <= 21) or (now_dt.hour == 22 and now_dt.minute <= 15)
+            eff_dist_uc = float(quote_item.get('dist_to_uc_pct') or dist_uc or 99.0)
+            eff_dist_lc = float(quote_item.get('dist_to_lc_pct') or dist_lc or 99.0)
+
+            # 1. Bullish Day-High Breakout (Standard 50-EMA Trend-Aligned)
             if (cur_p >= day_h * 0.996) and (0.30 <= chg_pct <= 1.00) and (adx is not None and adx >= 20.0) and (rsi is None or rsi <= 68.0) and (ema50 is None or cur_p >= ema50):
                 if vol_ratio is None or vol_ratio >= 0.30:
                     triggered = True
@@ -5428,9 +5432,29 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     sl = round(cur_p - (0.85 * atr_val), 2)
                     tgt = round(cur_p + (2.4 * atr_val), 2)
                     rationale = (f"Breaking Day High ₹{day_h:,.2f} with strong trend momentum (ADX {adx:.1f} >= 20 | "
-                                 f"RSI {f'{rsi:.1f}' if rsi else 'N/A'} | Chg: +{chg_pct:.2f}% | Above 50 EMA). Riding directional impulse on Silver.")
+                                 f"RSI {f'{rsi:.1f}' if rsi else 'N/A'} | Chg: +{chg_pct:.2f}% | Above 50 EMA) on {sym}.")
 
-            # Bearish Day-Low Breakdown (Strict Anti-Chasing Floor: chg_pct strictly >= -1.00% | Trend-Aligned: cur_p <= ema50)
+            # 2. Controlled US-Session Value/VWAP Recovery Breakout (Allows recovery rallies below 50 EMA with US liquidity & circuit runway)
+            elif (
+                in_us_recovery_window
+                and (cur_p >= day_h * 0.996)
+                and (session_vwap > 0 and cur_p > session_vwap)
+                and (1.00 <= chg_pct <= 2.80)
+                and (vol_ratio is not None and vol_ratio >= 0.40)
+                and (adx is not None and adx >= 20.0)
+                and (rsi is None or 40.0 <= rsi <= 68.0)
+                and (eff_dist_uc >= 2.0)
+            ):
+                triggered = True
+                action = "BUY"
+                setup_name = "US-Session Value/VWAP Recovery Breakout"
+                sl = round(cur_p - (0.75 * atr_val), 2)
+                tgt = round(cur_p + (1.50 * atr_val), 2)
+                rationale = (f"US-Session VWAP Recovery Breakout on {sym}: Holding above Session VWAP (₹{session_vwap:,.2f}) & "
+                             f"breaking Day High ₹{day_h:,.2f} (Chg: +{chg_pct:.2f}% | Vol {vol_ratio:.2f}x | ADX {adx:.1f} | "
+                             f"Upper Circuit Runway: {eff_dist_uc:.2f}% >= 2.0%).")
+
+            # 3. Bearish Day-Low Breakdown (Standard 50-EMA Trend-Aligned)
             elif (cur_p <= day_l * 1.004) and (-1.00 <= chg_pct <= -0.30) and (adx is not None and adx >= 20.0) and (rsi is None or rsi >= 32.0) and (ema50 is None or cur_p <= ema50):
                 if vol_ratio is None or vol_ratio >= 0.30:
                     triggered = True
@@ -5439,7 +5463,27 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     sl = round(cur_p + (0.85 * atr_val), 2)
                     tgt = round(cur_p - (2.4 * atr_val), 2)
                     rationale = (f"Breaking Day Low ₹{day_l:,.2f} with strong trend breakdown (ADX {adx:.1f} >= 20 | "
-                                 f"RSI {f'{rsi:.1f}' if rsi else 'N/A'} | Chg: {chg_pct:.2f}% | Below 50 EMA). Riding directional impulse on Silver.")
+                                 f"RSI {f'{rsi:.1f}' if rsi else 'N/A'} | Chg: {chg_pct:.2f}% | Below 50 EMA) on {sym}.")
+
+            # 4. Controlled US-Session Value/VWAP Breakdown (Mirrored breakdown rule with lower circuit runway)
+            elif (
+                in_us_recovery_window
+                and (cur_p <= day_l * 1.004)
+                and (session_vwap > 0 and cur_p < session_vwap)
+                and (-2.80 <= chg_pct <= -1.00)
+                and (vol_ratio is not None and vol_ratio >= 0.40)
+                and (adx is not None and adx >= 20.0)
+                and (rsi is None or 32.0 <= rsi <= 60.0)
+                and (eff_dist_lc >= 2.0)
+            ):
+                triggered = True
+                action = "SELL"
+                setup_name = "US-Session Value/VWAP Recovery Breakdown"
+                sl = round(cur_p + (0.75 * atr_val), 2)
+                tgt = round(cur_p - (1.50 * atr_val), 2)
+                rationale = (f"US-Session VWAP Breakdown on {sym}: Holding below Session VWAP (₹{session_vwap:,.2f}) & "
+                             f"breaking Day Low ₹{day_l:,.2f} (Chg: {chg_pct:.2f}% | Vol {vol_ratio:.2f}x | ADX {adx:.1f} | "
+                             f"Lower Circuit Runway: {eff_dist_lc:.2f}% >= 2.0%).")
 
         # -------------------------------------------------------------
         # PERSONALITY C: ZINC -> PRE-IGNITION VOLATILITY COIL (TREND-ALIGNED)
