@@ -107,31 +107,37 @@
         "entry_time": "11:40 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": 3.0,
+        "pnl_inr": 15.0,
         "status": "ACTIVE",
         "target": 10106.12,
         "stop_loss": 10496.4,
         "initial_stop_loss": 10496.4,
         "original_sl": 10496.4,
         "peak_high": 10319.0,
-        "trough_low": 10319.0,
+        "trough_low": 10316.0,
         "margin_required_inr": 10319.0,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b910,496.40)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday Breakdown / Weakness Expansion active: SELL @ \u20b910,319.00 (Target: \u20b910,106.12, SL: \u20b910,496.40) | 3,000 Replays: 16.2% Target | 7.6% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday stock trade active. Continuous trend flow until 03:05 PM IST EOD square-off (SL: \u20b910,496.40). Uncapped target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Bajaj Auto Limited SELL @ \u20b910,319.00 (11:40 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>01 Dec 2026, 11:40 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Bajaj Auto Limited (BAJAJ-AUTO)</b>\n\u2022 <b>Signal</b>: <b>SELL 5 shares @ \u20b910,319.00</b>\n\u2022 <b>Setup</b>: Intraday Breakdown / Weakness Expansion\n\u2022 <b>Technical Rationale</b>: Breaking towards Day Low (Chg: -1.85%) with accelerating downward momentum (RSI: 41.4) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>16.2% Win Prob | +0.12R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b910,496.40</b> (Risk at stop: \u20b9887.00)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b910,106.12</b>\n\u2022 <b>Position Value</b>: \u20b951,595.00 (MIS Margin Blocked: \u20b910,319.00 / \u20b950k pool | Slot: \u20b910k)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 10316.0,
+        "change_pct": -0.03
+      }
     },
     {
       "id": "ADV-01Dec2026-1031-SHRIRAMFIN",
@@ -238,15 +244,15 @@
         "entry_time": "10:31 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 9.2,
-        "pnl_inr": 524.4,
+        "pnl_points": 9.5,
+        "pnl_inr": 541.5,
         "status": "ACTIVE",
         "target": 905.59,
         "stop_loss": 948.05,
         "initial_stop_loss": 948.05,
         "original_sl": 948.05,
         "peak_high": 929.55,
-        "trough_low": 919.55,
+        "trough_low": 919.25,
         "margin_required_inr": 10587.75,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
@@ -266,8 +272,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 919.55,
-        "change_pct": -0.99
+        "current_price": 919.25,
+        "change_pct": -1.02
       }
     },
     {
@@ -617,15 +623,15 @@
         "entry_time": "09:57 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.36,
-        "pnl_inr": 116.64,
+        "pnl_points": 0.4,
+        "pnl_inr": 129.6,
         "status": "ACTIVE",
         "target": 159.68,
         "stop_loss": 168.3,
         "initial_stop_loss": 168.3,
         "original_sl": 168.3,
         "peak_high": 165.3,
-        "trough_low": 164.02,
+        "trough_low": 163.98,
         "margin_required_inr": 10651.82,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
@@ -645,8 +651,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 164.02,
-        "change_pct": -0.22
+        "current_price": 163.98,
+        "change_pct": -0.24
       }
     },
     {
@@ -755,8 +761,8 @@
         "entry_time": "09:52 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 8.4,
-        "pnl_inr": 5880.0,
+        "pnl_points": 8.5,
+        "pnl_inr": 5950.0,
         "status": "ACTIVE",
         "target": 906.27,
         "stop_loss": 940.79,
@@ -783,8 +789,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 916.7,
-        "change_pct": -0.91
+        "current_price": 916.6,
+        "change_pct": -0.92
       }
     },
     {
@@ -892,8 +898,8 @@
         "entry_time": "09:49 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.9,
-        "pnl_inr": 332.5,
+        "pnl_points": 1.8,
+        "pnl_inr": 315.0,
         "status": "ACTIVE",
         "target": 295.34,
         "stop_loss": 312.68,
@@ -920,8 +926,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 302.9,
-        "change_pct": -0.62
+        "current_price": 303.0,
+        "change_pct": -0.59
       }
     },
     {
@@ -16678,7 +16684,7 @@
       }
     }
   ],
-  "last_updated": "01 Dec 2026, 11:41 AM IST",
+  "last_updated": "01 Dec 2026, 11:42 AM IST",
   "summary": {
     "total_signals": 237,
     "executed_count": 38,
