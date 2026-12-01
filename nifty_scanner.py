@@ -466,25 +466,26 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
             action = 'WATCHLIST'
             action_desc = 'Monitor for price stabilization before triggering entry.'
 
-        # Targets and Stop Loss Calculation
-        # Stop loss placed below lower Bollinger Band or 4.5% below CMP
-        stop_loss = round(min(bb_low * 0.985, close * 0.955), 2)
+        # Targets and Stop Loss Calculation (Strictly ordered: Stop-Loss < Entry < Target 1 < Target 2)
+        # Stop loss placed below lower Bollinger Band or 5.5% below CMP (min 4.0% swing cushion)
+        stop_loss = round(min(bb_low * 0.985, close * 0.945), 2)
         risk_per_share = round(close - stop_loss, 2)
-        if risk_per_share <= 0:
+        if risk_per_share < round(close * 0.04, 2):
             risk_per_share = round(close * 0.04, 2)
             stop_loss = round(close - risk_per_share, 2)
 
-        # Target 1: 1.8x to 2.2x risk (Mean reversion to 50 EMA / 20 MA)
-        target_1 = round(close + (risk_per_share * 2.2), 2)
-        # Target 2: 3.5x risk (Swing high retest or 52W High recovery)
-        target_2 = round(min(h52, close + (risk_per_share * 3.8)), 2)
+        # Target 1: 1.5x structural risk (~+7% to +12% over 3-month swing)
+        target_1 = round(close + (risk_per_share * 1.5), 2)
+        # Target 2: Strictly above Target 1 (~2.8x risk or +5% breakout above 52W High)
+        target_2 = round(max(target_1 * 1.05, close + (risk_per_share * 2.8), (h52 * 1.05 if h52 > close else 0.0)), 2)
 
         potential_upside_t1 = round(((target_1 - close) / close) * 100, 1)
         potential_upside_t2 = round(((target_2 - close) / close) * 100, 1)
         risk_pct = round(((close - stop_loss) / close) * 100, 1)
         risk_reward_str = f"1 : {round((target_1 - close) / risk_per_share, 1)}"
 
-        # Trader-TimeMachine Simulation (3,000 empirical paths using stock-specific daily volatility)
+        # Trader-TimeMachine Simulation (3,000 empirical paths over 3-month / 63-trading-day horizon using true ATR volatility)
+        true_daily_vol_pct = round((atr_val / close) * 100.0, 2) if (close > 0 and atr_val > 0) else volatility_d
         time_machine_metrics = None
         if HAS_TIME_MACHINE:
             try:
@@ -494,8 +495,8 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
                     stop_loss=stop_loss,
                     target_1=target_1,
                     target_2=target_2,
-                    daily_vol_pct=volatility_d,
-                    holding_days=20,
+                    daily_vol_pct=true_daily_vol_pct,
+                    holding_days=63,
                     replays=3000
                 )
             except Exception:

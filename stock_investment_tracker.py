@@ -221,42 +221,53 @@ def scan_and_execute_daily_stock_investment(force=False, test_date=None):
         return None
 
     stocks = nifty_data.get('stocks', [])
-    # Filter strictly for Golden Crossover stocks (50 EMA >= 200 EMA)
+    # Filter strictly for Golden Crossover stocks (50 EMA >= 200 EMA) with clean Bull Trend & Positive 3-Month Expectancy
+    # User Mandate: Prioritize stocks with the BEST possible 3-month positive move, even if already held in the portfolio.
     golden_stocks = [s for s in stocks if s.get('is_golden') and s.get('close', 0) > 0]
 
     if not golden_stocks:
         print("No Golden Crossover stocks found in scanner.")
         return None
 
-    # Sort by multi-factor quantitative ranking:
-    # 0. Newly Added Golden Cross priority (prioritize fresh crossovers added today/recently)
-    # 1. Capital Safety Score descending (Highest chance of not losing capital)
-    # 2. Win Probability descending (Multi-confluence statistical edge)
-    # 3. 52-Week Discount percentage descending (Margin of safety buffer)
-    # 4. RSI ascending (prefer deep oversold accumulation)
-    golden_stocks.sort(
+    # Tier 1: Verified Bull Trend (not false_signal / not Chop / not Breakdown) with positive 3M Monte Carlo expected_r
+    verified_positive = [
+        s for s in golden_stocks
+        if not s.get('is_false_signal')
+        and s.get('regime_tag') in ['BULL_TREND', 'MILD_BULLISH']
+        and float((s.get('time_machine') or {}).get('expected_r', -1.0)) > 0.0
+    ]
+    # Tier 2 fallback: Verified Bull Trend even if expected_r is near flat
+    if not verified_positive:
+        verified_positive = [
+            s for s in golden_stocks
+            if not s.get('is_false_signal')
+            and s.get('regime_tag') in ['BULL_TREND', 'MILD_BULLISH']
+        ]
+    # Tier 3 fallback: Positive expected_r across any Golden Cross stock
+    if not verified_positive:
+        verified_positive = [
+            s for s in golden_stocks
+            if float((s.get('time_machine') or {}).get('expected_r', -1.0)) > 0.0
+        ]
+    candidates = verified_positive if verified_positive else golden_stocks
+
+    # Rank by genuine 3-month positive move potential (expected_r, T1 hit rate, trend ADX, MACD, safety score)
+    candidates.sort(
         key=lambda s: (
             1 if (s.get('is_new_golden') or s.get('is_crossover_today')) else 0,
+            round(float((s.get('time_machine') or {}).get('expected_r', 0.0)), 3),
+            float((s.get('time_machine') or {}).get('p_target_1_pct', 0.0)),
+            1 if s.get('macd_bullish') else 0,
             s.get('capital_safety_score', 0),
             s.get('win_probability', 0),
-            s.get('discount_pct', 0),
-            -s.get('rsi', 50)
         ),
         reverse=True
     )
 
-    # Check active holdings to ensure portfolio diversification across days
+    # Always pick the #1 highest-upside candidate regardless of whether it is already held in the portfolio
+    chosen_stock = candidates[0]
     active_symbols = {i.get('symbol') for i in investments if i.get('status') == 'ACTIVE'}
-
-    chosen_stock = None
-    for cand in golden_stocks:
-        if cand.get('symbol') not in active_symbols:
-            chosen_stock = cand
-            break
-
-    # If all golden cross stocks are already held, pick the top one to accumulate
-    if not chosen_stock:
-        chosen_stock = golden_stocks[0]
+    already_in_portfolio = chosen_stock.get('symbol') in active_symbols
 
     price = float(chosen_stock.get('close', 0.0))
     if price <= 0:
@@ -297,12 +308,18 @@ def scan_and_execute_daily_stock_investment(force=False, test_date=None):
     # Delivery Stock Investment: Zero Stop Loss, held unconditionally for Target
     stop_loss = None
 
-    # Run Monte Carlo Time Machine simulation (3,000 empirical replays against reference volatility)
-    sim_stock_sym = chosen_stock.get('name', chosen_stock.get('symbol', ''))
-    if not sim_stock_sym.endswith('.NS') and not sim_stock_sym.endswith('.BO'):
-        sim_stock_sym = f"{sim_stock_sym}.NS"
-    sim_ref_floor = round(price * 0.85, 2)
-    sim_metrics = MonteCarloTimeMachine.run_simulation(sim_stock_sym, price, sim_ref_floor, target_1, action='buy', replays=3000)
+    # Use the 63-trading-day (3-month) swing Monte Carlo replay from scanner (never 1-day intraday fallback)
+    sim_metrics = chosen_stock.get('time_machine')
+    if not sim_metrics or not sim_metrics.get('holding_days'):
+        sim_stock_sym = chosen_stock.get('name', chosen_stock.get('symbol', ''))
+        if not sim_stock_sym.endswith('.NS') and not sim_stock_sym.endswith('.BO'):
+            sim_stock_sym = f"{sim_stock_sym}.NS"
+        from trader_engine_bridge import SwingStockMonteCarloEngine
+        sim_ref_floor = float(trade_plan.get('stop_loss') or round(price * 0.94, 2))
+        vol_pct = float((chosen_stock.get('market_regime') or {}).get('daily_vol_pct') or 1.8)
+        sim_metrics = SwingStockMonteCarloEngine.simulate_swing_trade(
+            sim_stock_sym, price, sim_ref_floor, target_1, target_2, daily_vol_pct=vol_pct, holding_days=63, replays=3000
+        )
 
     # 🤖 TradingAgents Multi-Agent Fundamental & Technical Deliberation
     ta_verdict = None
@@ -340,6 +357,9 @@ def scan_and_execute_daily_stock_investment(force=False, test_date=None):
         'potential_upside_t2': trade_plan.get('potential_upside_t2', round(((target_2 - price) / price) * 100, 1)),
         'risk_pct': None,
         'win_probability': chosen_stock.get('win_probability', 90),
+        'already_in_portfolio': already_in_portfolio,
+        'regime_tag': chosen_stock.get('regime_tag'),
+        'adx': chosen_stock.get('adx'),
         'time_machine': sim_metrics,
         'multi_agent_consensus': ta_verdict,
         'rsi': chosen_stock.get('rsi'),
