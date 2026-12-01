@@ -4406,20 +4406,108 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 alerts_to_send.append({'subject': subject, 'body': body})
             continue
 
-        # 2. Check ACTIVE Trades: Dynamic Trailing Stop Engine (Commodities Only) vs Fixed Initial Stop-Loss (Intraday Equities)
+        # 2. Check ACTIVE Trades:
+        #    - Intraday Equities & Stock Futures: Fixed initial SL until 50% of target is reached; once >= 50%
+        #      target is reached, lock net profit above Dhan fees and dynamically trail behind the favorable peak.
+        #    - Commodities: Dynamic Approach A Breakeven Shield + Target Runner trailing engine (unchanged).
+        just_tightened_sl = False
         calc_target = target if target is not None else original_target
         if trade_status == 'ACTIVE' and calc_target is not None and stop_loss is not None:
             if is_equity:
-                # Per user instruction: For intraday stock trades, no trailing stop-loss and no fixed target capping.
-                # Keep initial stop-loss open with full breathing room throughout the session (no breakeven shift, no dynamic trailing).
-                # The trade flows continuously with the intraday trend until 03:05 PM IST EOD square-off unless stop-loss is hit.
-                if pt.get('initial_stop_loss') is not None:
-                    stop_loss = float(pt['initial_stop_loss'])
-                    pt['stop_loss'] = stop_loss
-                pt['trailing_sl_active'] = False
-                pt['target_runner_active'] = False
-                trade['eod_outcome']['badge'] = f"Trend Flow to 03:05 PM 🌊 (SL @ ₹{stop_loss:,.2f})"
-                trade['eod_outcome']['summary'] = f"Intraday stock trade active. Continuous trend flow until 03:05 PM IST EOD square-off (SL: ₹{stop_loss:,.2f}). Uncapped target."
+                target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
+                reached_half_target = False
+                pct_to_target = 0.0
+                if target_dist > 0:
+                    current_favorable_move = (cur_p - entry_p) if action == 'BUY' else (entry_p - cur_p)
+                    peak_favorable_move = (effective_high - entry_p) if action == 'BUY' else (entry_p - effective_low)
+                    pct_to_target = max((current_favorable_move / target_dist) * 100.0, (peak_favorable_move / target_dist) * 100.0)
+                    reached_half_target = (pct_to_target >= 50.0)
+
+                if not reached_half_target and not pt.get('trailing_sl_active'):
+                    # Keep initial technical stop-loss open with full breathing room before 50% target is reached
+                    if pt.get('initial_stop_loss') is not None:
+                        stop_loss = float(pt['initial_stop_loss'])
+                        pt['stop_loss'] = stop_loss
+                    pt['trailing_sl_active'] = False
+                    pt['stage_2_profit_locked'] = False
+                    pt['target_runner_active'] = False
+                    trade['eod_outcome']['badge'] = f"Trend Flow to 03:05 PM 🌊 (SL @ ₹{stop_loss:,.2f})"
+                    trade['eod_outcome']['summary'] = (
+                        f"Intraday trade active ({pct_to_target:.0f}% to target). Technical SL fixed @ ₹{stop_loss:,.2f}; "
+                        f"profit-locking trailing SL arms automatically once 50% of target is reached."
+                    )
+                elif target_dist > 0:
+                    # 50%+ target reached: lock profit above Dhan round-trip fees and trail favorable peak
+                    ref_exit = cur_p if cur_p > 0 else entry_p
+                    est_charges = DhanBrokerageCalculator.calculate_trade_charges(
+                        symbol=sym,
+                        asset_type=trade.get('asset_type'),
+                        action=action,
+                        entry_price=entry_p,
+                        exit_price=ref_exit,
+                        quantity=lot_size,
+                        product_type=pt.get('product_type')
+                    ).get('total_charges', 0.0)
+                    fee_per_unit = round(est_charges / max(lot_size, 1), 2)
+                    min_profit_lock = max(round(fee_per_unit * 1.35, 2), round(target_dist * 0.20, 2))
+                    if pct_to_target >= 100.0:
+                        trail_gap = max(round(fee_per_unit, 2), round(target_dist * 0.10, 2))
+                    elif pct_to_target >= 80.0:
+                        trail_gap = max(round(fee_per_unit, 2), round(target_dist * 0.15, 2))
+                    else:
+                        trail_gap = max(round(fee_per_unit * 1.2, 2), round(target_dist * 0.25, 2))
+
+                    if action == 'BUY':
+                        candidate_sl = round(max(entry_p + min_profit_lock, effective_high - trail_gap), 2)
+                        # Ensure candidate trailing SL never spawns above current live price on initial trigger
+                        if not pt.get('trailing_sl_active') and cur_p > entry_p + fee_per_unit:
+                            candidate_sl = min(candidate_sl, round(cur_p - max(fee_per_unit * 0.5, target_dist * 0.10), 2))
+                        sl_improved = (candidate_sl > stop_loss)
+                    else:
+                        candidate_sl = round(min(entry_p - min_profit_lock, effective_low + trail_gap), 2)
+                        if not pt.get('trailing_sl_active') and cur_p < entry_p - fee_per_unit:
+                            candidate_sl = max(candidate_sl, round(cur_p + max(fee_per_unit * 0.5, target_dist * 0.10), 2))
+                        sl_improved = (candidate_sl < stop_loss)
+
+                    first_activation = not bool(pt.get('trailing_sl_active'))
+                    if first_activation:
+                        pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
+                        pt['trailing_sl_active'] = True
+                        pt['stage_2_profit_locked'] = True
+
+                    if sl_improved:
+                        stop_loss = candidate_sl
+                        pt['stop_loss'] = candidate_sl
+                        pt['sl_updated_epoch'] = now_dt.timestamp()
+                        just_tightened_sl = True
+                        updated_any = True
+
+                    locked_pts = (stop_loss - entry_p) if action == 'BUY' else (entry_p - stop_loss)
+                    locked_gross = round(locked_pts * lot_size, 2)
+                    locked_net = round(locked_gross - est_charges, 2)
+                    trade['eod_outcome']['badge'] = f"Trailing Profit 💰 (SL @ ₹{stop_loss:,.2f})"
+                    trade['eod_outcome']['summary'] = (
+                        f"50%+ target reached ({pct_to_target:.0f}%). Trailing SL @ ₹{stop_loss:,.2f} locks "
+                        f"+₹{max(0.0, locked_net):,.2f} est. net profit (+{locked_pts:,.2f} pts) until 03:05 PM IST."
+                    )
+
+                    if first_activation:
+                        updated_any = True
+                        subject = f"💰 [50% TARGET REACHED — TRAILING PROFIT SL] {trade['name']} Locked @ ₹{stop_loss:,.2f}"
+                        body = (
+                            f"💰 <b>50% TARGET REACHED — PROFIT-PROTECTING TRAILING STOP ARMED</b>\n"
+                            f"📅 <i>{today_str}, {now_time_str}</i>\n"
+                            f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
+                            f"• <b>Asset</b>: {trade['name']} ({sym})\n"
+                            f"• <b>Action</b>: {action} {lot_size} units\n"
+                            f"• <b>Current Price</b>: ₹{cur_p:,.2f} ({pct_to_target:.1f}% to Target ₹{calc_target:,.2f})\n"
+                            f"• <b>Entry Price</b>: ₹{entry_p:,.2f} | <b>Initial SL</b>: ₹{pt.get('original_sl', stop_loss):,.2f}\n"
+                            f"• <b>New Trailing Profit SL</b>: <b>₹{stop_loss:,.2f}</b>\n"
+                            f"• <b>Minimum Profit Locked</b>: <b>{'+' if locked_net >= 0 else ''}₹{locked_net:,.2f} net</b> (after ~₹{est_charges:,.2f} Dhan charges)\n\n"
+                            f"The trailing stop will keep ratcheting tighter behind the trend peak until 03:05 PM IST so profits stay intact.\n\n"
+                            f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+                        )
+                        alerts_to_send.append({'subject': subject, 'body': body})
             else:
                 target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
                 if target_dist > 0:
@@ -4772,10 +4860,13 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 alerts_to_send.append({'subject': subject, 'body': body})
 
         if not hit_exit:
+            # Guard against 5m lookback bars that occurred BEFORE trailing SL was activated/ratcheted
+            sl_updated_ts = float(pt.get('sl_updated_epoch') or 0.0)
+            allow_recent_bar_wick = not (is_trailing and (just_tightened_sl or (now_dt.timestamp() - sl_updated_ts < 300.0)))
             if action == 'BUY':
                 if is_trailing:
                     # For trailing stops (Breakeven / Profit Lock), trigger strictly when price drops BELOW stop_loss
-                    reached_sl = bool(stop_loss and (cur_p < stop_loss or (recent_low and recent_low < stop_loss)))
+                    reached_sl = bool(stop_loss and (cur_p < stop_loss or (allow_recent_bar_wick and recent_low and recent_low < stop_loss)))
                 else:
                     reached_sl = bool(stop_loss and (cur_p <= stop_loss or (effective_low and effective_low <= stop_loss)))
 
@@ -4807,7 +4898,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             elif action == 'SELL':
                 if is_trailing:
                     # For trailing stops (Breakeven / Profit Lock), trigger strictly when price rises ABOVE stop_loss
-                    reached_sl = bool(stop_loss and (cur_p > stop_loss or (recent_high and recent_high > stop_loss)))
+                    reached_sl = bool(stop_loss and (cur_p > stop_loss or (allow_recent_bar_wick and recent_high and recent_high > stop_loss)))
                 else:
                     reached_sl = bool(stop_loss and (cur_p >= stop_loss or (effective_high and effective_high >= stop_loss)))
 
