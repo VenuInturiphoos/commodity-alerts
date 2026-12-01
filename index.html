@@ -619,7 +619,8 @@
                 <!-- Controls, Filters, Search & Sort Toolbar -->
                 <div class="nifty-toolbar">
                     <div class="nifty-filters">
-                        <button class="circuit-filter-pill active" onclick="filterNiftyCategory('ALL', this)">🔥 All Setups (<span id="nifty-cnt-all">0</span>)</button>
+                        <button class="circuit-filter-pill active" onclick="filterNiftyCategory('POSITIVE_UPSIDE', this)" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.35)); border: 1px solid #34d399; color: #6ee7b7; font-weight: 700;">🌟 Best 3M Positive Move (<span id="nifty-cnt-positive-upside">0</span>)</button>
+                        <button class="circuit-filter-pill" onclick="filterNiftyCategory('ALL', this)">🔥 All Setups (<span id="nifty-cnt-all">0</span>)</button>
                         <button class="circuit-filter-pill" onclick="filterNiftyCategory('BULL_REGIME', this)">🚀 Bull Trend (<span id="nifty-cnt-bull">0</span>)</button>
                         <button class="circuit-filter-pill" onclick="filterNiftyCategory('RANGE_REGIME', this)">💤 Chop / Consolidation (<span id="nifty-cnt-range">0</span>)</button>
                         <button class="circuit-filter-pill" onclick="filterNiftyCategory('BREAKDOWN_REGIME', this)">🔻 Breakdown (<span id="nifty-cnt-breakdown">0</span>)</button>
@@ -641,7 +642,8 @@
                         </div>
 
                         <select id="nifty-sort-select" onchange="sortNiftyOpportunities(this.value)" style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 7px 12px; border-radius: 20px; font-size: 0.85rem; outline: none; cursor: pointer;">
-                            <option value="safety" selected>🛡️ Highest Capital Safety (Lowest Risk of Loss)</option>
+                            <option value="upside_edge" selected>🌟 Best 3M Positive Move (Expectancy &amp; Trend)</option>
+                            <option value="safety">🛡️ Highest Capital Safety (Lowest Risk of Loss)</option>
                             <option value="fresh_golden">✨ Newly Added Golden Cross (Freshest First)</option>
                             <option value="prob">🏆 Highest Win Probability</option>
                             <option value="discount">🏷️ Deepest 52W Discount</option>
@@ -1552,8 +1554,8 @@ let activeHistoryPeriod = 30;
 let activeHistoryViewMode = 'intraday';
 let activePaperTradingSubView = 'terminal';
 let niftyOpportunitiesData = null;
-let activeNiftyFilter = 'ALL';
-let activeNiftySort = 'safety';
+let activeNiftyFilter = 'POSITIVE_UPSIDE';
+let activeNiftySort = 'upside_edge';
 let activeNiftyView = 'cards';
 let activeNiftySearchQuery = '';
 let lastNiftyFetchTime = 0;
@@ -2571,6 +2573,7 @@ async function fetchNiftyOpportunities(forceNetwork = false) {
     
     // Update Filter Button Count Labels
     const cntAll = document.getElementById('nifty-cnt-all');
+    const cntPosUpside = document.getElementById('nifty-cnt-positive-upside');
     const cntBull = document.getElementById('nifty-cnt-bull');
     const cntRange = document.getElementById('nifty-cnt-range');
     const cntLarge = document.getElementById('nifty-cnt-large');
@@ -2582,6 +2585,7 @@ async function fetchNiftyOpportunities(forceNetwork = false) {
     const cntElite = document.getElementById('nifty-cnt-elite');
     
     if (cntAll) cntAll.textContent = stocks.length;
+    if (cntPosUpside) cntPosUpside.textContent = stocks.filter(x => x.is_golden && !x.is_false_signal && (x.regime_tag === 'BULL_TREND' || x.regime_tag === 'MILD_BULLISH') && Number(x.time_machine?.expected_r || 0) > 0).length;
     if (cntBull) cntBull.textContent = stocks.filter(x => x.regime_tag === 'BULL_TREND' || x.regime_tag === 'MILD_BULLISH').length;
     if (cntRange) cntRange.textContent = stocks.filter(x => x.regime_tag === 'CHOP_CONSOLIDATION' || x.regime_tag === 'COMPRESSED_RANGE').length;
     const cntBreakdown = document.getElementById('nifty-cnt-breakdown');
@@ -2650,6 +2654,11 @@ function renderNiftyOpportunities() {
     
     let filtered = niftyOpportunitiesData.stocks.filter(s => {
         // Category Filter
+        if (activeNiftyFilter === 'POSITIVE_UPSIDE') {
+            if (!s.is_golden || s.is_false_signal) return false;
+            if (s.regime_tag !== 'BULL_TREND' && s.regime_tag !== 'MILD_BULLISH') return false;
+            if (Number(s.time_machine?.expected_r || 0) <= 0) return false;
+        }
         if (activeNiftyFilter === 'BULL_REGIME' && s.regime_tag !== 'BULL_TREND' && s.regime_tag !== 'MILD_BULLISH') return false;
         if (activeNiftyFilter === 'RANGE_REGIME' && s.regime_tag !== 'CHOP_CONSOLIDATION' && s.regime_tag !== 'COMPRESSED_RANGE') return false;
         if (activeNiftyFilter === 'BREAKDOWN_REGIME' && s.regime_tag !== 'BREAKDOWN' && s.regime_tag !== 'BEAR_TREND') return false;
@@ -2694,6 +2703,15 @@ function renderNiftyOpportunities() {
             const spreadB = b.is_golden && b.ema_spread_pct != null ? b.ema_spread_pct : 999;
             return spreadA - spreadB;
         }
+        if (activeNiftySort === 'upside_edge') {
+            const expA = Number(a.time_machine?.expected_r ?? -1);
+            const expB = Number(b.time_machine?.expected_r ?? -1);
+            if (Math.abs(expB - expA) > 0.001) return expB - expA;
+            const ptA = Number(a.time_machine?.p_target_1_pct || 0);
+            const ptB = Number(b.time_machine?.p_target_1_pct || 0);
+            if (ptB !== ptA) return ptB - ptA;
+            return (b.capital_safety_score || 0) - (a.capital_safety_score || 0);
+        }
         if (activeNiftySort === 'safety') {
             const scoreA = a.capital_safety_score != null ? a.capital_safety_score : (a.win_probability * 0.8);
             const scoreB = b.capital_safety_score != null ? b.capital_safety_score : (b.win_probability * 0.8);
@@ -2729,12 +2747,13 @@ function renderNiftyOpportunities() {
                 const changeColor = item.change_pct >= 0 ? '#34d399' : '#fb7185';
                 const changeSign = item.change_pct >= 0 ? '+' : '';
                 const isNewlyAddedGolden = Boolean(item.is_crossover_today || (item.is_new_golden && (item.cross_detected_date === todayIso || item.golden_cross_date === todayIso || item.days_since_golden_cross === 0)));
+                const isHeldInPortfolio = Boolean(typeof stockInvestmentsData !== 'undefined' && Array.isArray(stockInvestmentsData?.investments) && stockInvestmentsData.investments.some(i => i.symbol && item.symbol && i.symbol.toUpperCase() === item.symbol.toUpperCase() && i.status === 'ACTIVE'));
                 
                 return `
                     <div class="nifty-card ${isElite ? 'elite-setup' : ''}">
                         <div class="nifty-card-top">
                             <div class="nifty-asset-meta">
-                                <h3>${item.name} <small style="font-size:0.75rem; color:var(--text-secondary); font-weight:400;">(${item.symbol})</small></h3>
+                                <h3>${item.name} <small style="font-size:0.75rem; color:var(--text-secondary); font-weight:400;">(${item.symbol})</small>${isHeldInPortfolio ? ' <span style="font-size:0.65rem; color:#38bdf8; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); padding:1px 6px; border-radius:4px; font-weight:700; vertical-align:middle;">In Portfolio</span>' : ''}</h3>
                                 <p>${item.full_name} • <span style="color:#a855f7;">${item.sector}</span> • <span style="font-size:0.7rem; color:${item.cap_category === 'Mid Cap' ? '#38bdf8' : '#a78bfa'}; background:${item.cap_category === 'Mid Cap' ? 'rgba(56,189,248,0.15)' : 'rgba(167,139,250,0.15)'}; border:1px solid ${item.cap_category === 'Mid Cap' ? 'rgba(56,189,248,0.3)' : 'rgba(167,139,250,0.3)'}; padding:1px 5px; border-radius:4px; font-weight:700;">${item.cap_category || 'Large Cap'}</span>${isNewlyAddedGolden ? ` • <span class="badge" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 179, 8, 0.25)); border: 1px solid #fbbf24; color: #fef08a; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);"><i class="fa-solid fa-sparkles"></i> Newly Added Golden Cross (+${item.ema_spread_pct || 0}%)</span>` : ''}</p>
                             </div>
                             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
@@ -2985,13 +3004,10 @@ async function loadStockInvestmentsTracker() {
         stockInvestmentsData = await res.json();
         window.stockInvestmentsData = stockInvestmentsData;
         
-        // Ensure today_pick is synchronized with matching holding in investments array immediately upon load
+        // Ensure today_pick is synchronized with matching same-day holding in investments array
         if (stockInvestmentsData && stockInvestmentsData.today_pick && Array.isArray(stockInvestmentsData.investments)) {
             const tp = stockInvestmentsData.today_pick;
-            const match = stockInvestmentsData.investments.find(i => 
-                (i.id && tp.id && i.id === tp.id) ||
-                (i.symbol && tp.symbol && i.symbol.toUpperCase() === tp.symbol.toUpperCase() && i.status === 'ACTIVE')
-            );
+            const match = stockInvestmentsData.investments.find(i => i.id && tp.id && i.id === tp.id);
             if (match) {
                 Object.assign(tp, match);
             }
@@ -3029,13 +3045,14 @@ function renderNiftyDailyPickHeroCard(pick) {
         return;
     }
 
-    // Always bind to matching active holding from stockInvestmentsData.investments if present to guarantee 100% price/P&L sync
+    // Always bind to matching same-day holding from stockInvestmentsData.investments if present (preserve SIGNAL_ONLY status if 0 shares today)
     let matchingHolding = null;
+    let heldInPortfolio = Boolean(pick.already_in_portfolio);
     if (typeof stockInvestmentsData !== 'undefined' && Array.isArray(stockInvestmentsData?.investments)) {
-        matchingHolding = stockInvestmentsData.investments.find(i => 
-            (i.id && pick.id && i.id === pick.id) || 
-            (i.symbol && pick.symbol && i.symbol.toUpperCase() === pick.symbol.toUpperCase() && i.status === 'ACTIVE')
-        );
+        matchingHolding = stockInvestmentsData.investments.find(i => i.id && pick.id && i.id === pick.id);
+        if (!heldInPortfolio && pick.symbol) {
+            heldInPortfolio = stockInvestmentsData.investments.some(i => i.symbol && i.symbol.toUpperCase() === pick.symbol.toUpperCase() && i.status === 'ACTIVE');
+        }
     }
     const effectivePick = matchingHolding ? Object.assign({}, pick, matchingHolding) : pick;
     
@@ -3127,6 +3144,7 @@ function renderNiftyDailyPickHeroCard(pick) {
                         <h2 style="margin: 0; font-size: 1.45rem; color: #f8fafc; font-weight: 800;">${effectivePick.full_name || effectivePick.name}</h2>
                         <span style="color: #94a3b8; font-size: 0.9rem; font-weight: 600;">(${effectivePick.symbol})</span>
                         <span style="font-size: 0.75rem; color: ${statusColor}; background: ${statusBg}; border: 1px solid ${statusBorder}; padding: 2px 8px; border-radius: 4px; font-weight: 700;">${statusLabel}</span>
+                        ${heldInPortfolio ? '<span style="font-size: 0.72rem; color: #38bdf8; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 8px; border-radius: 4px; font-weight: 700;"><i class="fa-solid fa-briefcase"></i> Already in Portfolio</span>' : ''}
                     </div>
                     <div style="font-size: 0.82rem; color: #94a3b8; margin-top: 4px;">
                         <i class="${isSignalOnly ? 'fa-solid fa-eye' : 'fa-regular fa-calendar-check'}" style="color: ${isSignalOnly ? '#facc15' : '#818cf8'}; margin-right: 4px;"></i> ${isSignalOnly ? 'Hero Setup Displayed (' + effectivePick.date + ') · <span style="color:#facc15; font-weight:700;">No Demat Purchase Made</span>' : 'Executed at Start of Day (' + effectivePick.date + ')'} · <span style="color:${effectivePick.cap_category === 'Mid Cap' ? '#38bdf8' : '#fbbf24'}; font-weight:700;">${effectivePick.cap_category || 'Large Cap'}</span> · ${effectivePick.sector || 'Indian Equities'} · 50 EMA (₹${effectivePick.ema_50}) &gt; 200 EMA (₹${effectivePick.ema_200})
@@ -3175,13 +3193,13 @@ function renderNiftyDailyPickHeroCard(pick) {
                     <div style="font-size: 0.68rem; color: ${pnlColor}; font-weight: 600;">${pnlPctText} <span style="color:#94a3b8; font-weight:400; font-size:0.65rem;">(CMP: ₹${livePrice.toFixed(2)})</span></div>
                 </div>
                 ${effectivePick.time_machine ? `
-                <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(167, 139, 250, 0.3); border-radius: 8px; padding: 0.7rem 0.85rem;" title="Monte Carlo Time Machine (3,000 real 5m volatility replays): Target is +${effectivePick.potential_upside_t1 || 17}% away, requiring a multi-day swing holding period. Intraday Stop Hit Rate: ${effectivePick.time_machine.p_stop_pct}%.">
-                    <div style="font-size: 0.72rem; color: #a78bfa; font-weight: 600;">🎲 Monte Carlo Replay</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: #c4b5fd; margin-top: 2px;">
-                        ${effectivePick.time_machine.p_neither_pct >= 90 ? 'Swing Horizon' : effectivePick.time_machine.p_target_pct + '% Win'}
+                <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(167, 139, 250, 0.3); border-radius: 8px; padding: 0.7rem 0.85rem;" title="Monte Carlo Time Machine (3,000 3-Month / ${effectivePick.time_machine.holding_days || 63}d volatility paths)">
+                    <div style="font-size: 0.72rem; color: #a78bfa; font-weight: 600;">🎲 3M Monte Carlo Replay</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: ${Number(effectivePick.time_machine.expected_r || 0) >= 0 ? '#34d399' : '#fb7185'}; margin-top: 2px;">
+                        ${Number(effectivePick.time_machine.expected_r || 0) >= 0 ? '+' : ''}${Number(effectivePick.time_machine.expected_r || 0).toFixed(2)}R Edge
                     </div>
                     <div style="font-size: 0.68rem; color: #ddd6fe;">
-                        ${effectivePick.time_machine.p_neither_pct >= 90 ? '3k Runs · 0% SL Hit (Open)' : '3k Runs · ' + (effectivePick.time_machine.expected_r >= 0 ? '+' : '') + effectivePick.time_machine.expected_r + 'R'}
+                        ${effectivePick.time_machine.holding_days || 63}d · T1 ${effectivePick.time_machine.p_target_1_pct ?? effectivePick.time_machine.p_target_pct ?? 0}% | T2 ${effectivePick.time_machine.p_target_2_pct ?? 0}%
                     </div>
                 </div>` : ''}
             </div>
