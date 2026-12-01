@@ -7724,8 +7724,8 @@ function renderAdvisorySummaryCards() {
         const btnAll = document.getElementById('trading-subtab-all-btn');
         const btnFutures = document.getElementById('trading-subtab-futures-btn') || document.getElementById('trading-subtab-commodities-btn');
         const btnIntraday = document.getElementById('trading-subtab-intraday-btn') || document.getElementById('trading-subtab-stocks-btn');
-        const activeFuturesCount = allDatasetTrades.filter(t => isFuturesTrade(t) && t.paper_trade?.status === 'ACTIVE').length;
-        const activeStocksCount = allDatasetTrades.filter(t => isIntradayStockTrade(t) && t.paper_trade?.status === 'ACTIVE').length;
+        const activeFuturesCount = allDatasetTrades.filter(t => isFuturesTrade(t) && t.paper_trade?.status === 'ACTIVE' && isTodayISTTrade(t)).length;
+        const activeStocksCount = allDatasetTrades.filter(t => isIntradayStockTrade(t) && t.paper_trade?.status === 'ACTIVE' && isTodayISTTrade(t)).length;
         const totalActiveCount = activeFuturesCount + activeStocksCount;
         if (btnAll) {
             const badgeSpan = totalActiveCount > 0 ? ` <span style="background: rgba(56,189,248,0.35); border: 1px solid #38bdf8; color: #fff; padding: 1px 7px; border-radius: 12px; font-size: 0.75rem; margin-left: 6px;">${totalActiveCount} Active</span>` : '';
