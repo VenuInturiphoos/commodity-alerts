@@ -1991,6 +1991,7 @@ function initApp() {
 
     // Live background polling for Advisory Trades, Stock Investments & Nifty Scanner (every 12 seconds)
     setInterval(() => {
+        if (document.hidden) return;
         const tradingTab = document.getElementById('trading-tab');
         const investingTab = document.getElementById('investing-tab');
         const niftyTab = document.getElementById('nifty-tab');
@@ -2006,6 +2007,32 @@ function initApp() {
             if (typeof fetchNiftyOpportunities === 'function') fetchNiftyOpportunities(false);
         }
     }, 12000);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        const tradingTab = document.getElementById('trading-tab');
+        if (tradingTab && tradingTab.classList.contains('active')) {
+            if (typeof loadAdvisoryTracker === 'function') loadAdvisoryTracker(true);
+        }
+    });
+}
+
+function getLiveJsonCandidates(filename, bust) {
+    const token = bust || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const rawUrl = `https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/${filename}?v=${token}`;
+    const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || '');
+    if (isLocalHost) {
+        return [
+            `${filename}?v=${token}`,
+            `web/${filename}?v=${token}`,
+            rawUrl
+        ];
+    }
+    return [
+        rawUrl,
+        `${filename}?v=${token}`,
+        `web/${filename}?v=${token}`
+    ];
 }
 
 // ==========================================
@@ -2027,11 +2054,7 @@ async function fetchCircuitsData(forceNetwork = false) {
         let loaded = false;
         
         // 1. Fetch latest precomputed exchange circuit data with cache busting
-        const candidateUrls = [
-            'circuits_data.json?t=' + Date.now(),
-            'https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/circuits_data.json?t=' + Date.now(),
-            'web/circuits_data.json?t=' + Date.now()
-        ];
+        const candidateUrls = getLiveJsonCandidates('circuits_data.json');
         
         for (const url of candidateUrls) {
             try {
@@ -2514,13 +2537,7 @@ async function fetchNiftyOpportunities(forceNetwork = false) {
         return;
     }
     
-    const candidateUrls = [
-        'nifty_crossover_oversold.json?t=' + Date.now(),
-        'web/nifty_crossover_oversold.json?t=' + Date.now(),
-        'https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/nifty_crossover_oversold.json?t=' + Date.now(),
-        'https://venuinturiphoos.github.io/commodity-alerts/nifty_crossover_oversold.json?t=' + Date.now(),
-        'https://venuinturiphoos.github.io/commodity-alerts/web/nifty_crossover_oversold.json?t=' + Date.now()
-    ];
+    const candidateUrls = getLiveJsonCandidates('nifty_crossover_oversold.json');
     
     let loadedData = null;
     for (const url of candidateUrls) {
@@ -2992,13 +3009,14 @@ let stockInvestmentsData = null;
 async function loadStockInvestmentsTracker() {
     try {
         let res = null;
-        const rawUrl = 'https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/stock_investments_tracker.json?t=' + Date.now();
-        try {
-            res = await fetch('stock_investments_tracker.json?t=' + Date.now(), { cache: 'no-store' });
-            if (!res.ok) throw new Error("Local fetch returned status " + res.status);
-        } catch (localErr) {
-            console.log("Local stock tracker fetch failed, falling back to raw GitHub:", localErr.message);
-            res = await fetch(rawUrl, { cache: 'no-store' });
+        for (const u of getLiveJsonCandidates('stock_investments_tracker.json')) {
+            try {
+                const candidateRes = await fetch(u, { cache: 'no-store' });
+                if (candidateRes.ok) {
+                    res = candidateRes;
+                    break;
+                }
+            } catch (e) {}
         }
         if (!res || !res.ok) return;
         stockInvestmentsData = await res.json();
@@ -7561,25 +7579,15 @@ async function loadAdvisoryTracker(forceNetwork = false) {
     }
 
     try {
-        const fetchOptions = {
-            cache: 'no-store',
-            headers: {
-                'Cache-Control': 'no-cache, no-store, must-revalidate',
-                'Pragma': 'no-cache'
-            }
-        };
-        const cacheBuster = '?v=' + Date.now();
-        const liveCandidates = [
-            'https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/advisory_trades_tracker.json' + cacheBuster,
-            'advisory_trades_tracker.json' + cacheBuster,
-            'web/advisory_trades_tracker.json' + cacheBuster
-        ];
+        // Avoid custom headers (Cache-Control / Pragma) that trigger CORS OPTIONS preflight 403 on raw.githubusercontent.com
+        const fetchOptions = { cache: 'no-store' };
+        const liveCandidates = getLiveJsonCandidates('advisory_trades_tracker.json');
 
         // 1. Fetch live active tracker (Current Month)
         for (const u of liveCandidates) {
             try {
                 const ctrl = new AbortController();
-                const tid = setTimeout(() => ctrl.abort(), 3500);
+                const tid = setTimeout(() => ctrl.abort(), 5000);
                 const res = await fetch(u, { ...fetchOptions, signal: ctrl.signal });
                 clearTimeout(tid);
                 if (res && res.ok) {
@@ -7593,7 +7601,7 @@ async function loadAdvisoryTracker(forceNetwork = false) {
         }
 
         // 2. Fetch historical archive tracker (Past Months) ONLY if not already cached
-        if (!archiveTrackerCache || forceNetwork) {
+        if (!archiveTrackerCache) {
             const archiveCandidates = [
                 'advisory_trades_history_archive.json',
                 'https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/advisory_trades_history_archive.json',
@@ -7602,7 +7610,7 @@ async function loadAdvisoryTracker(forceNetwork = false) {
             for (const u of archiveCandidates) {
                 try {
                     const ctrl = new AbortController();
-                    const tid = setTimeout(() => ctrl.abort(), 3500);
+                    const tid = setTimeout(() => ctrl.abort(), 4500);
                     const res = await fetch(u, { signal: ctrl.signal });
                     clearTimeout(tid);
                     if (res && res.ok) {
@@ -7616,8 +7624,8 @@ async function loadAdvisoryTracker(forceNetwork = false) {
         }
 
         // Ensure Nifty opportunities data is loaded for multi-asset equity ticker resolution
-        if (typeof loadNiftyOpportunities === 'function' && (!niftyOpportunitiesData || !niftyOpportunitiesData.stocks)) {
-            loadNiftyOpportunities(false);
+        if (typeof fetchNiftyOpportunities === 'function' && (!niftyOpportunitiesData || !niftyOpportunitiesData.stocks)) {
+            fetchNiftyOpportunities(false);
         }
 
         // Populate month dropdown options based on fetched data
@@ -9304,7 +9312,8 @@ class TradingViewWebStreamManager {
         this.ws = null;
         this.sessionId = 'qs_' + Math.random().toString(36).substring(2, 10);
         this.subscribedSymbols = new Set();
-        this.pulseInterval = 1000; // 1 second real-time tick pulse
+        this.pulseInterval = 15000; // 15-second HTTP fallback pulse to avoid TradingView CloudFront 429 throttling
+        this.tvScannerBackoffUntil = 0;
         this.timer = null;
         this.isRunning = false;
         this.lastPrices = {};
@@ -9379,8 +9388,8 @@ class TradingViewWebStreamManager {
                         this.ws.send(`~m~${match[0].length}~m~${match[0]}`);
                     }
                 }
-                // Handle qsd tick frames
-                const regex = /~m~\d+~m~({.*?})(?=~m~|\Z)/g;
+                // Handle qsd tick frames ($ matches end-of-string in JS RegExp, not \Z)
+                const regex = /~m~\d+~m~({.*?})(?=~m~|$)/g;
                 let match;
                 while ((match = regex.exec(raw)) !== null) {
                     try {
@@ -9452,7 +9461,7 @@ class TradingViewWebStreamManager {
 
     startPulseLoop() {
         const scheduleNext = () => {
-            const delay = this.isTabActive ? this.pulseInterval : 8000;
+            const delay = this.isTabActive ? this.pulseInterval : 30000;
             this.timer = setTimeout(async () => {
                 if (this.isRunning) {
                     await this.pulse();
@@ -9464,6 +9473,9 @@ class TradingViewWebStreamManager {
     }
 
     async pulse() {
+        if (Date.now() < (this.tvScannerBackoffUntil || 0)) {
+            return;
+        }
         const futuresTickers = [
             'MCX:SILVER1!', 'MCX:SILVERM1!', 'MCX:SILVERMIC1!',
             'MCX:ZINC1!', 'MCX:ZINCMINI1!',
@@ -9502,6 +9514,13 @@ class TradingViewWebStreamManager {
 
         try {
             // High-frequency TradingView Futures Scanner (MCX Commodities & NSE Stock Futures)
+            const handleTvRes = (r) => {
+                if (r.status === 429) {
+                    this.tvScannerBackoffUntil = Date.now() + 60000;
+                    return null;
+                }
+                return r.ok ? r.json() : null;
+            };
             const futPromise = fetch('https://scanner.tradingview.com/futures/scan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain' },
@@ -9509,7 +9528,7 @@ class TradingViewWebStreamManager {
                     symbols: { tickers: futuresTickers },
                     columns: ['close', 'open', 'high', 'low', 'change', 'change_abs', 'volume']
                 })
-            }).then(r => r.ok ? r.json() : null).catch(() => null);
+            }).then(handleTvRes).catch(() => null);
 
             // High-frequency TradingView India Scanner (NSE Equities)
             const eqPromise = equityTickers.length > 0 ? fetch('https://scanner.tradingview.com/india/scan', {
@@ -9519,7 +9538,7 @@ class TradingViewWebStreamManager {
                     symbols: { tickers: equityTickers },
                     columns: ['close', 'open', 'high', 'low', 'change', 'change_abs', 'volume']
                 })
-            }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+            }).then(handleTvRes).catch(() => null) : Promise.resolve(null);
 
             const [futRes, eqRes] = await Promise.all([futPromise, eqPromise]);
 
@@ -9672,14 +9691,17 @@ class TradingViewWebStreamManager {
         // 2. Pulse the status badge with exact second
         this.updateBadgeStatus(`Live Stream: ${timeStr}`);
 
-        // 3. Re-calculate Live Realized & Floating Unrealized (MTM) P&L
-        if (typeof renderAdvisorySummaryCards === 'function') {
-            try { renderAdvisorySummaryCards(); } catch(e){}
-        }
+        // 3. Re-calculate Live Realized & Floating Unrealized (MTM) P&L only when Trading tab is active
+        const tradingTab = document.getElementById('trading-tab');
+        if (tradingTab && tradingTab.classList.contains('active')) {
+            if (typeof renderAdvisorySummaryCards === 'function') {
+                try { renderAdvisorySummaryCards(); } catch(e){}
+            }
 
-        // 4. Update the live table rows
-        if (typeof renderAdvisoryTradesTable === 'function') {
-            try { renderAdvisoryTradesTable(); } catch(e){}
+            // 4. Update the live table rows
+            if (typeof renderAdvisoryTradesTable === 'function') {
+                try { renderAdvisoryTradesTable(); } catch(e){}
+            }
         }
 
         if (typeof renderCircuitsTable === 'function') {
