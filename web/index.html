@@ -2098,9 +2098,10 @@ async function fetchCircuitsData(forceNetwork = false) {
                 'ALUMINI': { ticker: 'MCX:ALUMINI1!', name: 'Aluminium Mini', dpl_initial: 0.04, dpl_max: 0.06, category: 'Base Metals', unit: '1000 kg' }
             };
             
-            // Prefer resolved active contract tickers + continuous TV tickers for reliable real-time updates
+            // Prefer exact rolled active contract tickers first, falling back to continuous 1! tickers
             const tickers = [...new Set([
-                ...(rawCircuitsData && rawCircuitsData.length > 0 ? rawCircuitsData.map(m => m.tv_chart_symbol || m.ticker).filter(Boolean) : []),
+                ...(rawCircuitsData && rawCircuitsData.length > 0 ? rawCircuitsData.map(m => m.ticker).filter(Boolean) : []),
+                ...(rawCircuitsData && rawCircuitsData.length > 0 ? rawCircuitsData.map(m => m.tv_chart_symbol).filter(Boolean) : []),
                 ...Object.values(commodityMap).map(m => m.ticker)
             ])];
             const controller = new AbortController();
@@ -2134,9 +2135,9 @@ async function fetchCircuitsData(forceNetwork = false) {
                 });
                 
                 if (rawCircuitsData && rawCircuitsData.length > 0) {
-                    // Update existing official exchange dataset with live real-time ticks
+                    // Update existing official exchange dataset with live real-time ticks (exact active contract first)
                     rawCircuitsData.forEach(item => {
-                        const t = tickerData[item.tv_chart_symbol] || tickerData[item.ticker];
+                        const t = tickerData[item.ticker] || tickerData[item.tv_chart_symbol];
                         if (t && t.close !== null && t.close !== undefined) {
                             const close = parseFloat(t.close);
                             const chg_abs = parseFloat(t.change_abs || 0);
@@ -7375,6 +7376,21 @@ function isCalledAdvisoryTrade(t) {
 
 function getAdvisoryTradeLivePriceData(t) {
     if (!t) return null;
+    const pt = t.paper_trade || {};
+    // Closed / exited trades must stay locked to their final exit or recorded price (never live-ticked)
+    if (pt.status === 'CLOSED') {
+        const lockedPrice = (pt.exit_price !== undefined && pt.exit_price !== null && !isNaN(Number(pt.exit_price)))
+            ? Number(pt.exit_price)
+            : (t.live_price_data && t.live_price_data.current_price !== undefined && t.live_price_data.current_price !== null && !isNaN(Number(t.live_price_data.current_price))
+                ? Number(t.live_price_data.current_price)
+                : null);
+        if (lockedPrice !== null) {
+            return {
+                current_price: lockedPrice,
+                change_pct: Number(t.live_price_data?.change_pct || 0)
+            };
+        }
+    }
     const cleanSym = (t.symbol || '').replace('-FUT', '').replace('.NS', '').toUpperCase();
 
     // Priority 1: Real-time dynamic tick from TradingView WebStream or live snapshot
@@ -7591,7 +7607,34 @@ async function loadAdvisoryTracker(forceNetwork = false) {
                 const res = await fetch(u, { ...fetchOptions, signal: ctrl.signal });
                 clearTimeout(tid);
                 if (res && res.ok) {
-                    activeTrackerCache = await res.json();
+                    const freshData = await res.json();
+                    // Preserve fresher in-memory live ticks on ACTIVE trades so 12s JSON polls don't snap prices backward
+                    if (freshData && Array.isArray(freshData.trades) && typeof tvStreamManager !== 'undefined' && tvStreamManager.liveTradeTicks) {
+                        const nowTs = Date.now();
+                        freshData.trades.forEach(t => {
+                            const key = t.id || t.symbol;
+                            const pt = t.paper_trade;
+                            if (!pt || (pt.status !== 'ACTIVE' && pt.status !== 'PENDING_615')) {
+                                delete tvStreamManager.liveTradeTicks[key];
+                                return;
+                            }
+                            const prevTick = tvStreamManager.liveTradeTicks[key];
+                            if (prevTick && (nowTs - prevTick.ts) < 45000 && prevTick.price > 0) {
+                                t.live_price_data = t.live_price_data || {};
+                                t.live_price_data.current_price = prevTick.price;
+                                t.live_price_data.change_pct = prevTick.chg;
+                                t._is_live_streamed = true;
+                                if (pt.entry_price && Number(pt.entry_price) > 0 && pt.status === 'ACTIVE') {
+                                    const ep = Number(pt.entry_price);
+                                    const qty = Number(pt.quantity || t.lot_size || 1);
+                                    const pts = (pt.action === 'BUY') ? (prevTick.price - ep) : (ep - prevTick.price);
+                                    pt.pnl_points = Math.round(pts * 100) / 100;
+                                    pt.pnl_inr = Math.round(pts * qty * 100) / 100;
+                                }
+                            }
+                        });
+                    }
+                    activeTrackerCache = freshData;
                     lastAdvisoryFetchTime = Date.now();
                     break;
                 }
@@ -9317,6 +9360,7 @@ class TradingViewWebStreamManager {
         this.timer = null;
         this.isRunning = false;
         this.lastPrices = {};
+        this.liveTradeTicks = {};
         this.isTabActive = !document.hidden;
 
         // Auto-pause / resume based on browser tab visibility
@@ -9417,23 +9461,51 @@ class TradingViewWebStreamManager {
         }
     }
 
+    isTradeEligibleForLiveTick(t) {
+        const st = t?.paper_trade?.status;
+        return st === 'ACTIVE' || st === 'PENDING_615';
+    }
+
+    getTradeKindAndClean(t) {
+        const sym = (t?.symbol || '').toUpperCase().trim();
+        const clean = sym.replace('.NS', '').replace('-FUT', '').trim();
+        const isEquity = sym.includes('.NS') || (!sym.includes('-FUT') && (t?.asset_type === 'INTRADAY_STOCK' || t?.asset_type === 'EQUITY'));
+        if (isEquity) return { kind: 'EQUITY', clean };
+        const knownMcx = ['GOLD', 'GOLDM', 'GOLDTEN', 'SILVER', 'SILVERM', 'SILVERMIC', 'CRUDEOIL', 'CRUDEOILM', 'NATURALGAS', 'NATURALGASM', 'NATGASMINI', 'COPPER', 'COPPERM', 'ZINC', 'ZINCM', 'ZINCMINI', 'ALUMINIUM', 'ALUMINI', 'ALUMINIUMM'];
+        if (sym.includes('-FUT') || t?.asset_type === 'STOCK_FUTURES' || (t?.asset_type === 'FUTURES' && !knownMcx.includes(clean))) {
+            return { kind: 'STOCK_FUTURES', clean };
+        }
+        return { kind: 'COMMODITY', clean };
+    }
+
+    resolveTradeTvTicker(t) {
+        const { kind, clean } = this.getTradeKindAndClean(t);
+        if (!clean) return null;
+        if (kind === 'EQUITY') return `NSE:${clean}`;
+        if (kind === 'STOCK_FUTURES') return `NSE:${clean}1!`;
+        if (typeof rawCircuitsData !== 'undefined' && Array.isArray(rawCircuitsData)) {
+            const cItem = rawCircuitsData.find(c => {
+                const cs = (c.symbol || '').toUpperCase();
+                if (cs === clean) return true;
+                if ((clean === 'ZINCMINI' && cs === 'ZINCM') || (clean === 'ZINCM' && cs === 'ZINCMINI')) return true;
+                if ((clean === 'ALUMINI' && cs === 'ALUMINIUMM') || (clean === 'ALUMINIUMM' && cs === 'ALUMINI')) return true;
+                if ((clean === 'NATURALGASM' && cs === 'NATGASMINI') || (clean === 'NATGASMINI' && cs === 'NATURALGASM')) return true;
+                if (clean === 'GOLDTEN' && cs === 'GOLD') return true;
+                return false;
+            });
+            if (cItem?.ticker && cItem.ticker.startsWith('MCX:')) return cItem.ticker;
+        }
+        if (clean === 'NATURALGASM') return 'MCX:NATGASMINI1!';
+        if (clean === 'GOLDTEN') return 'MCX:GOLD1!';
+        return `MCX:${clean}1!`;
+    }
+
     subscribeSymbolsForTrades() {
         if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
         const toAdd = [];
         const processTrade = (t) => {
-            if (!t || !t.symbol) return;
-            const sym = t.symbol.toUpperCase();
-            let tk = null;
-            if (sym.includes('.NS') || t.asset_type === 'INTRADAY_STOCK' || t.asset_type === 'EQUITY') {
-                const clean = sym.replace('.NS', '').trim();
-                tk = `NSE:${clean}`;
-            } else if (sym.includes('-FUT') || t.asset_type === 'STOCK_FUTURES') {
-                const clean = sym.replace('-FUT', '').replace('.NS', '').trim();
-                tk = `NSE:${clean}1!`;
-            } else {
-                const clean = sym.replace('.NS', '').trim();
-                tk = `MCX:${clean}1!`;
-            }
+            if (!t || !t.symbol || !this.isTradeEligibleForLiveTick(t)) return;
+            const tk = this.resolveTradeTvTicker(t);
             if (tk && !this.subscribedSymbols.has(tk)) {
                 this.subscribedSymbols.add(tk);
                 toAdd.push(tk);
@@ -9487,20 +9559,22 @@ class TradingViewWebStreamManager {
         ];
 
         const equityTickers = [];
+        if (typeof rawCircuitsData !== 'undefined' && Array.isArray(rawCircuitsData)) {
+            rawCircuitsData.forEach(item => {
+                if (item.ticker && item.ticker.startsWith('MCX:') && !futuresTickers.includes(item.ticker)) {
+                    futuresTickers.push(item.ticker);
+                }
+            });
+        }
         const checkTradeForSym = (t) => {
-            const sym = t.symbol || '';
-            const clean = sym.replace('.NS', '').replace('-FUT', '').toUpperCase();
-            if (!clean) return;
-            if (sym.includes('-FUT') || t.asset_type === 'FUTURES') {
-                const tk = `NSE:${clean}1!`;
-                if (!futuresTickers.includes(tk)) futuresTickers.push(tk);
-            } else if (sym.includes('.NS') || t.asset_type === 'INTRADAY_STOCK' || t.asset_type === 'EQUITY') {
-                const tk = `NSE:${clean}`;
+            if (!this.isTradeEligibleForLiveTick(t)) return;
+            const tk = this.resolveTradeTvTicker(t);
+            if (!tk) return;
+            const { kind } = this.getTradeKindAndClean(t);
+            if (kind === 'EQUITY') {
                 if (!equityTickers.includes(tk)) equityTickers.push(tk);
             } else {
-                let commTk = `MCX:${clean}1!`;
-                if (clean === 'NATURALGASM') commTk = 'MCX:NATGASMINI1!';
-                if (!futuresTickers.includes(commTk)) futuresTickers.push(commTk);
+                if (!futuresTickers.includes(tk)) futuresTickers.push(tk);
             }
         };
         if (typeof advisoryTrackerData !== 'undefined' && Array.isArray(advisoryTrackerData?.trades)) {
@@ -9560,21 +9634,31 @@ class TradingViewWebStreamManager {
 
                 targetTradeLists.forEach(trades => {
                     trades.forEach(t => {
-                        const clean = (t.symbol || '').replace('-FUT', '').replace('.NS', '').toUpperCase();
-                        let match = futMap[`MCX:${clean}1!`] || futMap[`NSE:${clean}1!`];
-                        if (!match && clean === 'SILVERMIC') match = futMap['MCX:SILVERMIC1!'] || futMap['MCX:SILVER1!'];
-                        if (!match && (clean === 'ZINCMINI' || clean === 'ZINCM')) match = futMap['MCX:ZINCMINI1!'] || futMap['MCX:ZINC1!'];
-                        if (!match && clean === 'GOLDM') match = futMap['MCX:GOLDM1!'] || futMap['MCX:GOLD1!'];
-                        if (!match && clean === 'CRUDEOILM') match = futMap['MCX:CRUDEOILM1!'] || futMap['MCX:CRUDEOIL1!'];
-                        if (!match && clean === 'NATURALGASM') match = futMap['MCX:NATGASMINI1!'] || futMap['MCX:NATURALGAS1!'];
-                        if (!match && (clean === 'ALUMINI' || clean === 'ALUMINIUMM')) match = futMap['MCX:ALUMINI1!'] || futMap['MCX:ALUMINIUM1!'];
-                        if (!match && clean === 'COPPERM') match = futMap['MCX:COPPERM1!'] || futMap['MCX:COPPER1!'];
+                        if (!this.isTradeEligibleForLiveTick(t)) return;
+                        const { kind, clean } = this.getTradeKindAndClean(t);
+                        if (kind === 'EQUITY') return; // Never apply futures ticks to cash equities
+                        const exactTk = this.resolveTradeTvTicker(t);
+                        let match = (exactTk && futMap[exactTk]) || null;
+                        if (!match && kind === 'STOCK_FUTURES') {
+                            match = futMap[`NSE:${clean}1!`];
+                        } else if (!match && kind === 'COMMODITY') {
+                            match = futMap[`MCX:${clean}1!`];
+                            if (!match && clean === 'SILVERMIC') match = futMap['MCX:SILVERMIC1!'] || futMap['MCX:SILVER1!'];
+                            if (!match && (clean === 'ZINCMINI' || clean === 'ZINCM')) match = futMap['MCX:ZINCMINI1!'] || futMap['MCX:ZINC1!'];
+                            if (!match && clean === 'GOLDM') match = futMap['MCX:GOLDM1!'] || futMap['MCX:GOLD1!'];
+                            if (!match && clean === 'GOLDTEN') match = futMap['MCX:GOLD1!'];
+                            if (!match && clean === 'CRUDEOILM') match = futMap['MCX:CRUDEOILM1!'] || futMap['MCX:CRUDEOIL1!'];
+                            if (!match && clean === 'NATURALGASM') match = futMap['MCX:NATGASMINI1!'] || futMap['MCX:NATURALGAS1!'];
+                            if (!match && (clean === 'ALUMINI' || clean === 'ALUMINIUMM')) match = futMap['MCX:ALUMINI1!'] || futMap['MCX:ALUMINIUM1!'];
+                            if (!match && clean === 'COPPERM') match = futMap['MCX:COPPERM1!'] || futMap['MCX:COPPER1!'];
+                        }
 
                         if (match && match.close > 0) {
                             t.live_price_data = t.live_price_data || {};
                             t.live_price_data.current_price = match.close;
                             t.live_price_data.change_pct = match.chg_pct;
                             t._is_live_streamed = true;
+                            this.liveTradeTicks[t.id || t.symbol] = { price: match.close, chg: match.chg_pct, ts: Date.now() };
                             changed = true;
                         }
                     });
@@ -9582,7 +9666,7 @@ class TradingViewWebStreamManager {
 
                 if (Array.isArray(rawCircuitsData)) {
                     rawCircuitsData.forEach(item => {
-                        const match = futMap[item.tv_chart_symbol] || futMap[item.ticker] || futMap[`MCX:${item.symbol}1!`];
+                        const match = futMap[item.ticker] || futMap[item.tv_chart_symbol] || futMap[`MCX:${item.symbol}1!`];
                         if (match && match.close > 0) {
                             item.current_price = match.close;
                             item.change_pct = match.chg_pct;
@@ -9599,12 +9683,16 @@ class TradingViewWebStreamManager {
 
                 targetTradeLists.forEach(trades => {
                     trades.forEach(t => {
-                        const sym = (t.symbol || '').replace('.NS', '').toUpperCase();
-                        const match = eqMap[`NSE:${sym}`];
+                        if (!this.isTradeEligibleForLiveTick(t)) return;
+                        const { kind, clean } = this.getTradeKindAndClean(t);
+                        if (kind !== 'EQUITY') return; // Never apply spot equity price to -FUT / commodity
+                        const match = eqMap[`NSE:${clean}`];
                         if (match && match.close > 0) {
                             t.live_price_data = t.live_price_data || {};
                             t.live_price_data.current_price = match.close;
                             t.live_price_data.change_pct = match.chg_pct;
+                            t._is_live_streamed = true;
+                            this.liveTradeTicks[t.id || t.symbol] = { price: match.close, chg: match.chg_pct, ts: Date.now() };
                             changed = true;
                         }
                     });
@@ -9619,28 +9707,47 @@ class TradingViewWebStreamManager {
     }
 
     onPriceTick(ticker, price, chg) {
-        if (!price || price <= 0) return;
+        if (!price || price <= 0 || !ticker) return;
         let changed = false;
 
-        const cleanTicker = ticker.replace('NSE:', '').replace('MCX:', '').replace('COMEX:', '').replace('NYMEX:', '').replace('1!', '').toUpperCase();
+        const upTicker = ticker.toUpperCase();
+        // Skip non-INR global reference feeds (COMEX/NYMEX) for Indian advisory trade pricing
+        const isUsdFeed = upTicker.startsWith('COMEX:') || upTicker.startsWith('NYMEX:');
+        const isMcxFeed = upTicker.startsWith('MCX:');
+        const isNseFeed = upTicker.startsWith('NSE:');
+        const isFuturesFeed = isMcxFeed || upTicker.endsWith('1!');
+        const cleanTicker = upTicker.replace('NSE:', '').replace('MCX:', '').replace('COMEX:', '').replace('NYMEX:', '').replace('1!', '').toUpperCase();
 
         const updateTradeList = (list) => {
-            if (!Array.isArray(list)) return;
+            if (!Array.isArray(list) || isUsdFeed) return;
             list.forEach(t => {
-                const tSym = (t.symbol || '').replace('.NS', '').replace('-FUT', '').toUpperCase();
-                let matches = (tSym === cleanTicker);
-                if (!matches && (cleanTicker === 'SILVERMIC' && tSym === 'SILVERMIC')) matches = true;
-                if (!matches && (cleanTicker === 'ZINCMINI' || cleanTicker === 'ZINCM') && (tSym === 'ZINCMINI' || tSym === 'ZINCM')) matches = true;
-                if (!matches && (cleanTicker === 'ALUMINI' || cleanTicker === 'ALUMINIUMM') && (tSym === 'ALUMINI' || tSym === 'ALUMINIUMM')) matches = true;
-                if (!matches && (cleanTicker === 'GOLDM' && tSym === 'GOLDM')) matches = true;
-                if (!matches && (cleanTicker === 'CRUDEOILM' && tSym === 'CRUDEOILM')) matches = true;
-                if (!matches && (cleanTicker === 'NATURALGASM' && tSym === 'NATURALGASM')) matches = true;
+                if (!this.isTradeEligibleForLiveTick(t)) return;
+                const { kind, clean } = this.getTradeKindAndClean(t);
+                const expectedTk = this.resolveTradeTvTicker(t);
+                let matches = false;
+
+                if (expectedTk && upTicker === expectedTk.toUpperCase()) {
+                    matches = true;
+                } else if (kind === 'EQUITY') {
+                    matches = isNseFeed && !isFuturesFeed && clean === cleanTicker;
+                } else if (kind === 'STOCK_FUTURES') {
+                    matches = isNseFeed && isFuturesFeed && clean === cleanTicker;
+                } else if (kind === 'COMMODITY' && isMcxFeed) {
+                    // Only match fallback 1! if no distinct rolled contract is resolved
+                    if (!expectedTk || expectedTk.endsWith('1!')) {
+                        if (clean === cleanTicker) matches = true;
+                        else if ((cleanTicker === 'ZINCMINI' || cleanTicker === 'ZINCM') && (clean === 'ZINCMINI' || clean === 'ZINCM')) matches = true;
+                        else if ((cleanTicker === 'ALUMINI' || cleanTicker === 'ALUMINIUMM') && (clean === 'ALUMINI' || clean === 'ALUMINIUMM')) matches = true;
+                        else if ((cleanTicker === 'NATGASMINI' || cleanTicker === 'NATURALGASM') && (clean === 'NATGASMINI' || clean === 'NATURALGASM')) matches = true;
+                    }
+                }
 
                 if (matches) {
                     t.live_price_data = t.live_price_data || {};
                     t.live_price_data.current_price = price;
                     t.live_price_data.change_pct = chg;
                     t._is_live_streamed = true;
+                    this.liveTradeTicks[t.id || t.symbol] = { price, chg, ts: Date.now() };
 
                     // Real-time tick MTM recalculation
                     const pt = t.paper_trade;
@@ -9665,8 +9772,7 @@ class TradingViewWebStreamManager {
 
         if (Array.isArray(rawCircuitsData)) {
             rawCircuitsData.forEach(item => {
-                const iSym = (item.symbol || '').toUpperCase();
-                if (iSym === cleanTicker || item.ticker === ticker || item.tv_chart_symbol === ticker) {
+                if (item.ticker === ticker || (!item.ticker?.startsWith('MCX:') && item.tv_chart_symbol === ticker)) {
                     item.current_price = price;
                     item.change_pct = chg;
                     changed = true;
