@@ -8136,18 +8136,10 @@ function renderTradingViewActiveDeck(allTrades) {
     const deckEl = document.getElementById('tv-active-trades-deck');
     if (!deckEl) return;
 
-    // Filter active positions strictly by active sub-tab (Futures vs Intraday Stocks vs All)
+    // Show ALL currently running active positions across the portfolio (Equities, Stock Futures & Commodities)
     const activeTrades = (allTrades || []).filter(t => {
         const pt = t.paper_trade || {};
-        if (!(pt.status === 'ACTIVE' && isTodayISTTrade(t) && pt.entry_price && Number(pt.entry_price) > 0)) {
-            return false;
-        }
-        if (currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks') {
-            return isIntradayStockTrade(t);
-        } else if (currentTradingSubTab === 'futures' || currentTradingSubTab === 'commodities') {
-            return isFuturesTrade(t);
-        }
-        return true;
+        return pt.status === 'ACTIVE' && isTodayISTTrade(t) && pt.entry_price && Number(pt.entry_price) > 0;
     });
 
     if (activeTrades.length === 0) {
@@ -8157,7 +8149,7 @@ function renderTradingViewActiveDeck(allTrades) {
         return;
     }
 
-    const newKey = `${currentTradingSubTab}::` + activeTrades.map(t => `${t.id || t.symbol}_${t.symbol}`).sort().join('|');
+    const newKey = activeTrades.map(t => `${t.id || t.symbol}_${t.symbol}`).sort().join('|');
     if (newKey === currentTvDeckKey) {
         // Fast-path: update real-time values directly without DOM flicker
         activeTrades.forEach((t, idx) => {
@@ -8312,9 +8304,7 @@ function renderTradingViewActiveDeck(allTrades) {
                     <span style="font-size: 0.72rem; color: #a5b4fc; background: rgba(99, 102, 241, 0.2); padding: 2px 8px; border-radius: 4px; font-weight: 600;">1-Sec Live Exchange Stream</span>
                 </div>
                 <div style="font-size: 0.78rem; color: var(--text-secondary);">
-                    ${(currentTradingSubTab === 'intraday' || currentTradingSubTab === 'stocks')
-                        ? 'Tracking active MIS intraday stock positions with structural technical stops & 03:05 PM IST auto square-off'
-                        : 'Tracking active futures positions with Option A tight trailing protection & 1.8R target'}
+                    Tracking active intraday positions with Option A tight trailing protection & 1.8R target
                 </div>
             </div>
             <div style="display: flex; gap: 14px; flex-wrap: wrap;">
