@@ -3,6 +3,264 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-01Dec2026-0949-NATIONALUM",
+      "date": "01 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
+      "time_trigger": "09:49 AM IST",
+      "time_6pm": "09:49 AM IST",
+      "time_validation": "09:49 AM IST",
+      "time_615": "09:49 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "NATIONALUM.NS",
+      "name": "National Aluminium Co. Ltd.",
+      "lot_size": 175,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Intraday Breakdown / Weakness Expansion",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 22.2, RSI: 44.6). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 22.2,
+        "rsi": 44.6,
+        "change_pct": 0.0,
+        "bb_width_pct": 17.12,
+        "daily_vol_pct": 3.64,
+        "close": 304.8,
+        "ema50": 324.98,
+        "ema200": 339.66
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 18.8,
+        "p_stop_pct": 11.1,
+        "p_neither_pct": 70.0,
+        "resolved_win_rate_pct": 62.8,
+        "expected_r": 0.115,
+        "target_r": 1.2,
+        "sample_bars": 664,
+        "summary": "3,000 Replays: 18.8% Target | 11.1% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1379.0,
+        "potential_gain_inr": 1655.5,
+        "broker": "Dhan",
+        "est_charges_inr": 57.15,
+        "net_loss_at_stop_inr": 1436.15
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKDOWN_CONFIRMED",
+        "reason": "ORB SELL Confirmed: Solid bar close \u20b9304.80 breaking below range low \u20b9304.55 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9304.80",
+        "rationale": "Breaking towards Day Low (Chg: -2.47%) with accelerating downward momentum (RSI: 44.6) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. 3,000 Replays: 18.8% Target | 11.1% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 304.8,
+        "stop_loss": 312.68,
+        "target": 295.34
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 304.8,
+        "action_taken": "Entered SELL 175 shares @ \u20b9304.80",
+        "detail": "Intraday Breakdown / Weakness Expansion: Breaking towards Day Low (Chg: -2.47%) with accelerating downward momentum (RSI: 44.6) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. | 3,000 Replays: 18.8% Target | 11.1% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 175,
+        "entry_price": 304.8,
+        "entry_time": "09:49 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.1,
+        "pnl_inr": 17.5,
+        "status": "ACTIVE",
+        "target": 295.34,
+        "stop_loss": 312.68,
+        "initial_stop_loss": 312.68,
+        "original_sl": 312.68,
+        "peak_high": 304.8,
+        "trough_low": 304.7,
+        "margin_required_inr": 10668.0,
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "target_runner_active": false
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9312.68)",
+        "pnl_display": "Ticking Live...",
+        "summary": "Intraday stock trade active. Continuous trend flow until 03:05 PM IST EOD square-off (SL: \u20b9312.68). Uncapped target."
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] National Aluminium Co. Ltd. SELL @ \u20b9304.80 (09:49 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>01 Dec 2026, 09:49 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>National Aluminium Co. Ltd. (NATIONALUM)</b>\n\u2022 <b>Signal</b>: <b>SELL 175 shares @ \u20b9304.80</b>\n\u2022 <b>Setup</b>: Intraday Breakdown / Weakness Expansion\n\u2022 <b>Technical Rationale</b>: Breaking towards Day Low (Chg: -2.47%) with accelerating downward momentum (RSI: 44.6) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>18.8% Win Prob | +0.12R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9312.68</b> (Risk at stop: \u20b91,379.00)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9295.34</b>\n\u2022 <b>Position Value</b>: \u20b953,340.00 (MIS Margin Blocked: \u20b910,668.00 / \u20b950k pool | Slot: \u20b910k)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 304.7,
+        "change_pct": -0.03
+      }
+    },
+    {
+      "id": "ADV-01Dec2026-0949-HINDALCOFUT",
+      "date": "01 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
+      "time_trigger": "09:49 AM IST",
+      "time_6pm": "09:49 AM IST",
+      "time_validation": "09:49 AM IST",
+      "time_615": "09:49 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "HINDALCO-FUT",
+      "name": "Hindalco Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "NSE:HINDALCO1!",
+      "event_context": "NSE Stock Future (METALS): Intraday Breakdown / Weakness Expansion",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 26.2, RSI: 49.3). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 26.2,
+        "rsi": 49.3,
+        "change_pct": 0.0,
+        "bb_width_pct": 9.3,
+        "daily_vol_pct": 2.67,
+        "close": 917.8,
+        "ema50": 933.17,
+        "ema200": 943.12
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 20.2,
+        "p_stop_pct": 19.0,
+        "p_neither_pct": 60.8,
+        "resolved_win_rate_pct": 51.5,
+        "expected_r": 0.052,
+        "target_r": 1.2,
+        "sample_bars": 663,
+        "summary": "3,000 Replays: 20.2% Target | 19.0% Stop | Expected: +0.05R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 10836.0,
+        "potential_gain_inr": 13006.0,
+        "broker": "Dhan",
+        "est_charges_inr": 159.05,
+        "net_loss_at_stop_inr": 10995.05
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKDOWN_CONFIRMED",
+        "reason": "ORB SELL Confirmed: Solid bar close \u20b9917.80 breaking below range low \u20b9918.05 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL 1 Lot @ \u20b9925.35",
+        "rationale": "Breaking towards Day Low (Chg: -0.74%) with accelerating downward momentum (RSI: 49.3) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. 3,000 Replays: 20.2% Target | 19.0% Stop | Expected: +0.05R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 925.35,
+        "stop_loss": 940.83,
+        "target": 906.77
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 925.35,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b9142,503.90 > Avail: \u20b939,527.98). Alert Sent.",
+        "detail": "Intraday Breakdown / Weakness Expansion: Setup confirmed, but available futures cash \u20b939,527.98 is insufficient for margin \u20b9142,503.90."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 925.35,
+        "entry_time": "09:49 AM IST",
+        "exit_price": 925.35,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Intraday Breakdown / Weakness Expansion cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b9142,503.90 > Avail: \u20b939,527.98). Discretionary alert sent."
+      }
+    },
+    {
       "id": "ADV-01Dec2026-0901-GOLDTEN",
       "date": "01 Dec 2026",
       "session_name": "Morning Pulse (09:01 AM)",
@@ -296,305 +554,6 @@
         "badge": "Avoided Chop \ud83d\udee1\ufe0f",
         "pnl_display": "\u20b90.00",
         "summary": "Stood aside during morning open chop. 100% capital protected."
-      }
-    },
-    {
-      "id": "ADV-01Dec2026-0900-SILVERMIC",
-      "date": "01 Dec 2026",
-      "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
-      "time_trigger": "09:00 AM IST",
-      "time_6pm": "09:00 AM IST",
-      "time_validation": "09:00 AM IST",
-      "time_615": "09:00 AM IST",
-      "time_exit": "11:45 PM IST",
-      "holding_type": "INTRADAY",
-      "is_swing_trade": false,
-      "confluence_score": null,
-      "target_1": 150168.0,
-      "target_2": 150168.0,
-      "symbol": "SILVERMIC",
-      "name": "Silver Micro",
-      "lot_size": 6,
-      "event_context": "Indicator Confluence: Pre-Volatility Coil Expansion (Sell Futures - Option A)",
-      "regime": {
-        "regime": "BREAKDOWN",
-        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
-        "short_tag": "Breakdown",
-        "color": "#fb7185",
-        "bg_color": "rgba(251, 113, 133, 0.12)",
-        "border_color": "rgba(251, 113, 133, 0.35)",
-        "mandate": "Downtrend in effect (Close < 50E, ADX: 59.2, RSI: 30.9). Capital preservation priority; falling knife defense. Do not take long breakouts.",
-        "allowed_strategies": [
-          "DEFENSIVE_HEDGING",
-          "BEAR_CALL_SPREAD",
-          "SHORT_FUTURES"
-        ],
-        "blocked_strategies": [
-          "NAKED_PUT_SELLING",
-          "BUY_EQUITY",
-          "GOLDEN_CROSS_BUY"
-        ],
-        "icon": "fa-solid fa-arrow-trend-down",
-        "adx": 59.2,
-        "rsi": 30.9,
-        "change_pct": -0.34,
-        "bb_width_pct": 17.4,
-        "daily_vol_pct": 4.35,
-        "close": 154218.0,
-        "ema50": 193872.85846642262,
-        "ema200": 193872.85846642262
-      },
-      "time_machine": {
-        "replays": 3000,
-        "passed": true,
-        "verdict": "BREAKOUT_MOMENTUM_EXPANSION",
-        "verdict_text": "Breakout Momentum Expansion \u26a1 (High-Conviction Breakout)",
-        "p_target_pct": 13.7,
-        "p_stop_pct": 33.6,
-        "p_neither_pct": 52.7,
-        "resolved_win_rate_pct": 29.0,
-        "expected_r": -0.089,
-        "target_r": 1.8,
-        "sample_bars": 2010,
-        "summary": "3,000 Replays: 13.7% Target | 33.6% Stop | Expected: -0.09R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
-      },
-      "risk_check": {
-        "passed": true,
-        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
-        "reward_risk_ratio": 1.8,
-        "loss_at_stop_inr": 13500.0,
-        "potential_gain_inr": 24300.0,
-        "broker": "Dhan",
-        "est_charges_inr": 206.9,
-        "net_loss_at_stop_inr": 13706.9
-      },
-      "suggestion_6pm": {
-        "status": "REALTIME_TRIGGER",
-        "action_text": "SELL @ \u20b9154,218.00",
-        "rationale": "Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 95.0/100. Entry: \u20b9154,218.00 | Stop tucked under structure: \u20b9156,468.00 | Target (1.8R): \u20b9150,168.00. 3,000 Replays: 13.7% Target | 33.6% Stop | Expected: -0.09R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))",
-        "reference_price": 154218.0,
-        "stop_loss": 156468.0,
-        "target": 150168.0,
-        "target_1": 150168.0,
-        "target_2": 150168.0,
-        "original_stop_loss": 156468.0,
-        "original_target": 150168.0
-      },
-      "check_615": {
-        "checked": true,
-        "status": "TECHNICAL_TRIGGER_ENTERED",
-        "price_615": 154218.0,
-        "action_taken": "Entered SELL 6 units @ \u20b9154,218.00",
-        "detail": "Pre-Volatility Coil Expansion (Sell Futures - Option A): Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 95.0/100. Entry: \u20b9154,218.00 | Stop tucked under structure: \u20b9156,468.00 | Target (1.8R): \u20b9150,168.00. | 3,000 Replays: 13.7% Target | 33.6% Stop | Expected: -0.09R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
-      },
-      "paper_trade": {
-        "user": "venu.photos1@gmail.com",
-        "action": "SELL",
-        "quantity": 6,
-        "entry_price": 154218.0,
-        "entry_time": "09:00 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": -1.0,
-        "pnl_inr": -6.0,
-        "status": "ACTIVE",
-        "margin_required_inr": 138796.2,
-        "holding_type": "INTRADAY",
-        "target": 150168.0,
-        "target_1": 150168.0,
-        "target_2": 150168.0,
-        "breakeven_active": false,
-        "stop_loss": 156468.0,
-        "initial_stop_loss": 156468.0,
-        "original_sl": 156468.0,
-        "peak_high": 155179.0,
-        "trough_low": 153983.0,
-        "entry_day_high": 154218.0,
-        "entry_day_low": 154218.0,
-        "live_broker_order": {
-          "status": "REJECTED",
-          "reason": {
-            "error_code": "DH-901",
-            "error_type": "Invalid_Authentication",
-            "error_message": "Client ID or user generated access token is invalid or expired."
-          },
-          "dhan_response": {
-            "status": "failure",
-            "remarks": {
-              "error_code": "DH-901",
-              "error_type": "Invalid_Authentication",
-              "error_message": "Client ID or user generated access token is invalid or expired."
-            },
-            "data": ""
-          }
-        }
-      },
-      "eod_outcome": {
-        "session_close": null,
-        "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
-        "pnl_display": "Ticking Live...",
-        "summary": "Pre-Volatility Coil Expansion (Sell Futures - Option A) active: SELL @ \u20b9154,218.00 (Target: \u20b9150,168.00, SL: \u20b9156,468.00) | 3,000 Replays: 13.7% Target | 33.6% Stop | Expected: -0.09R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
-      },
-      "entry_alert": {
-        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Silver Micro SELL @ \u20b9154,218.00 (09:00 AM IST)",
-        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>01 Dec 2026, 09:00 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Silver Micro (SILVERMIC)\n\u2022 <b>Signal</b>: <b>SELL 6 units @ \u20b9154,218.00</b>\n\u2022 <b>Setup</b>: Pre-Volatility Coil Expansion (Sell Futures - Option A)\n\u2022 <b>Technical Rationale</b>: Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 95.0/100. Entry: \u20b9154,218.00 | Stop tucked under structure: \u20b9156,468.00 | Target (1.8R): \u20b9150,168.00.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>13.7% Win Prob | -0.09R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9156,468.00 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9150,168.00 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: \u20b9150,168.00 (3.5R Explosive Runner)\n\u2022 <b>Capital Sizing</b>: \u20b91,50,000 Margin Allocated (Split into 2 concurrent trades on \u20b93 Lakhs capital)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
-      },
-      "entry_alert_sent": true,
-      "live_price_data": {
-        "current_price": 154219.0,
-        "change_pct": 0.0
-      }
-    },
-    {
-      "id": "ADV-01Dec2026-0900-ZINCMINI",
-      "date": "01 Dec 2026",
-      "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Wyckoff Spring (Buy Futures - Option A))",
-      "time_trigger": "09:00 AM IST",
-      "time_6pm": "09:00 AM IST",
-      "time_validation": "09:00 AM IST",
-      "time_615": "09:00 AM IST",
-      "time_exit": "11:45 PM IST",
-      "holding_type": "INTRADAY",
-      "is_swing_trade": false,
-      "confluence_score": null,
-      "target_1": 368.07,
-      "target_2": 368.07,
-      "symbol": "ZINCMINI",
-      "name": "Zinc Mini",
-      "lot_size": 4000,
-      "event_context": "Indicator Confluence: Pre-Volatility Coil Wyckoff Spring (Buy Futures - Option A)",
-      "regime": {
-        "regime": "BULL_TREND",
-        "badge": "\u26a1 Bull Breakout Expansion",
-        "short_tag": "Bull Breakout",
-        "color": "#34d399",
-        "bg_color": "rgba(52, 211, 153, 0.12)",
-        "border_color": "rgba(52, 211, 153, 0.35)",
-        "mandate": "High-momentum Day-High breakout expansion (Chg: +1.14%, ADX: 20.0). Riding directional impulse.",
-        "allowed_strategies": [
-          "TREND_BREAKOUT_BUY",
-          "EXPANSION_BUY",
-          "MOMENTUM_RUN"
-        ],
-        "blocked_strategies": [
-          "NAKED_CALL_SELLING",
-          "SHORTING"
-        ],
-        "icon": "fa-solid fa-bolt",
-        "adx": 20.0,
-        "rsi": 33.2,
-        "change_pct": 1.14,
-        "bb_width_pct": 7.58,
-        "daily_vol_pct": 1.89,
-        "close": 362.15,
-        "ema50": 362.15,
-        "ema200": 362.15
-      },
-      "time_machine": {
-        "replays": 1000,
-        "passed": true,
-        "verdict": "PARAMETRIC_STATISTICAL_PASS",
-        "verdict_text": "Statistically Favorable \ud83c\udfaf (Parametric)",
-        "p_target_pct": 45.7,
-        "p_stop_pct": 40.7,
-        "p_neither_pct": 13.6,
-        "resolved_win_rate": 52.9,
-        "resolved_win_rate_pct": 52.9,
-        "expected_r": 0.493,
-        "target_r": 1.97,
-        "sample_bars": 0,
-        "summary": "Parametric Model: 45.7% Target | 40.7% Stop | Expected: +0.49R"
-      },
-      "risk_check": {
-        "passed": true,
-        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
-        "reward_risk_ratio": 1.97,
-        "loss_at_stop_inr": 12000.0,
-        "potential_gain_inr": 23680.0,
-        "broker": "Dhan",
-        "est_charges_inr": 294.74,
-        "net_loss_at_stop_inr": 12294.74
-      },
-      "suggestion_6pm": {
-        "status": "REALTIME_TRIGGER",
-        "action_text": "BUY @ \u20b9362.15",
-        "rationale": "Option A Directional Futures: BUY confirmed on ZINCMINI. Wyckoff Spring V-Reversal from oversold liquidity sweep. PMRI Score: 78.0/100. Entry: \u20b9362.15 | Stop tucked under structure: \u20b9358.86 | Target (1.8R): \u20b9368.07. Parametric Model: 45.7% Target | 40.7% Stop | Expected: +0.49R",
-        "reference_price": 362.15,
-        "stop_loss": 359.15,
-        "target": 368.07,
-        "target_1": 368.07,
-        "target_2": 368.07,
-        "original_stop_loss": 359.15,
-        "original_target": 368.07
-      },
-      "check_615": {
-        "checked": true,
-        "status": "TECHNICAL_TRIGGER_ENTERED",
-        "price_615": 362.15,
-        "action_taken": "Entered BUY 4000 units @ \u20b9362.15",
-        "detail": "Pre-Volatility Coil Wyckoff Spring (Buy Futures - Option A): Option A Directional Futures: BUY confirmed on ZINCMINI. Wyckoff Spring V-Reversal from oversold liquidity sweep. PMRI Score: 78.0/100. Entry: \u20b9362.15 | Stop tucked under structure: \u20b9358.86 | Target (1.8R): \u20b9368.07. | Parametric Model: 45.7% Target | 40.7% Stop | Expected: +0.49R"
-      },
-      "paper_trade": {
-        "user": "venu.photos1@gmail.com",
-        "action": "BUY",
-        "quantity": 4000,
-        "entry_price": 362.15,
-        "entry_time": "09:00 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": 3.85,
-        "pnl_inr": 15400.0,
-        "status": "ACTIVE",
-        "margin_required_inr": 136892.7,
-        "holding_type": "INTRADAY",
-        "target": 368.07,
-        "target_1": 368.07,
-        "target_2": 368.07,
-        "breakeven_active": false,
-        "stop_loss": 362.25,
-        "initial_stop_loss": 359.15,
-        "original_sl": 359.15,
-        "peak_high": 367.3,
-        "trough_low": 365.7,
-        "entry_day_high": 362.15,
-        "entry_day_low": 362.15,
-        "live_broker_order": {
-          "status": "REJECTED",
-          "reason": {
-            "error_code": "DH-901",
-            "error_type": "Invalid_Authentication",
-            "error_message": "Client ID or user generated access token is invalid or expired."
-          },
-          "dhan_response": {
-            "status": "failure",
-            "remarks": {
-              "error_code": "DH-901",
-              "error_type": "Invalid_Authentication",
-              "error_message": "Client ID or user generated access token is invalid or expired."
-            },
-            "data": ""
-          }
-        },
-        "trailing_sl_active": true
-      },
-      "eod_outcome": {
-        "session_close": null,
-        "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Risk-Free Breakeven \ud83d\udee1\ufe0f (SL @ \u20b9362.25)",
-        "pnl_display": "Ticking Live...",
-        "summary": "Approach A: Breakeven Shield active at \u20b9362.25 (+Fee Buffer). Running to 100% Target with full breathing room."
-      },
-      "entry_alert": {
-        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Zinc Mini BUY @ \u20b9362.15 (09:00 AM IST)",
-        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>01 Dec 2026, 09:00 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Zinc Mini (ZINCMINI)\n\u2022 <b>Signal</b>: <b>BUY 4000 units @ \u20b9362.15</b>\n\u2022 <b>Setup</b>: Pre-Volatility Coil Wyckoff Spring (Buy Futures - Option A)\n\u2022 <b>Technical Rationale</b>: Option A Directional Futures: BUY confirmed on ZINCMINI. Wyckoff Spring V-Reversal from oversold liquidity sweep. PMRI Score: 78.0/100. Entry: \u20b9362.15 | Stop tucked under structure: \u20b9358.86 | Target (1.8R): \u20b9368.07.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>45.7% Win Prob | +0.49R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9359.15 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9368.07 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: \u20b9368.07 (3.5R Explosive Runner)\n\u2022 <b>Capital Sizing</b>: \u20b91,50,000 Margin Allocated (Split into 2 concurrent trades on \u20b93 Lakhs capital)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
-      },
-      "entry_alert_sent": true,
-      "live_price_data": {
-        "current_price": 366.0,
-        "change_pct": 1.06
       }
     },
     {
@@ -15936,11 +15895,11 @@
   ],
   "last_updated": "01 Dec 2026, 09:50 AM IST",
   "summary": {
-    "total_signals": 231,
-    "executed_count": 35,
+    "total_signals": 233,
+    "executed_count": 36,
     "correct_count": 18,
     "wrong_count": 15,
-    "protected_count": 196,
+    "protected_count": 197,
     "win_rate_pct": 54.5,
     "broker": "Dhan",
     "total_gross_pnl_inr": 19007.16,
@@ -15950,12 +15909,12 @@
     "intraday_pnl_inr": 3276.51,
     "intraday_booked_profit_inr": 3276.51,
     "intraday_pool_balance_inr": 53276.51,
-    "avg_trade_pnl_inr": 434.77,
-    "active_trades_count": 2,
+    "avg_trade_pnl_inr": 422.69,
+    "active_trades_count": 3,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 315216.88,
-    "used_margin_inr": 275688.9,
-    "available_cash_inr": 39527.98,
+    "used_margin_inr": 286356.9,
+    "available_cash_inr": 28859.98,
     "net_worth_inr": 315216.88
   },
   "check_715_sent_date": "30 Nov 2026"
