@@ -588,16 +588,134 @@ def record_event_alert_dispatched(event_key: str):
     except Exception as e:
         print(f"Error persisting event_alerts_cache in alerts_state.json: {e}")
 
+_GROWW_FUT_SESSION = None
+_GROWW_SEARCH_ID_CACHE = {}
+_NSE_FUT_SESSION = None
+_NSE_FUT_SESSION_TS = 0.0
+
+def _get_groww_live_future_price(clean_sym, timeout=4):
+    """
+    Fetches 0-second real-time NSE Stock Futures LTP directly from Groww's
+    derivatives chain API (~0.2s, no Akamai handshake required).
+    """
+    global _GROWW_FUT_SESSION
+    try:
+        import urllib.parse
+        if _GROWW_FUT_SESSION is None:
+            _GROWW_FUT_SESSION = requests.Session()
+            _GROWW_FUT_SESSION.headers.update({'User-Agent': 'Mozilla/5.0'})
+
+        search_id = _GROWW_SEARCH_ID_CACHE.get(clean_sym)
+        if not search_id:
+            q = urllib.parse.quote(clean_sym)
+            sr = _GROWW_FUT_SESSION.get(
+                f"https://groww.in/v1/api/search/v3/query/global/st_p_query?page=0&query={q}&size=10&web=true",
+                timeout=timeout
+            )
+            if sr.status_code == 200:
+                hits = sr.json().get('data', {}).get('content', [])
+                for h in hits:
+                    if (h.get('nse_scrip_code') or '').upper() == clean_sym and h.get('search_id'):
+                        search_id = h['search_id']
+                        break
+            if search_id:
+                _GROWW_SEARCH_ID_CACHE[clean_sym] = search_id
+
+        if not search_id:
+            return None, None
+
+        oc_resp = _GROWW_FUT_SESSION.get(
+            f"https://groww.in/v1/api/option_chain_service/v1/option_chain/derivatives/{search_id}",
+            timeout=timeout
+        )
+        if oc_resp.status_code == 200:
+            rows = oc_resp.json().get('futures', [])
+            today_d = datetime.now(pytz.timezone('Asia/Kolkata')).date()
+            futs = []
+            for row in rows:
+                ltp = float((row.get('livePrice') or {}).get('ltp') or 0.0)
+                if ltp <= 0:
+                    continue
+                exp_str = (row.get('expiry') or '').strip()
+                try:
+                    exp_d = datetime.strptime(exp_str, "%d %b '%y").date()
+                    days_left = (exp_d - today_d).days
+                except Exception:
+                    days_left = 30
+                if days_left >= 0:
+                    contract_id = row.get('contract') or f"{clean_sym}-FUT"
+                    futs.append((days_left, ltp, f"GROWW:{contract_id}"))
+            if futs:
+                futs.sort(key=lambda x: x[0])
+                active = next((f for f in futs if f[0] > 2), futs[0])
+                return active[1], active[2]
+    except Exception as e:
+        print(f"Notice: Could not fetch 0s Groww futures LTP for {clean_sym}: {e}")
+    return None, None
+
+def _get_nse_live_future_price(clean_sym, timeout=4):
+    """
+    Fetches 0-second real-time NSE Stock Futures LTP directly from NSE India's
+    derivatives quote endpoint so Stock Futures never fall back to 15-min delayed
+    TradingView NSE feeds when DhanHQ API is unavailable.
+    """
+    global _NSE_FUT_SESSION, _NSE_FUT_SESSION_TS
+    try:
+        import urllib.parse
+        sym_q = urllib.parse.quote(clean_sym)
+        seed_url = f'https://www.nseindia.com/get-quotes/derivatives?symbol={sym_q}'
+        now_ts = time.time()
+        if _NSE_FUT_SESSION is None or (now_ts - _NSE_FUT_SESSION_TS) > 600:
+            sess = requests.Session()
+            sess.headers.update({
+                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'application/json, text/plain, */*',
+                'Accept-Language': 'en-US,en;q=0.9',
+            })
+            sess.get(seed_url, timeout=timeout)
+            _NSE_FUT_SESSION = sess
+            _NSE_FUT_SESSION_TS = now_ts
+
+        url = f"https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolDerivativesData&symbol={sym_q}"
+        req_headers = {'Referer': seed_url}
+        resp = _NSE_FUT_SESSION.get(url, headers=req_headers, timeout=timeout)
+        if resp.status_code in (401, 403):
+            _NSE_FUT_SESSION.get(seed_url, timeout=timeout)
+            _NSE_FUT_SESSION_TS = time.time()
+            resp = _NSE_FUT_SESSION.get(url, headers=req_headers, timeout=timeout)
+
+        if resp.status_code == 200:
+            rows = resp.json().get('data', [])
+            today_d = datetime.now(pytz.timezone('Asia/Kolkata')).date()
+            futs = []
+            for row in rows:
+                if row.get('instrumentType') != 'FUTSTK':
+                    continue
+                ltp = float(row.get('lastPrice') or 0.0)
+                if ltp <= 0:
+                    continue
+                exp_str = row.get('expiryDate', '')
+                try:
+                    exp_d = datetime.strptime(exp_str, '%d-%b-%Y').date()
+                    days_left = (exp_d - today_d).days
+                except Exception:
+                    days_left = 30
+                if days_left >= 0:
+                    futs.append((days_left, ltp, row.get('identifier') or f"NSE:{clean_sym}-FUT"))
+            if futs:
+                futs.sort(key=lambda x: x[0])
+                active = next((f for f in futs if f[0] > 2), futs[0])
+                return active[1], active[2]
+    except Exception as e:
+        print(f"Notice: Could not fetch 0s NSE futures LTP for {clean_sym}: {e}")
+    return None, None
+
 def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
     """
     Fetches the 0-second authoritative real-time execution price for the EXACT contract:
     - Tier 1 (Direct Broker Feed): Queries DhanHQ API (/marketfeed/ltp) directly if active.
-    - Tier 2 (Exchange Scanner Feed): Reverts seamlessly to TradingView / AngelOne feeds if Dhan Data API is unavailable.
-    - Stock Futures (e.g. APOLLOHOSP-FUT): Queries TradingView Futures Scanner for NSE:{CLEAN_SYM}1!
-      to get the true front-month futures price (including basis premium/discount).
-    - Commodities (e.g. ALUMINI, CRUDEOILM, GOLDM): Queries TradingView Futures Scanner for MCX:{EXACT_ROOT}1!
-      so Mini contracts NEVER inherit main contract prices.
-    - Intraday Equities (e.g. TITAN.NS): Queries TradingView India Scanner for real-time NSE spot price.
+    - Tier 2 (Exchange Live Feed): Queries 0s Groww Derivatives / NSE Derivatives / Groww Cash APIs directly.
+      Reverts to TradingView only when live exchange feeds are unavailable (note: TV NSE is 15m delayed, TV MCX is real-time).
     Returns (price, contract_ticker) or (None, None) on failure.
     """
     # Tier 1: Attempt direct DhanHQ live market quote
@@ -616,8 +734,16 @@ def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
     if not clean:
         return None, None
     
-    # 1. Stock Futures
+    # 1. Stock Futures (0s Groww / NSE Exchange Derivatives API first; TradingView NSE futures are 15m delayed!)
     if asset_type in ['FUTURES', 'STOCK_FUTURES'] or '-FUT' in symbol:
+        groww_p, groww_id = _get_groww_live_future_price(clean, timeout=min(timeout, 4))
+        if groww_p and groww_p > 0:
+            return groww_p, groww_id
+
+        nse_p, nse_id = _get_nse_live_future_price(clean, timeout=min(timeout, 4))
+        if nse_p and nse_p > 0:
+            return nse_p, nse_id
+
         url = 'https://scanner.tradingview.com/futures/scan'
         fut_tick = f"{clean}1!"
         payload = {
@@ -4301,8 +4427,8 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         if auth_p and auth_p > 0:
             cur_p = auth_p
 
-        # Real-time candle fetch for equity/futures intraday positions to check high/low bounds
-        if is_equity or (sym and '.NS' in sym):
+        # Real-time candle fetch strictly for cash equities (never mix cash-spot 1m lows onto -FUT futures positions)
+        if (is_equity and not is_stock_future) or (sym and '.NS' in sym):
             try:
                 import yfinance as yf
                 yf_sym = sym if sym.endswith('.NS') else f"{clean_sym}.NS"

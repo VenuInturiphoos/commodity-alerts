@@ -9600,7 +9600,7 @@ class TradingViewWebStreamManager {
                 headers: { 'Content-Type': 'text/plain' },
                 body: JSON.stringify({
                     symbols: { tickers: futuresTickers },
-                    columns: ['close', 'open', 'high', 'low', 'change', 'change_abs', 'volume']
+                    columns: ['close', 'open', 'high', 'low', 'change', 'change_abs', 'volume', 'update_mode']
                 })
             }).then(handleTvRes).catch(() => null);
 
@@ -9610,7 +9610,7 @@ class TradingViewWebStreamManager {
                 headers: { 'Content-Type': 'text/plain' },
                 body: JSON.stringify({
                     symbols: { tickers: equityTickers },
-                    columns: ['close', 'open', 'high', 'low', 'change', 'change_abs', 'volume']
+                    columns: ['close', 'open', 'high', 'low', 'change', 'change_abs', 'volume', 'update_mode']
                 })
             }).then(handleTvRes).catch(() => null) : Promise.resolve(null);
 
@@ -9629,6 +9629,9 @@ class TradingViewWebStreamManager {
             if (futRes && Array.isArray(futRes.data)) {
                 const futMap = {};
                 futRes.data.forEach(row => {
+                    const updMode = String(row.d[7] || '');
+                    // Never overwrite 0s backend NSE/Groww futures prices with TradingView delayed_streaming_900 (15m old) quotes
+                    if (updMode.startsWith('delayed')) return;
                     futMap[row.s] = { close: Number(row.d[0]), chg_pct: Number(row.d[4] || 0), vol: Number(row.d[6] || 0) };
                 });
 
@@ -9678,6 +9681,9 @@ class TradingViewWebStreamManager {
             if (eqRes && Array.isArray(eqRes.data)) {
                 const eqMap = {};
                 eqRes.data.forEach(row => {
+                    const updMode = String(row.d[7] || '');
+                    // TradingView NSE equities are 15m delayed (delayed_streaming_900); preserve 0s Groww backend prices
+                    if (updMode.startsWith('delayed')) return;
                     eqMap[row.s] = { close: Number(row.d[0]), chg_pct: Number(row.d[4] || 0) };
                 });
 
@@ -9723,6 +9729,9 @@ class TradingViewWebStreamManager {
             list.forEach(t => {
                 if (!this.isTradeEligibleForLiveTick(t)) return;
                 const { kind, clean } = this.getTradeKindAndClean(t);
+                // TradingView WebSocket NSE feeds are 15m delayed without paid NSE realtime subscription;
+                // rely on 0s backend NSE/Groww ticks whenever a backend price is already present.
+                if (isNseFeed && t.live_price_data && t.live_price_data.current_price > 0) return;
                 const expectedTk = this.resolveTradeTvTicker(t);
                 let matches = false;
 
