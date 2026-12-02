@@ -6390,7 +6390,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     # Sized <= ₹3,000 risk (1% of ₹3L Trading pool) with 03:05 PM EOD square-off
     # =========================================================================
     ENABLE_EQUITY_DERIVATIVES_SCANNER = os.environ.get('ENABLE_EQUITY_SCANNER', 'true').lower() in ['true', '1', 'yes']
-    is_equity_window = ((hour == 9 and minute >= 30) or (10 <= hour < 14) or (hour == 14 and minute <= 30))
+    is_equity_window = ((hour == 9 and minute >= 35) or (10 <= hour < 14) or (hour == 14 and minute <= 30))
     cur_equity_positions = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
     cur_stock_futures_positions = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
 
@@ -6436,10 +6436,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 print(f"Warning: Could not read Nifty F&O scanner data: {e}")
                 equity_stocks = []
 
-            # 0. Strict 09:30 AM Opening Bell Blackout Guard:
-            # Pre-09:30 AM trades suffer from opening auction whipsaws, wide spreads, and incomplete ORB ranges.
-            if hour == 9 and minute < 30:
-                print(f"⏱️ Opening Bell Range Forming (09:15-09:30 AM IST): Intraday breakout scans paused until 15m range is established.")
+            # 0. Strict 09:35 AM Post-ORB Bar-Close Blackout Guard:
+            # Pre-09:35 AM trades enter before the first post-ORB 5m candle closes (lost -₹2.2k in 20d replay vs +₹9.5k at 09:35+).
+            if hour == 9 and minute < 35:
+                print(f"⏱️ Post-ORB Confirmation Pending (09:15-09:35 AM IST): Intraday scans begin after 09:35 AM bar close.")
                 equity_stocks = []
 
             # Pillar 2: Nifty 50 Market Breadth Gate (Trade WITH the Tide)
