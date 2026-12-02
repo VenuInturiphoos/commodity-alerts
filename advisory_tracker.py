@@ -394,17 +394,17 @@ MAX_COMMODITY_LOSS_PER_TRADE_INR = 15000.0 # Calibrated to ₹15,000 max risk pe
 MAX_COMMODITY_DAILY_LOSS_INR = 30000.0     # ₹30,000 commodity portfolio daily circuit breaker (10% of ₹3 Lakhs capital)
 MAX_LOSS_PER_TRADE_INR = 15000.0           # ₹15,000 max risk per commodity position (~₹1.5L margin allocation per position)
 MAX_DAILY_LOSS_INR = 30000.0               # Portfolio daily risk circuit breaker (10% of ₹3 Lakhs capital; halts after 2 full stop-outs)
-MAX_INTRADAY_STOCK_MARGIN_INR = 70000.0    # Dedicated ₹70,000 margin allocated per day for Intraday Stock Trading (split across 7 stocks = ₹10,000 margin / ₹50,000 buying power each)
+MAX_INTRADAY_STOCK_MARGIN_INR = 60000.0    # Dedicated ₹60,000 margin allocated per day for Intraday Stock Trading (3 best stocks × ₹20,000 margin / ₹1,00,000 buying power each)
 INTRADAY_STOCK_MIS_LEVERAGE = 5.0          # 5x leverage for MIS intraday equity (20% margin requirement)
-MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹3,50,000 buying power across 7 stocks
+MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹3,00,000 buying power across 3 stocks
 MAX_EQUITY_POSITION_INR = MAX_INTRADAY_STOCK_POSITION_INR # Backward compatibility alias
 MAX_INTRADAY_STOCK_RISK_INR = 3000.0       # Full portfolio risk ceiling - no arbitrary micro-cap restriction per user instruction
 MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit breaker
 MAX_CONCURRENT_COMMODITIES = 2             # Allows 2 concurrent active commodity trades (2 x ~₹1.5L margin = ₹3.0L total portfolio capacity)
 MAX_CONCURRENT_STOCK_FUTURES = 2           # Allows 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
-MAX_CONCURRENT_EQUITIES = 7                # Base 7 distinct intraday stocks (₹10,000 margin each within ₹70,000 base margin)
-INTRADAY_PROFIT_SLOT_STEP_INR = 10000.0    # Unlock +1 additional intraday stock slot for every +₹10,000 booked profit
-MAX_CONCURRENT_TOTAL = 11                  # Base max concurrent active trades across portfolio (2 commodities + 2 stock futures + 7+ intraday equities)
+MAX_CONCURRENT_EQUITIES = 3                # Focused strictly on top 3 best eligible intraday stocks (₹20,000 margin each within ₹60,000 pool)
+INTRADAY_PROFIT_SLOT_STEP_INR = 0.0        # Strictly capped at 3 top-conviction stocks (extra profit scales slot sizing instead of adding extra slots)
+MAX_CONCURRENT_TOTAL = 7                   # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + 3 intraday equities)
 MAX_TRADES_PER_SYMBOL_DAY = 2              # Max 2 trades per symbol per day to prevent over-trading
 COOLDOWN_MINUTES_BETWEEN_TRADES = 120      # Strict 120-min (2 hours) spacing between trades on the same symbol
 INTRADAY_STAGNATION_MINUTES = 210.0        # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
@@ -923,13 +923,13 @@ class IntradayStockSelector:
             ema200 = float(s.get('ema_200') or cur_p)
             rsi = float(s.get('rsi') or 50.0)
             adx = float(s.get('adx') or 20.0)
-            if adx < 18.0:
+            if adx < 20.0:
                 continue
 
-            # Pre-Move ATR Runway Gate: Never prioritize stocks that already spent >65% of their daily ATR budget
+            # Pre-Move ATR Runway Gate: Never prioritize stocks that already spent >60% of their daily ATR budget
             range_atr = ((day_h - day_l) / atr_val) if (atr_val > 0 and day_h > day_l) else 0.0
             open_atr = (abs(cur_p - open_p) / atr_val) if (atr_val > 0 and open_p > 0) else 0.0
-            if range_atr > 0.65 or open_atr > 0.50:
+            if range_atr > 0.60 or open_atr > 0.45:
                 continue
 
             bb_u = float(s.get('bb_upper') or (cur_p * 1.05))
@@ -1116,10 +1116,10 @@ def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=Non
 def get_intraday_margin_pool(tracker_data):
     """
     Computes the daily Intraday MIS Margin Pool balance.
-    Base daily allocation: ₹70,000 (refreshed every day even if there was a loss).
-    When profit is booked from intraday trades, that profit is added to the ₹70,000 balance.
+    Base daily allocation: ₹60,000 (refreshed every day even if there was a loss), split across 3 slots (₹20,000 each).
+    When profit is booked from intraday trades, that profit is added to the ₹60,000 balance.
     If intraday realized P&L is negative (loss), it does not reduce the baseline daily balance
-    below ₹70,000 (it refreshes back to ₹70,000 every day).
+    below ₹60,000 (it refreshes back to ₹60,000 every day).
     """
     trades = tracker_data.get('trades', [])
     intraday_closed_trades = [
@@ -1130,7 +1130,7 @@ def get_intraday_margin_pool(tracker_data):
     intraday_realized_pnl = sum(t.get('paper_trade', {}).get('pnl_inr', 0.0) for t in intraday_closed_trades)
     intraday_booked_profit = max(0.0, intraday_realized_pnl)
     base_pool = MAX_INTRADAY_STOCK_MARGIN_INR + intraday_booked_profit
-    bonus_slots = int(intraday_booked_profit // INTRADAY_PROFIT_SLOT_STEP_INR)
+    bonus_slots = int(intraday_booked_profit // INTRADAY_PROFIT_SLOT_STEP_INR) if INTRADAY_PROFIT_SLOT_STEP_INR > 0 else 0
     max_concurrent_equities = MAX_CONCURRENT_EQUITIES + bonus_slots
 
     active_stock_trades = [
@@ -1163,7 +1163,7 @@ def get_cash_and_margin(tracker_data):
     When a trade is CLOSED, margin is released and realized P&L is settled into cash.
     Commodity futures realized P&L is settled into cash.
     When intraday profit is booked, that profit is also settled into the overall trade balance.
-    If intraday incurred a loss, the daily intraday balance is refreshed back to ₹70,000 every day.
+    If intraday incurred a loss, the daily intraday balance is refreshed back to ₹60,000 every day.
     """
     starting_cash = max(float(tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH) or DEFAULT_STARTING_CASH), DEFAULT_STARTING_CASH)
     trades = tracker_data.get('trades', [])
@@ -6633,10 +6633,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 ema50 = float(s.get('ema_50') or cur_p)
 
                 # Pre-Move Quality & Remaining ATR Runway Gate (live 0s price check):
-                # Avoid low-ATR slow movers (< 1.6%), dead ADX (< 18), and already-spent >1.35% moves.
+                # Focus top 3 slots strictly on strong trend fuel (ADX >= 20, ATR >= 1.6%) and unspent moves.
                 quick_range_atr = ((day_h - day_l) / atr) if (atr > 0 and day_h > day_l) else 0.0
                 quick_open_atr = (abs(cur_p - open_p) / atr) if (atr > 0 and open_p > 0) else 0.0
-                if atr_pct < 1.6 or adx < 18.0 or abs(chg_pct) > 1.35 or quick_range_atr > 0.65 or quick_open_atr > 0.50:
+                if atr_pct < 1.6 or adx < 20.0 or abs(chg_pct) > 1.35 or quick_range_atr > 0.60 or quick_open_atr > 0.45:
                     continue
 
                 ctx_5m = _fetch_intraday_5m_context(sym, cur_p, atr, open_fallback=open_p, day_h_fallback=day_h, day_l_fallback=day_l)
@@ -6645,7 +6645,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 orb_h, orb_l, orb_atr = ctx_5m['orb_h'], ctx_5m['orb_l'], ctx_5m['orb_atr']
                 range_atr, open_atr = ctx_5m['range_atr'], ctx_5m['open_atr']
                 prev_bar_c, bar_spike = ctx_5m['prev_bar_close'], ctx_5m['bar_vol_spike']
-                if range_atr > 0.65 or open_atr > 0.50:
+                if range_atr > 0.60 or open_atr > 0.45:
                     continue
 
                 eq_triggered = False
@@ -6815,7 +6815,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         continue
 
                     # Guard D2b: Dhan Charge Runway Floor (Target gross must exceed 6x estimated round-trip Dhan fees)
-                    est_slot_qty = max(1, round(10000.0 / (cur_p * 0.20)))
+                    est_slot_qty = max(1, round((MAX_INTRADAY_STOCK_MARGIN_INR / MAX_CONCURRENT_EQUITIES) / (cur_p * 0.20)))
                     est_slot_charges = DhanBrokerageCalculator.calculate_trade_charges(
                         symbol=sym, asset_type='INTRADAY_STOCK', action=eq_action,
                         entry_price=cur_p, exit_price=eq_tgt, quantity=est_slot_qty, product_type='MIS_INTRADAY'
@@ -7098,7 +7098,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                             can_enter_futures = False
                                             continue
 
-                    # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹10k per-slot pool)
+                    # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹20k per-slot pool)
                     # Strictly guarded: No new trade or alert is permitted if all dynamic_max_equities slots are active.
                     if can_enter_equity:
                         trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{clean_sym}"
@@ -7129,8 +7129,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             continue
 
                         target_margin_per_stock = round(min(avail_intraday_margin, intraday_pool_info['base_pool'] / dynamic_max_equities), 2)
-                        if target_margin_per_stock < 9500.0 and avail_intraday_margin >= 9500.0:
-                            target_margin_per_stock = min(avail_intraday_margin, 10000.0)
+                        if target_margin_per_stock < 19000.0 and avail_intraday_margin >= 19000.0:
+                            target_margin_per_stock = min(avail_intraday_margin, 20000.0)
                         target_shares = round(target_margin_per_stock / margin_per_share)
                         max_shares = math.floor(avail_intraday_margin / margin_per_share)
                         eq_shares = max(1, min(target_shares, max_shares))
