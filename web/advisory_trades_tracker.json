@@ -3,6 +3,137 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-02Dec2026-0935-AUBANK",
+      "date": "02 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
+      "time_trigger": "09:35 AM IST",
+      "time_6pm": "09:35 AM IST",
+      "time_validation": "09:35 AM IST",
+      "time_615": "09:35 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "AUBANK.NS",
+      "name": "AU Small Finance Bank Limited",
+      "lot_size": 55,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Intraday Breakdown / Weakness Expansion",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 24.6, RSI: 49.6). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 24.6,
+        "rsi": 49.6,
+        "change_pct": 0.0,
+        "bb_width_pct": 11.76,
+        "daily_vol_pct": 3.11,
+        "close": 964.1,
+        "ema50": 977.33,
+        "ema200": 978.01
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 15.4,
+        "p_stop_pct": 12.1,
+        "p_neither_pct": 72.6,
+        "resolved_win_rate_pct": 56.0,
+        "expected_r": 0.064,
+        "target_r": 1.2,
+        "sample_bars": 658,
+        "summary": "3,000 Replays: 15.4% Target | 12.1% Stop | Expected: +0.06R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1054.35,
+        "potential_gain_inr": 1265.0,
+        "broker": "Dhan",
+        "est_charges_inr": 56.68,
+        "net_loss_at_stop_inr": 1111.03
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKDOWN_CONFIRMED",
+        "reason": "ORB SELL Confirmed: Solid bar close \u20b9964.10 breaking below range low \u20b9965.40 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9964.10",
+        "rationale": "Breaking towards Day Low (Chg: -1.29%) with accelerating downward momentum (RSI: 49.6) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. 3,000 Replays: 15.4% Target | 12.1% Stop | Expected: +0.06R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 964.1,
+        "stop_loss": 983.27,
+        "target": 941.1
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 964.1,
+        "action_taken": "Entered SELL 55 shares @ \u20b9964.10",
+        "detail": "Intraday Breakdown / Weakness Expansion: Breaking towards Day Low (Chg: -1.29%) with accelerating downward momentum (RSI: 49.6) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. | 3,000 Replays: 15.4% Target | 12.1% Stop | Expected: +0.06R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 55,
+        "entry_price": 964.1,
+        "entry_time": "09:35 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 941.1,
+        "stop_loss": 983.27,
+        "initial_stop_loss": 983.27,
+        "original_sl": 983.27,
+        "peak_high": 964.1,
+        "trough_low": 964.1,
+        "margin_required_inr": 10605.1,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Intraday Breakdown / Weakness Expansion active: SELL @ \u20b9964.10 (Target: \u20b9941.10, SL: \u20b9983.27) | 3,000 Replays: 15.4% Target | 12.1% Stop | Expected: +0.06R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] AU Small Finance Bank Limited SELL @ \u20b9964.10 (09:35 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>02 Dec 2026, 09:35 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>AU Small Finance Bank Limited (AUBANK)</b>\n\u2022 <b>Signal</b>: <b>SELL 55 shares @ \u20b9964.10</b>\n\u2022 <b>Setup</b>: Intraday Breakdown / Weakness Expansion\n\u2022 <b>Technical Rationale</b>: Breaking towards Day Low (Chg: -1.29%) with accelerating downward momentum (RSI: 49.6) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>15.4% Win Prob | +0.06R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9983.27</b> (Risk at stop: \u20b91,054.35)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9941.10</b>\n\u2022 <b>Position Value</b>: \u20b953,025.50 (MIS Margin Blocked: \u20b910,605.10 / \u20b950k pool | Slot: \u20b910k)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-02Dec2026-0934-HINDPETRO",
       "date": "02 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
@@ -105,15 +236,15 @@
         "entry_time": "09:34 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -0.1,
-        "pnl_inr": -14.2,
+        "pnl_points": 0.2,
+        "pnl_inr": 28.4,
         "status": "ACTIVE",
         "target": 364.13,
         "stop_loss": 382.5,
         "initial_stop_loss": 382.5,
         "original_sl": 382.5,
         "peak_high": 374.25,
-        "trough_low": 374.15,
+        "trough_low": 373.95,
         "margin_required_inr": 10625.86,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
@@ -126,7 +257,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9382.50)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b9382.50; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "Intraday trade active (2% to target). Technical SL fixed @ \u20b9382.50; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Hindustan Petroleum Corporation Limited SELL @ \u20b9374.15 (09:34 AM IST)",
@@ -134,8 +265,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 374.25,
-        "change_pct": 0.03
+        "current_price": 373.95,
+        "change_pct": -0.05
       }
     },
     {
@@ -243,8 +374,8 @@
         "entry_time": "09:32 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2.3,
-        "pnl_inr": 133.4,
+        "pnl_points": 0.2,
+        "pnl_inr": 11.6,
         "status": "ACTIVE",
         "target": 887.56,
         "stop_loss": 929.43,
@@ -272,8 +403,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 908.1,
-        "change_pct": -0.25
+        "current_price": 910.2,
+        "change_pct": -0.02
       }
     },
     {
@@ -17371,10 +17502,10 @@
       }
     }
   ],
-  "last_updated": "02 Dec 2026, 09:34 AM IST",
+  "last_updated": "02 Dec 2026, 09:35 AM IST",
   "summary": {
-    "total_signals": 240,
-    "executed_count": 41,
+    "total_signals": 241,
+    "executed_count": 42,
     "correct_count": 22,
     "wrong_count": 17,
     "protected_count": 199,
@@ -17387,12 +17518,12 @@
     "intraday_pnl_inr": 2985.57,
     "intraday_booked_profit_inr": 2985.57,
     "intraday_pool_balance_inr": 52985.57,
-    "avg_trade_pnl_inr": 441.93,
-    "active_trades_count": 2,
+    "avg_trade_pnl_inr": 431.4,
+    "active_trades_count": 3,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 318118.93,
-    "used_margin_inr": 21186.5,
-    "available_cash_inr": 296932.43,
+    "used_margin_inr": 31791.6,
+    "available_cash_inr": 286327.33,
     "net_worth_inr": 318118.93
   },
   "check_715_sent_date": "30 Nov 2026"
