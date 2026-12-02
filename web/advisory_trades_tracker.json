@@ -117,21 +117,28 @@
         "peak_high": 304.65,
         "trough_low": 304.65,
         "margin_required_inr": 10601.82,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9309.84)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday Breakdown / Weakness Expansion active: SELL @ \u20b9304.65 (Target: \u20b9298.42, SL: \u20b9309.84) | 3,000 Replays: 27.1% Target | 22.9% Stop | Expected: +0.10R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b9309.84; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] National Aluminium Co. Ltd. SELL @ \u20b9304.65 (09:37 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>02 Dec 2026, 09:37 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>National Aluminium Co. Ltd. (NATIONALUM)</b>\n\u2022 <b>Signal</b>: <b>SELL 174 shares @ \u20b9304.65</b>\n\u2022 <b>Setup</b>: Intraday Breakdown / Weakness Expansion\n\u2022 <b>Technical Rationale</b>: Breaking towards Day Low (Chg: -0.80%) with accelerating downward momentum (RSI: 44.0) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>27.1% Win Prob | +0.10R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9309.84</b> (Risk at stop: \u20b9903.06)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9298.42</b>\n\u2022 <b>Position Value</b>: \u20b953,009.10 (MIS Margin Blocked: \u20b910,601.82 / \u20b950k pool | Slot: \u20b910k)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 304.65,
+        "change_pct": 0.0
+      }
     },
     {
       "id": "ADV-02Dec2026-0936-TATASTEELFUT",
@@ -239,15 +246,15 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.25,
-        "pnl_inr": 687.5,
+        "pnl_points": 0.55,
+        "pnl_inr": 1512.5,
         "status": "ACTIVE",
         "target": 158.16,
         "stop_loss": 166.76,
         "initial_stop_loss": 166.76,
         "original_sl": 166.76,
         "peak_high": 162.85,
-        "trough_low": 162.6,
+        "trough_low": 162.3,
         "margin_required_inr": 97713.55,
         "product_type": "NRML_FUTURES",
         "trailing_sl_active": false,
@@ -260,7 +267,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9166.76)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (5% to target). Technical SL fixed @ \u20b9166.76; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "Intraday trade active (12% to target). Technical SL fixed @ \u20b9166.76; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\ud83c\udfaf [NSE STOCK FUTURE TRIGGER] Tata Steel Futures SELL @ \u20b9162.85 (09:36 AM IST)",
@@ -268,8 +275,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 162.6,
-        "change_pct": -0.15
+        "current_price": 162.3,
+        "change_pct": -0.34
       }
     },
     {
@@ -377,8 +384,8 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.0,
-        "pnl_inr": 55.0,
+        "pnl_points": 0.8,
+        "pnl_inr": 44.0,
         "status": "ACTIVE",
         "target": 941.1,
         "stop_loss": 983.27,
@@ -406,8 +413,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 963.1,
-        "change_pct": -0.1
+        "current_price": 963.3,
+        "change_pct": -0.08
       }
     },
     {
@@ -513,15 +520,15 @@
         "entry_time": "09:34 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.45,
-        "pnl_inr": 205.9,
+        "pnl_points": 2.15,
+        "pnl_inr": 305.3,
         "status": "ACTIVE",
         "target": 364.13,
         "stop_loss": 382.5,
         "initial_stop_loss": 382.5,
         "original_sl": 382.5,
         "peak_high": 374.25,
-        "trough_low": 372.7,
+        "trough_low": 372.0,
         "margin_required_inr": 10625.86,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
@@ -534,7 +541,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9382.50)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (14% to target). Technical SL fixed @ \u20b9382.50; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "Intraday trade active (21% to target). Technical SL fixed @ \u20b9382.50; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Hindustan Petroleum Corporation Limited SELL @ \u20b9374.15 (09:34 AM IST)",
@@ -542,8 +549,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 372.7,
-        "change_pct": -0.39
+        "current_price": 372.0,
+        "change_pct": -0.57
       }
     },
     {
@@ -651,8 +658,8 @@
         "entry_time": "09:32 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -2.8,
-        "pnl_inr": -162.4,
+        "pnl_points": -2.15,
+        "pnl_inr": -124.7,
         "status": "ACTIVE",
         "target": 887.56,
         "stop_loss": 929.43,
@@ -680,8 +687,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 913.2,
-        "change_pct": 0.31
+        "current_price": 912.55,
+        "change_pct": 0.24
       }
     },
     {
@@ -17779,7 +17786,7 @@
       }
     }
   ],
-  "last_updated": "02 Dec 2026, 09:37 AM IST",
+  "last_updated": "02 Dec 2026, 09:38 AM IST",
   "summary": {
     "total_signals": 243,
     "executed_count": 44,
