@@ -361,7 +361,16 @@ class PreTradeRiskEngine:
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and '-FUT' in str(t.get('symbol', ''))
             )
         elif is_target_eq:
-            max_limit = 7
+            if max_active_positions and int(max_active_positions) >= 7:
+                max_limit = int(max_active_positions)
+            else:
+                eq_realized = sum(
+                    float(t.get('paper_trade', {}).get('pnl_inr') or 0.0)
+                    for t in existing_trades
+                    if t.get('paper_trade', {}).get('status') == 'CLOSED'
+                    and (t.get('asset_type') == 'INTRADAY_STOCK' or t.get('paper_trade', {}).get('product_type') == 'MIS_INTRADAY')
+                )
+                max_limit = 7 + max(0, int(max(0.0, eq_realized) // 10000.0))
             active_positions = sum(
                 1 for t in existing_trades
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', '')))

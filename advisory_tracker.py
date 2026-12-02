@@ -402,8 +402,9 @@ MAX_INTRADAY_STOCK_RISK_INR = 3000.0       # Full portfolio risk ceiling - no ar
 MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit breaker
 MAX_CONCURRENT_COMMODITIES = 2             # Allows 2 concurrent active commodity trades (2 x ~₹1.5L margin = ₹3.0L total portfolio capacity)
 MAX_CONCURRENT_STOCK_FUTURES = 2           # Allows 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
-MAX_CONCURRENT_EQUITIES = 7                # Diversify into up to 7 distinct intraday stocks (₹10,000 margin each within ₹70,000 margin)
-MAX_CONCURRENT_TOTAL = 11                  # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + up to 7 intraday equities)
+MAX_CONCURRENT_EQUITIES = 7                # Base 7 distinct intraday stocks (₹10,000 margin each within ₹70,000 base margin)
+INTRADAY_PROFIT_SLOT_STEP_INR = 10000.0    # Unlock +1 additional intraday stock slot for every +₹10,000 booked profit
+MAX_CONCURRENT_TOTAL = 11                  # Base max concurrent active trades across portfolio (2 commodities + 2 stock futures + 7+ intraday equities)
 MAX_TRADES_PER_SYMBOL_DAY = 2              # Max 2 trades per symbol per day to prevent over-trading
 COOLDOWN_MINUTES_BETWEEN_TRADES = 120      # Strict 120-min (2 hours) spacing between trades on the same symbol
 INTRADAY_STAGNATION_MINUTES = 210.0        # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
@@ -1122,6 +1123,8 @@ def get_intraday_margin_pool(tracker_data):
     intraday_realized_pnl = sum(t.get('paper_trade', {}).get('pnl_inr', 0.0) for t in intraday_closed_trades)
     intraday_booked_profit = max(0.0, intraday_realized_pnl)
     base_pool = MAX_INTRADAY_STOCK_MARGIN_INR + intraday_booked_profit
+    bonus_slots = int(intraday_booked_profit // INTRADAY_PROFIT_SLOT_STEP_INR)
+    max_concurrent_equities = MAX_CONCURRENT_EQUITIES + bonus_slots
 
     active_stock_trades = [
         t for t in trades 
@@ -1140,6 +1143,8 @@ def get_intraday_margin_pool(tracker_data):
         'base_daily_margin': round(MAX_INTRADAY_STOCK_MARGIN_INR, 2),
         'booked_profit': round(intraday_booked_profit, 2),
         'intraday_realized_pnl': round(intraday_realized_pnl, 2),
+        'bonus_slots': bonus_slots,
+        'max_concurrent_equities': max_concurrent_equities,
         'used_margin': round(used_stock_margin, 2),
         'available_margin': round(avail_stock_margin, 2)
     }
@@ -5281,12 +5286,15 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
         if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT']
         and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] and not str(t.get('symbol', '')).endswith('-FUT'))
     ]
+    intraday_pool_info = get_intraday_margin_pool(tracker)
+    dynamic_max_equities = intraday_pool_info['max_concurrent_equities']
+    dynamic_max_total = MAX_CONCURRENT_TOTAL + intraday_pool_info['bonus_slots']
     total_active = len(active_commodity_trades) + len(active_stock_futures) + len(active_equity_trades)
     if (len(active_commodity_trades) >= MAX_CONCURRENT_COMMODITIES and 
         len(active_stock_futures) >= MAX_CONCURRENT_STOCK_FUTURES and 
-        len(active_equity_trades) >= MAX_CONCURRENT_EQUITIES):
+        len(active_equity_trades) >= dynamic_max_equities):
         return False
-    if total_active >= MAX_CONCURRENT_TOTAL:
+    if total_active >= dynamic_max_total:
         return False
 
     new_trades = []
@@ -6300,7 +6308,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     cur_equity_positions = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
     cur_stock_futures_positions = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
 
-    can_scan_equities = (cur_equity_positions < MAX_CONCURRENT_EQUITIES)
+    can_scan_equities = (cur_equity_positions < dynamic_max_equities)
     can_scan_futures = (cur_stock_futures_positions < MAX_CONCURRENT_STOCK_FUTURES)
 
     if ENABLE_EQUITY_DERIVATIVES_SCANNER and is_equity_window and (can_scan_equities or can_scan_futures):
@@ -6423,10 +6431,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 cur_active_equity = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
 
                 can_enter_futures = (cur_active_stock_futures < MAX_CONCURRENT_STOCK_FUTURES)
-                can_enter_equity = (cur_active_equity < MAX_CONCURRENT_EQUITIES)
+                can_enter_equity = (cur_active_equity < dynamic_max_equities)
 
                 if not can_enter_futures and not can_enter_equity:
-                    print(f"🛡️ Intraday Slots Guard: All {MAX_CONCURRENT_EQUITIES} intraday equity slots & {MAX_CONCURRENT_STOCK_FUTURES} futures slots are currently filled ({cur_active_equity} active stocks). Standing aside.")
+                    print(f"🛡️ Intraday Slots Guard: All {dynamic_max_equities} intraday equity slots & {MAX_CONCURRENT_STOCK_FUTURES} futures slots are currently filled ({cur_active_equity} active stocks). Standing aside.")
                     break
 
                 sym = s.get('symbol', '')
@@ -6940,8 +6948,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                             can_enter_futures = False
                                             continue
 
-                    # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹10k pool)
-                    # Strictly guarded: No new trade or alert is permitted if all 7 slots are active.
+                    # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹10k per-slot pool)
+                    # Strictly guarded: No new trade or alert is permitted if all dynamic_max_equities slots are active.
                     if can_enter_equity:
                         trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{clean_sym}"
                         # Check if this stock was already traded or alerted today
@@ -6953,8 +6961,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             t for t in (trades + new_trades)
                             if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and t.get('asset_type') == 'INTRADAY_STOCK'
                         ]
-                        if len(active_intraday_trades) >= MAX_CONCURRENT_EQUITIES:
-                            print(f"🛡️ Intraday Stock Slot Guard: All {MAX_CONCURRENT_EQUITIES} slots currently active. No slot free for {clean_sym}. Standing aside.")
+                        intraday_pool_info = get_intraday_margin_pool(tracker)
+                        dynamic_max_equities = intraday_pool_info['max_concurrent_equities']
+                        if len(active_intraday_trades) >= dynamic_max_equities:
+                            print(f"🛡️ Intraday Stock Slot Guard: All {dynamic_max_equities} slots currently active. No slot free for {clean_sym}. Standing aside.")
                             can_enter_equity = False
                             continue
 
@@ -6962,14 +6972,13 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             t.get('paper_trade', {}).get('margin_required_inr', 0.0)
                             for t in active_intraday_trades
                         )
-                        intraday_pool_info = get_intraday_margin_pool(tracker)
                         avail_intraday_margin = max(0.0, intraday_pool_info['base_pool'] - used_intraday_margin)
                         margin_per_share = cur_p * 0.20  # 20% SEBI MIS intraday margin requirement (5x leverage)
                         if margin_per_share <= 0 or avail_intraday_margin < margin_per_share:
                             print(f"🛡️ Insufficient MIS Margin for {clean_sym} (Req: ₹{margin_per_share:,.2f} > Avail: ₹{avail_intraday_margin:,.2f}). Standing aside.")
                             continue
 
-                        target_margin_per_stock = round(min(avail_intraday_margin, intraday_pool_info['base_pool'] / MAX_CONCURRENT_EQUITIES), 2)
+                        target_margin_per_stock = round(min(avail_intraday_margin, intraday_pool_info['base_pool'] / dynamic_max_equities), 2)
                         if target_margin_per_stock < 9500.0 and avail_intraday_margin >= 9500.0:
                             target_margin_per_stock = min(avail_intraday_margin, 10000.0)
                         target_shares = round(target_margin_per_stock / margin_per_share)
@@ -7001,7 +7010,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             sym, eq_action, cur_p, eq_sl, eq_tgt, eq_shares, all_existing,
                             max_loss_per_trade_inr=MAX_INTRADAY_STOCK_RISK_INR,
                             max_daily_loss_inr=MAX_INTRADAY_STOCK_DAILY_LOSS_INR,
-                            min_reward_risk=1.1
+                            min_reward_risk=1.1,
+                            max_active_positions=dynamic_max_equities
                         )
                         if not risk_metrics.get('passed'):
                             print(f"🛡️ Pre-Trade Risk Engine Blocked {clean_sym} {eq_action}: {risk_metrics.get('reason')}")
@@ -7107,7 +7117,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                             f"• <b>Stop-Loss</b>: <b>₹{eq_sl:,.2f}</b> (Risk at stop: ₹{round(risk_per_share * eq_shares, 2):,.2f})\n"
                             f"• <b>Target (2.0R)</b>: <b>₹{eq_tgt:,.2f}</b>\n"
-                            f"• <b>Position Value</b>: ₹{cur_p * eq_shares:,.2f} (MIS Margin Blocked: ₹{round(cur_p * eq_shares * 0.20, 2):,.2f} / ₹70k pool | Slot: ₹10k)\n"
+                            f"• <b>Position Value</b>: ₹{cur_p * eq_shares:,.2f} (MIS Margin Blocked: ₹{round(cur_p * eq_shares * 0.20, 2):,.2f} / ₹{intraday_pool_info['base_pool']:,.0f} pool | {dynamic_max_equities} slots)\n"
                             f"• <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n"
                             f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
                         )
@@ -7115,7 +7125,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         entry_obj["entry_alert_sent"] = False
                         alerts_to_send.append({'subject': subject, 'body': body})
                         print(f"⚡ Nifty Intraday Stock Trigger Fired: {name} {eq_action} @ ₹{cur_p:,.2f} ({eq_setup}) | Replay: {mc_badge}")
-                        can_enter_equity = (len(active_intraday_trades) + len(new_trades) < MAX_CONCURRENT_EQUITIES)
+                        can_enter_equity = (len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK']) < dynamic_max_equities)
 
     if new_trades:
         tracker['trades'] = new_trades + trades
