@@ -106,15 +106,15 @@
         "entry_time": "09:39 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -8.0,
-        "pnl_inr": -200.0,
+        "pnl_points": 0.9,
+        "pnl_inr": 22.5,
         "status": "ACTIVE",
         "target": 2034.72,
         "stop_loss": 2099.58,
         "initial_stop_loss": 2099.58,
         "original_sl": 2099.58,
         "peak_high": 2091.9,
-        "trough_low": 2070.1,
+        "trough_low": 2065.8,
         "margin_required_inr": 10350.5,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
@@ -127,7 +127,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b92,099.58)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b92,099.58; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "Intraday trade active (12% to target). Technical SL fixed @ \u20b92,099.58; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Bharti Airtel Limited SELL @ \u20b92,070.10 (09:39 AM IST)",
@@ -135,8 +135,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 2078.1,
-        "change_pct": 0.39
+        "current_price": 2069.2,
+        "change_pct": -0.04
       }
     },
     {
@@ -244,28 +244,29 @@
         "entry_time": "09:37 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.9,
-        "pnl_inr": 156.6,
+        "pnl_points": 2.45,
+        "pnl_inr": 426.3,
         "status": "ACTIVE",
         "target": 298.42,
-        "stop_loss": 309.84,
+        "stop_loss": 303.06,
         "initial_stop_loss": 309.84,
         "original_sl": 309.84,
         "peak_high": 305.35,
-        "trough_low": 303.7,
+        "trough_low": 301.5,
         "margin_required_inr": 10601.82,
         "product_type": "MIS_INTRADAY",
-        "trailing_sl_active": false,
-        "stage_2_profit_locked": false,
-        "target_runner_active": false
+        "trailing_sl_active": true,
+        "stage_2_profit_locked": true,
+        "target_runner_active": false,
+        "sl_updated_epoch": 1796188600.224326
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9309.84)",
+        "badge": "Trailing Profit \ud83d\udcb0 (SL @ \u20b9303.06)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (15% to target). Technical SL fixed @ \u20b9309.84; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "50%+ target reached (51%). Trailing SL @ \u20b9303.06 locks +\u20b9220.62 est. net profit (+1.59 pts) until 03:05 PM IST."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] National Aluminium Co. Ltd. SELL @ \u20b9304.65 (09:37 AM IST)",
@@ -273,8 +274,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 303.75,
-        "change_pct": -0.3
+        "current_price": 302.2,
+        "change_pct": -0.8
       }
     },
     {
@@ -383,15 +384,15 @@
         "entry_time": "09:36 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.91,
-        "pnl_inr": 2502.5,
+        "pnl_points": 1.12,
+        "pnl_inr": 3080.0,
         "status": "ACTIVE",
         "target": 158.16,
         "stop_loss": 166.76,
         "initial_stop_loss": 166.76,
         "original_sl": 166.76,
         "peak_high": 162.85,
-        "trough_low": 161.61,
+        "trough_low": 160.83,
         "margin_required_inr": 97713.55,
         "product_type": "NRML_FUTURES",
         "trailing_sl_active": false,
@@ -404,7 +405,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9166.76)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (26% to target). Technical SL fixed @ \u20b9166.76; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "Intraday trade active (43% to target). Technical SL fixed @ \u20b9166.76; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\ud83c\udfaf [NSE STOCK FUTURE TRIGGER] Tata Steel Futures SELL @ \u20b9162.85 (09:36 AM IST)",
@@ -412,8 +413,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 161.94,
-        "change_pct": -0.56
+        "current_price": 161.73,
+        "change_pct": -0.69
       }
     },
     {
@@ -521,15 +522,15 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 3.8,
-        "pnl_inr": 209.0,
+        "pnl_points": 1.0,
+        "pnl_inr": 55.0,
         "status": "ACTIVE",
         "target": 941.1,
         "stop_loss": 983.27,
         "initial_stop_loss": 983.27,
         "original_sl": 983.27,
-        "peak_high": 964.3,
-        "trough_low": 959.5,
+        "peak_high": 964.6,
+        "trough_low": 956.3,
         "margin_required_inr": 10605.1,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
@@ -542,7 +543,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9983.27)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (20% to target). Technical SL fixed @ \u20b9983.27; profit-locking trailing SL arms automatically once 50% of target is reached."
+        "summary": "Intraday trade active (34% to target). Technical SL fixed @ \u20b9983.27; profit-locking trailing SL arms automatically once 50% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] AU Small Finance Bank Limited SELL @ \u20b9964.10 (09:35 AM IST)",
@@ -550,8 +551,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 960.3,
-        "change_pct": -0.39
+        "current_price": 963.1,
+        "change_pct": -0.1
       }
     },
     {
@@ -657,14 +658,14 @@
         "entry_time": "09:34 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.1,
-        "pnl_inr": 14.2,
+        "pnl_points": -0.4,
+        "pnl_inr": -56.8,
         "status": "ACTIVE",
         "target": 364.13,
         "stop_loss": 382.5,
         "initial_stop_loss": 382.5,
         "original_sl": 382.5,
-        "peak_high": 374.25,
+        "peak_high": 374.85,
         "trough_low": 370.8,
         "margin_required_inr": 10625.86,
         "product_type": "MIS_INTRADAY",
@@ -686,8 +687,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 374.05,
-        "change_pct": -0.03
+        "current_price": 374.55,
+        "change_pct": 0.11
       }
     },
     {
@@ -795,8 +796,8 @@
         "entry_time": "09:32 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -6.3,
-        "pnl_inr": -365.4,
+        "pnl_points": -4.75,
+        "pnl_inr": -275.5,
         "status": "ACTIVE",
         "target": 887.56,
         "stop_loss": 929.43,
@@ -824,8 +825,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 916.7,
-        "change_pct": 0.69
+        "current_price": 915.15,
+        "change_pct": 0.52
       }
     },
     {
@@ -17923,7 +17924,7 @@
       }
     }
   ],
-  "last_updated": "02 Dec 2026, 10:03 AM IST",
+  "last_updated": "02 Dec 2026, 11:02 AM IST",
   "summary": {
     "total_signals": 244,
     "executed_count": 45,
@@ -17938,7 +17939,7 @@
     "commodity_pnl_inr": 15133.36,
     "intraday_pnl_inr": 2985.57,
     "intraday_booked_profit_inr": 2985.57,
-    "intraday_pool_balance_inr": 52985.57,
+    "intraday_pool_balance_inr": 72985.57,
     "avg_trade_pnl_inr": 402.64,
     "active_trades_count": 6,
     "starting_cash_inr": 300000.0,
