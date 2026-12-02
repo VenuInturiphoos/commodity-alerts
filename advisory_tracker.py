@@ -907,87 +907,90 @@ class IntradayStockSelector:
             if turnover_cr < min_turnover_cr and avg_turnover_cr < 20.0:
                 continue
 
-            # Pillar 4: High-Beta / Volatility Filter (>= 1.2% 14-day ATR%)
-            # Prefer true atr_14 over intraday partial-day Volatility.D (which starts < 1% at 09:20 AM)
+            # Pillar 4: High-Beta / Volatility Filter (>= 1.6% 14-day ATR% so targets easily clear ~₹55 round-trip charges)
             regime_meta = s.get('market_regime') or {}
             atr_val = float(s.get('atr_14') or s.get('atr') or 0.0)
             if cur_p > 0 and atr_val > 0:
                 atr_pct = (atr_val / cur_p) * 100.0
-                if atr_pct < 1.2:
+                if atr_pct < 1.6:
                     continue
 
             chg_pct = float(s.get('change_pct') or 0.0)
-            h52 = float(s.get('price_52_week_high') or cur_p)
-            l52 = float(s.get('price_52_week_low') or cur_p)
+            open_p = float(s.get('open_price') or cur_p)
+            day_h = float(s.get('day_high') or cur_p)
+            day_l = float(s.get('day_low') or cur_p)
             ema50 = float(s.get('ema_50') or cur_p)
             ema200 = float(s.get('ema_200') or cur_p)
             rsi = float(s.get('rsi') or 50.0)
+            adx = float(s.get('adx') or 20.0)
+            if adx < 18.0:
+                continue
+
+            # Pre-Move ATR Runway Gate: Never prioritize stocks that already spent >65% of their daily ATR budget
+            range_atr = ((day_h - day_l) / atr_val) if (atr_val > 0 and day_h > day_l) else 0.0
+            open_atr = (abs(cur_p - open_p) / atr_val) if (atr_val > 0 and open_p > 0) else 0.0
+            if range_atr > 0.65 or open_atr > 0.50:
+                continue
+
+            bb_u = float(s.get('bb_upper') or (cur_p * 1.05))
+            bb_l = float(s.get('bb_lower') or (cur_p * 0.95))
+            bb_width_pct = ((bb_u - bb_l) / cur_p * 100.0) if cur_p > 0 else 10.0
             discount = float(s.get('discount_pct') or 0.0)
-            regime = (s.get('market_regime') or {}).get('regime', '')
+            regime = regime_meta.get('regime', '')
 
             if action.upper() == "BUY":
-                # LONG CRITERIA:
-                # 1. Positive price action today (+0.4% to +2.5%)
-                if chg_pct < 0.40 or chg_pct > 2.50:
+                # LONG PRE-MOVE CRITERIA: Early sweet-spot impulse (+0.20% to +1.35%), NOT already-chased +2.5% rallies
+                if chg_pct < 0.20 or chg_pct > 1.35:
                     continue
-                # 2. Bullish Regime only (No Breakdown or Chop traps)
                 if regime in ['BREAKDOWN', 'CHOP_CONSOLIDATION']:
                     continue
-                # 3. Macro Trend Stack: Price above 50 EMA, 50 EMA >= 200 EMA (Golden Alignment)
                 if cur_p < ema50 or ema50 < (ema200 * 0.99):
                     continue
 
                 score = 0.0
-                # Momentum & Relative Strength (up to 40 pts)
-                score += min(chg_pct, 2.5) * 16.0
-                # Proximity to 52W High (Clean chart without trapped overhead supply)
-                if discount <= 5.0:
-                    score += 35.0  # Near ATH breakout: maximum momentum potential
-                elif discount <= 10.0:
-                    score += 25.0
-                elif discount <= 15.0:
+                # 1. Remaining Daily ATR Runway (up to 45 pts): tight morning coils with headroom rank FIRST
+                score += max(0.0, 1.0 - min(range_atr, 1.0)) * 45.0
+                # 2. Bollinger Compression + ADX Trend Fuel (up to 45 pts)
+                if bb_width_pct <= 10.0:
+                    score += 20.0
+                elif bb_width_pct <= 13.0:
+                    score += 10.0
+                score += min(adx, 40.0) * 0.65
+                # 3. Clean Trend Structure & Healthy RSI (not overbought)
+                if 48.0 <= rsi <= 64.0:
+                    score += 20.0
+                if discount <= 8.0:
                     score += 15.0
-                else:
-                    score += 5.0
-                # Healthy Momentum RSI (52 to 66 is prime breakout velocity)
-                if 52.0 <= rsi <= 66.0:
-                    score += 25.0
-                elif 66.0 < rsi <= 72.0:
-                    score += 15.0
-                # Liquidity bonus (institutions driving the tape)
-                score += min(turnover_cr / max(min_turnover_cr, 1.0), 15.0)
+                score += min(turnover_cr / max(min_turnover_cr, 1.0), 10.0)
 
                 s_cand = dict(s)
                 s_cand['_selector_action'] = 'BUY'
                 ranked.append((s_cand, round(score, 1)))
 
             elif action.upper() == "SELL":
-                # SHORT CRITERIA:
-                # 1. Clearly negative price action today (-0.6% to -3.5%)
-                if chg_pct > -0.60 or chg_pct < -3.50:
+                # SHORT PRE-MOVE CRITERIA: Early sweet-spot breakdown (-0.20% to -1.35%), NOT exhausted -2%..-3.5% dumps
+                if chg_pct > -0.20 or chg_pct < -1.35:
                     continue
-                # 2. Bearish breakdown alignment OR sharp intraday breakdown expansion (<=-1.0% selloff)
-                is_strong_intraday_drop = (chg_pct <= -1.00)
-                if not is_strong_intraday_drop:
-                    if regime == 'BULL_TREND' or cur_p > ema50:
-                        continue
+                if regime == 'BULL_TREND' or cur_p > ema50:
+                    continue
 
                 score = 0.0
-                # Downward momentum (up to 52 pts)
-                score += abs(chg_pct) * 15.0
+                # 1. Remaining Daily ATR Runway (up to 45 pts): fresh breakdowns before big leg rank FIRST
+                score += max(0.0, 1.0 - min(range_atr, 1.0)) * 45.0
+                # 2. Bollinger Compression + ADX Trend Fuel (up to 45 pts)
+                if bb_width_pct <= 10.0:
+                    score += 20.0
+                elif bb_width_pct <= 13.0:
+                    score += 10.0
+                score += min(adx, 40.0) * 0.65
+                # 3. Clean Bearish Alignment & Healthy Breakdown RSI
                 if cur_p <= ema50:
                     score += 15.0
                 if regime == 'BREAKDOWN':
+                    score += 10.0
+                if 34.0 <= rsi <= 55.0:
                     score += 15.0
-                # Proximity to multi-month breakdown (Deeper discount = confirmed breakdown)
-                if discount >= 25.0:
-                    score += 30.0
-                elif discount >= 15.0:
-                    score += 15.0
-                # Breakdown RSI zone (30 to 55)
-                if 30.0 <= rsi <= 55.0:
-                    score += 20.0
-                score += min(turnover_cr / max(min_turnover_cr, 1.0), 15.0)
+                score += min(turnover_cr / max(min_turnover_cr, 1.0), 10.0)
 
                 s_cand = dict(s)
                 s_cand['_selector_action'] = 'SELL'
@@ -1059,8 +1062,10 @@ def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=Non
             tgt_dist = round(min_rrr * risk_pts, 2)
             tgt = round(cur_p + tgt_dist, 2)
     else:
-        # Intraday Stocks / Equities: Pure technical structural stoploss without dynamic monetary capping
-        atr_buf = round(atr * 0.35, 2) if (atr and atr > 0) else round(cur_p * 0.0035, 2)
+        # Intraday Stocks / Equities: Intraday-calibrated technical SL (~0.50 ATR) & achievable ~0.55-0.65 ATR target
+        atr_buf = round(atr * 0.25, 2) if (atr and atr > 0) else round(cur_p * 0.0035, 2)
+        max_sl_eq = round(max(atr * 0.55, cur_p * 0.006), 2) if (is_intraday and atr and atr > 0) else None
+        min_sl_eq = round(max(cur_p * 0.004, (atr * 0.35) if (atr and atr > 0) else 0.0), 2)
         if action.upper() == 'SELL':
             ref_high = max(cur_p, day_h) if day_h and day_h > 0 else cur_p
             if day_h and day_l and day_h > day_l:
@@ -1070,9 +1075,10 @@ def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=Non
             if ema20 and cur_p < ema20 < ref_high and (ema20 - cur_p) >= (atr_buf * 0.8):
                 ref_high = ema20
             sl = round(ref_high + atr_buf, 2)
-            min_risk_dist = max(round(cur_p * 0.003, 2), atr_buf)
-            if (sl - cur_p) < min_risk_dist:
-                sl = round(cur_p + min_risk_dist, 2)
+            if (sl - cur_p) < min_sl_eq:
+                sl = round(cur_p + min_sl_eq, 2)
+            if max_sl_eq and (sl - cur_p) > max_sl_eq:
+                sl = round(cur_p + max_sl_eq, 2)
             risk_pts = round(abs(sl - cur_p), 2)
             tgt_dist = round(min_rrr * risk_pts, 2)
             tgt = round(cur_p - tgt_dist, 2)
@@ -1085,9 +1091,10 @@ def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=Non
             if ema20 and cur_p > ema20 > ref_low and (cur_p - ema20) >= (atr_buf * 0.8):
                 ref_low = ema20
             sl = round(ref_low - atr_buf, 2)
-            min_risk_dist = max(round(cur_p * 0.003, 2), atr_buf)
-            if (cur_p - sl) < min_risk_dist:
-                sl = round(cur_p - min_risk_dist, 2)
+            if (cur_p - sl) < min_sl_eq:
+                sl = round(cur_p - min_sl_eq, 2)
+            if max_sl_eq and (cur_p - sl) > max_sl_eq:
+                sl = round(cur_p - max_sl_eq, 2)
             risk_pts = round(abs(cur_p - sl), 2)
             tgt_dist = round(min_rrr * risk_pts, 2)
             tgt = round(cur_p + tgt_dist, 2)
@@ -4546,16 +4553,16 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         if trade_status == 'ACTIVE' and calc_target is not None and stop_loss is not None:
             if is_equity:
                 target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
-                reached_half_target = False
+                reached_be_milestone = False
                 pct_to_target = 0.0
                 if target_dist > 0:
                     current_favorable_move = (cur_p - entry_p) if action == 'BUY' else (entry_p - cur_p)
                     peak_favorable_move = (effective_high - entry_p) if action == 'BUY' else (entry_p - effective_low)
                     pct_to_target = max((current_favorable_move / target_dist) * 100.0, (peak_favorable_move / target_dist) * 100.0)
-                    reached_half_target = (pct_to_target >= 50.0)
+                    reached_be_milestone = (pct_to_target >= 55.0)
 
-                if not reached_half_target and not pt.get('trailing_sl_active'):
-                    # Keep initial technical stop-loss open with full breathing room before 50% target is reached
+                if not reached_be_milestone and not pt.get('trailing_sl_active'):
+                    # Keep initial technical stop-loss open with full breathing room before 55% target is reached
                     if pt.get('initial_stop_loss') is not None:
                         stop_loss = float(pt['initial_stop_loss'])
                         pt['stop_loss'] = stop_loss
@@ -4565,10 +4572,10 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     trade['eod_outcome']['badge'] = f"Trend Flow to 03:05 PM 🌊 (SL @ ₹{stop_loss:,.2f})"
                     trade['eod_outcome']['summary'] = (
                         f"Intraday trade active ({pct_to_target:.0f}% to target). Technical SL fixed @ ₹{stop_loss:,.2f}; "
-                        f"profit-locking trailing SL arms automatically once 50% of target is reached."
+                        f"fee-shielded breakeven SL arms automatically once 55% of target is reached."
                     )
                 elif target_dist > 0:
-                    # 50%+ target reached: lock profit above Dhan round-trip fees and trail favorable peak
+                    # 55%+ target reached: lock fee-shielded breakeven (without tight choking before 90% target!)
                     ref_exit = cur_p if cur_p > 0 else entry_p
                     est_charges = DhanBrokerageCalculator.calculate_trade_charges(
                         symbol=sym,
@@ -4580,24 +4587,26 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         product_type=pt.get('product_type')
                     ).get('total_charges', 0.0)
                     fee_per_unit = round(est_charges / max(lot_size, 1), 2)
-                    min_profit_lock = max(round(fee_per_unit * 1.35, 2), round(target_dist * 0.20, 2))
-                    if pct_to_target >= 100.0:
-                        trail_gap = max(round(fee_per_unit, 2), round(target_dist * 0.10, 2))
-                    elif pct_to_target >= 80.0:
+                    fee_shield_lock = max(round(fee_per_unit * 1.40, 2), round(target_dist * 0.12, 2))
+                    if pct_to_target >= 90.0:
                         trail_gap = max(round(fee_per_unit, 2), round(target_dist * 0.15, 2))
                     else:
-                        trail_gap = max(round(fee_per_unit * 1.2, 2), round(target_dist * 0.25, 2))
+                        # Between 55% and 90%: keep SL anchored at fee-shielded breakeven so normal pullbacks don't choke full Target hits
+                        trail_gap = None
 
                     if action == 'BUY':
-                        candidate_sl = round(max(entry_p + min_profit_lock, effective_high - trail_gap), 2)
-                        # Ensure candidate trailing SL never spawns above current live price on initial trigger
-                        if not pt.get('trailing_sl_active') and cur_p > entry_p + fee_per_unit:
-                            candidate_sl = min(candidate_sl, round(cur_p - max(fee_per_unit * 0.5, target_dist * 0.10), 2))
+                        candidate_sl = round(entry_p + fee_shield_lock, 2)
+                        if trail_gap is not None:
+                            candidate_sl = max(candidate_sl, round(effective_high - trail_gap, 2))
+                        if cur_p > entry_p + fee_per_unit and candidate_sl >= cur_p:
+                            candidate_sl = round(cur_p - max(fee_per_unit * 0.4, target_dist * 0.08), 2)
                         sl_improved = (candidate_sl > stop_loss)
                     else:
-                        candidate_sl = round(min(entry_p - min_profit_lock, effective_low + trail_gap), 2)
-                        if not pt.get('trailing_sl_active') and cur_p < entry_p - fee_per_unit:
-                            candidate_sl = max(candidate_sl, round(cur_p + max(fee_per_unit * 0.5, target_dist * 0.10), 2))
+                        candidate_sl = round(entry_p - fee_shield_lock, 2)
+                        if trail_gap is not None:
+                            candidate_sl = min(candidate_sl, round(effective_low + trail_gap, 2))
+                        if cur_p < entry_p - fee_per_unit and candidate_sl <= cur_p:
+                            candidate_sl = round(cur_p + max(fee_per_unit * 0.4, target_dist * 0.08), 2)
                         sl_improved = (candidate_sl < stop_loss)
 
                     first_activation = not bool(pt.get('trailing_sl_active'))
@@ -4616,26 +4625,26 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     locked_pts = (stop_loss - entry_p) if action == 'BUY' else (entry_p - stop_loss)
                     locked_gross = round(locked_pts * lot_size, 2)
                     locked_net = round(locked_gross - est_charges, 2)
-                    trade['eod_outcome']['badge'] = f"Trailing Profit 💰 (SL @ ₹{stop_loss:,.2f})"
+                    trade['eod_outcome']['badge'] = f"Fee-Shielded Breakeven 💰 (SL @ ₹{stop_loss:,.2f})"
                     trade['eod_outcome']['summary'] = (
-                        f"50%+ target reached ({pct_to_target:.0f}%). Trailing SL @ ₹{stop_loss:,.2f} locks "
-                        f"+₹{max(0.0, locked_net):,.2f} est. net profit (+{locked_pts:,.2f} pts) until 03:05 PM IST."
+                        f"55%+ target reached ({pct_to_target:.0f}%). Fee-shielded SL @ ₹{stop_loss:,.2f} locks "
+                        f"+₹{max(0.0, locked_net):,.2f} est. net profit (+{locked_pts:,.2f} pts) while giving room to target."
                     )
 
                     if first_activation:
                         updated_any = True
-                        subject = f"💰 [50% TARGET REACHED — TRAILING PROFIT SL] {trade['name']} Locked @ ₹{stop_loss:,.2f}"
+                        subject = f"💰 [55% TARGET REACHED — FEE-SHIELDED BREAKEVEN SL] {trade['name']} Locked @ ₹{stop_loss:,.2f}"
                         body = (
-                            f"💰 <b>50% TARGET REACHED — PROFIT-PROTECTING TRAILING STOP ARMED</b>\n"
+                            f"💰 <b>55% TARGET REACHED — FEE-SHIELDED BREAKEVEN STOP ARMED</b>\n"
                             f"📅 <i>{today_str}, {now_time_str}</i>\n"
                             f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
                             f"• <b>Asset</b>: {trade['name']} ({sym})\n"
                             f"• <b>Action</b>: {action} {lot_size} units\n"
                             f"• <b>Current Price</b>: ₹{cur_p:,.2f} ({pct_to_target:.1f}% to Target ₹{calc_target:,.2f})\n"
                             f"• <b>Entry Price</b>: ₹{entry_p:,.2f} | <b>Initial SL</b>: ₹{pt.get('original_sl', stop_loss):,.2f}\n"
-                            f"• <b>New Trailing Profit SL</b>: <b>₹{stop_loss:,.2f}</b>\n"
+                            f"• <b>New Protected SL</b>: <b>₹{stop_loss:,.2f}</b>\n"
                             f"• <b>Minimum Profit Locked</b>: <b>{'+' if locked_net >= 0 else ''}₹{locked_net:,.2f} net</b> (after ~₹{est_charges:,.2f} Dhan charges)\n\n"
-                            f"The trailing stop will keep ratcheting tighter behind the trend peak until 03:05 PM IST so profits stay intact.\n\n"
+                            f"Charges are covered and SL stays shielded until 90%+ target so normal intraday swings don't shake you out early.\n\n"
                             f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                         )
                         alerts_to_send.append({'subject': subject, 'body': body})
@@ -5188,6 +5197,83 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     print(f"Error sending target/SL alert: {e}")
         return True
     return False
+
+_INTRADAY_5M_CTX_CACHE = {}
+
+def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fallback=0.0, day_l_fallback=0.0, cache_ttl=90):
+    """
+    Fetches today's 5-minute Yahoo bars (90s memory cache) to compute live ORB (09:15-09:29),
+    volume-weighted session VWAP, prior completed 5m bar close, bar volume spike, and ATR runway.
+    """
+    ist_tz = pytz.timezone('Asia/Kolkata')
+    now_ts = time.time()
+    cached = _INTRADAY_5M_CTX_CACHE.get(symbol)
+    if cached and (now_ts - cached['ts']) < cache_ttl:
+        ctx = dict(cached['ctx'])
+        if cur_p > 0:
+            ctx['day_h'] = max(ctx['day_h'], cur_p) if ctx['day_h'] > 0 else cur_p
+            ctx['day_l'] = min(ctx['day_l'], cur_p) if ctx['day_l'] > 0 else cur_p
+            if atr and atr > 0:
+                ctx['range_atr'] = (ctx['day_h'] - ctx['day_l']) / atr
+                ctx['open_atr'] = abs(cur_p - ctx['open_p']) / atr if ctx['open_p'] > 0 else 0.0
+        return ctx
+
+    day_h = max(day_h_fallback, cur_p) if day_h_fallback > 0 else cur_p
+    day_l = min(day_l_fallback, cur_p) if day_l_fallback > 0 else cur_p
+    open_p = open_fallback if open_fallback > 0 else cur_p
+    ctx = {
+        'has_bars': False, 'open_p': open_p, 'day_h': day_h, 'day_l': day_l,
+        'orb_h': day_h, 'orb_l': day_l, 'orb_atr': 0.0,
+        'range_atr': ((day_h - day_l) / atr) if (atr and atr > 0 and day_h > day_l) else 0.0,
+        'open_atr': (abs(cur_p - open_p) / atr) if (atr and atr > 0 and open_p > 0) else 0.0,
+        'vwap': round((open_p + day_h + day_l + cur_p) / 4.0, 2),
+        'prev_bar_close': cur_p, 'last_bar_close': cur_p, 'bar_vol_spike': 1.0,
+    }
+    try:
+        import urllib.parse
+        url = f"https://query2.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=1d&interval=5m"
+        resp = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=4)
+        if resp.status_code == 200:
+            result = (resp.json().get('chart', {}).get('result') or [None])[0]
+            if result:
+                timestamps = result.get('timestamp') or []
+                q = ((result.get('indicators', {}).get('quote') or [{}])[0]) or {}
+                opens, highs, lows, closes, vols = q.get('open', []), q.get('high', []), q.get('low', []), q.get('close', []), q.get('volume', [])
+                today_d = datetime.now(ist_tz).date()
+                bars = []
+                for idx, ts_val in enumerate(timestamps):
+                    if idx >= len(closes) or closes[idx] is None or highs[idx] is None or lows[idx] is None:
+                        continue
+                    dt_b = datetime.fromtimestamp(ts_val, tz=ist_tz)
+                    if dt_b.date() == today_d and (dt_b.hour > 9 or (dt_b.hour == 9 and dt_b.minute >= 15)):
+                        bars.append((dt_b, float(opens[idx] or closes[idx]), float(highs[idx]), float(lows[idx]), float(closes[idx]), float(vols[idx] or 0.0)))
+                if len(bars) >= 4:
+                    orb_bars = [b for b in bars if b[0].hour == 9 and b[0].minute < 30] or bars[:3]
+                    open_b = bars[0][1]
+                    b_high = max(b[2] for b in bars)
+                    b_low = min(b[3] for b in bars)
+                    day_h = max(b_high, cur_p) if cur_p > 0 else b_high
+                    day_l = min(b_low, cur_p) if cur_p > 0 else b_low
+                    orb_h = max(b[2] for b in orb_bars)
+                    orb_l = min(b[3] for b in orb_bars)
+                    vol_sum = sum(b[5] for b in bars)
+                    vwap = (sum(((b[2] + b[3] + b[4]) / 3.0) * b[5] for b in bars) / vol_sum) if vol_sum > 0 else ctx['vwap']
+                    prev_vols = [b[5] for b in bars[:-1] if b[5] > 0]
+                    avg_pv = (sum(prev_vols) / len(prev_vols)) if prev_vols else 0.0
+                    spike = round((bars[-1][5] / avg_pv), 2) if avg_pv > 0 else 1.0
+                    ctx.update({
+                        'has_bars': True, 'open_p': open_b, 'day_h': day_h, 'day_l': day_l,
+                        'orb_h': orb_h, 'orb_l': orb_l,
+                        'orb_atr': ((orb_h - orb_l) / atr) if (atr and atr > 0) else 0.0,
+                        'range_atr': ((day_h - day_l) / atr) if (atr and atr > 0) else 0.0,
+                        'open_atr': (abs(cur_p - open_b) / atr) if (atr and atr > 0 and open_b > 0) else 0.0,
+                        'vwap': round(vwap, 2),
+                        'prev_bar_close': bars[-2][4], 'last_bar_close': bars[-1][4], 'bar_vol_spike': spike,
+                    })
+    except Exception:
+        pass
+    _INTRADAY_5M_CTX_CACHE[symbol] = {'ts': now_ts, 'ctx': dict(ctx)}
+    return ctx
 
 def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     """
@@ -6521,27 +6607,46 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     print(f"📰 Event Risk Guard Blocked {clean_sym}: {event_metrics.get('reason')}")
                     continue
 
-                chg_pct = float(s.get('change_pct') or 0)
+                raw_close = float(s.get('close') or cur_p)
+                prev_close_est = float(s.get('prev_close') or (raw_close - float(s.get('change_abs') or 0.0)))
+                chg_pct = round(((cur_p - prev_close_est) / prev_close_est) * 100.0, 2) if prev_close_est > 0 else float(s.get('change_pct') or 0.0)
                 rsi = float(s.get('rsi') or 50)
+                adx = float(s.get('adx') or 20.0)
                 high_52 = float(s.get('price_52_week_high') or cur_p)
                 discount_pct = float(s.get('discount_pct') or 0)
                 bb_lower = float(s.get('bb_lower') or (cur_p * 0.95))
                 bb_upper = float(s.get('bb_upper') or (cur_p * 1.05))
+                bb_width_pct = ((bb_upper - bb_lower) / cur_p * 100.0) if cur_p > 0 else 10.0
                 is_golden = bool(s.get('is_golden'))
                 is_death = (str(s.get('crossover_status', '')).upper() == 'DEATH') or (float(s.get('ema_50') or cur_p) < float(s.get('ema_200') or cur_p) * 0.995)
                 rsi_curling_up = bool(s.get('rsi_curling_up'))
                 rsi_curling_down = bool(s.get('rsi_curling_down') or (float(s.get('rsi_prev') or rsi) > rsi))
                 near_bb = bool(s.get('near_bb_lower'))
                 near_bb_upper = bool(s.get('near_bb_upper') or (cur_p >= bb_upper * 0.99))
-                day_h = float(s.get('day_high') or s.get('high') or 0)
-                day_l = float(s.get('day_low') or s.get('low') or 0)
-                if day_h <= 0 or day_l <= 0:
-                    day_h = 0.0
-                    day_l = 0.0
+                open_p = float(s.get('open_price') or cur_p)
+                day_h = max(float(s.get('day_high') or s.get('high') or 0), cur_p)
+                day_l = min(float(s.get('day_low') or s.get('low') or cur_p), cur_p) if float(s.get('day_low') or s.get('low') or 0) > 0 else cur_p
                 vol_ratio = float(s.get('volume_ratio') or 1.15)
                 atr = float(s.get('atr_14') or (cur_p * 0.015))
+                atr_pct = (atr / cur_p * 100.0) if (cur_p > 0 and atr > 0) else 0.0
                 ema20 = float(s.get('ema_20') or cur_p)
                 ema50 = float(s.get('ema_50') or cur_p)
+
+                # Pre-Move Quality & Remaining ATR Runway Gate (live 0s price check):
+                # Avoid low-ATR slow movers (< 1.6%), dead ADX (< 18), and already-spent >1.35% moves.
+                quick_range_atr = ((day_h - day_l) / atr) if (atr > 0 and day_h > day_l) else 0.0
+                quick_open_atr = (abs(cur_p - open_p) / atr) if (atr > 0 and open_p > 0) else 0.0
+                if atr_pct < 1.6 or adx < 18.0 or abs(chg_pct) > 1.35 or quick_range_atr > 0.65 or quick_open_atr > 0.50:
+                    continue
+
+                ctx_5m = _fetch_intraday_5m_context(sym, cur_p, atr, open_fallback=open_p, day_h_fallback=day_h, day_l_fallback=day_l)
+                day_h, day_l = ctx_5m['day_h'], ctx_5m['day_l']
+                vwap = ctx_5m['vwap']
+                orb_h, orb_l, orb_atr = ctx_5m['orb_h'], ctx_5m['orb_l'], ctx_5m['orb_atr']
+                range_atr, open_atr = ctx_5m['range_atr'], ctx_5m['open_atr']
+                prev_bar_c, bar_spike = ctx_5m['prev_bar_close'], ctx_5m['bar_vol_spike']
+                if range_atr > 0.65 or open_atr > 0.50:
+                    continue
 
                 eq_triggered = False
                 eq_action = None
@@ -6551,10 +6656,44 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 eq_rationale = ""
                 orb_metrics = {"passed": True, "status": "CONFIRMED", "reason": "Standard momentum confluence."}
                 pullback_eval = {"passed": True, "status": "CONFIRMED", "reason": "Standard pullback confluence."}
-                vwap = round((day_h + day_l + cur_p) / 3.0, 2)
 
-                # Setup A: High-Beta Intraday Momentum Breakout (BUY - Controlled Momentum, not Overextended)
-                if (cur_p >= high_52 * 0.985 or (0.75 <= chg_pct <= 2.5 and vol_ratio >= 1.0)) and (52.0 <= rsi <= 66.0) and (cur_p >= vwap * 0.998):
+                # Pre-Move Setup 0A: Tight-Coil Early Squeeze ORB Ignition (09:35-11:30 AM before big move runs)
+                in_morning_coil_window = ((hour == 9 and minute >= 35) or hour == 10 or (hour == 11 and minute <= 30))
+                if in_morning_coil_window and ctx_5m['has_bars'] and orb_atr <= 0.35 and bb_width_pct <= 11.0 and bar_spike >= 1.25:
+                    if (0.20 <= chg_pct <= 1.25) and (cur_p > orb_h) and (prev_bar_c <= orb_h) and (cur_p >= ema50):
+                        eq_action = "BUY"
+                        eq_setup = "Pre-Move Squeeze ORB Breakout"
+                    elif (-1.25 <= chg_pct <= -0.20) and (cur_p < orb_l) and (prev_bar_c >= orb_l) and (cur_p <= ema50):
+                        eq_action = "SELL"
+                        eq_setup = "Pre-Move Squeeze ORB Breakdown"
+                    if eq_action:
+                        calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=orb_h, day_l=orb_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
+                        eq_sl = calc_sl or round(cur_p * (0.992 if eq_action == 'BUY' else 1.008), 2)
+                        eq_tgt = calc_tgt or round(cur_p + (1.2 * (cur_p - eq_sl) if eq_action == 'BUY' else -1.2 * (eq_sl - cur_p)), 2)
+                        eq_triggered = True
+                        eq_rationale = (f"Tight Morning Coil ORB ({orb_atr:.2f}x ATR, BB Width {bb_width_pct:.1f}%) releasing with {bar_spike:.2f}x volume spike "
+                                        f"(Range spent {range_atr*100:.0f}% ATR, Chg {chg_pct:+.2f}%). Capturing early move.")
+
+                # Pre-Move Setup 0B: VWAP Pullback Resumption (09:35-01:45 PM before 2nd expansion leg)
+                if not eq_triggered and ctx_5m['has_bars'] and adx >= 20.0 and range_atr <= 0.60 and open_atr <= 0.45:
+                    in_resumption_win = ((hour == 9 and minute >= 35) or (10 <= hour < 13) or (hour == 13 and minute <= 45))
+                    if in_resumption_win:
+                        if (0.15 <= chg_pct <= 1.25) and (cur_p >= ema50) and (cur_p >= ema20) and (prev_bar_c <= vwap * 1.002) and (cur_p > vwap):
+                            eq_action = "BUY"
+                            eq_setup = "Pre-Move VWAP Pullback Breakout"
+                        elif (-1.25 <= chg_pct <= -0.15) and (cur_p <= ema50) and (cur_p <= ema20) and (prev_bar_c >= vwap * 0.998) and (cur_p < vwap):
+                            eq_action = "SELL"
+                            eq_setup = "Pre-Move VWAP Pullback Breakdown"
+                        if eq_action:
+                            calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
+                            eq_sl = calc_sl or round(cur_p * (0.992 if eq_action == 'BUY' else 1.008), 2)
+                            eq_tgt = calc_tgt or round(cur_p + (1.2 * (cur_p - eq_sl) if eq_action == 'BUY' else -1.2 * (eq_sl - cur_p)), 2)
+                            eq_triggered = True
+                            eq_rationale = (f"VWAP Pullback Resumption across ₹{vwap:,.2f} (ADX {adx:.1f} | Range spent {range_atr*100:.0f}% ATR | Chg {chg_pct:+.2f}%). "
+                                            f"Entering 2nd expansion leg with {round(100-range_atr*100)}% ATR runway left.")
+
+                # Setup A: High-Beta Intraday Momentum Breakout (BUY - Early Sweet-Spot Momentum)
+                if not eq_triggered and (cur_p >= high_52 * 0.985 or (0.35 <= chg_pct <= 1.35 and vol_ratio >= 1.0)) and (52.0 <= rsi <= 65.0) and (cur_p >= vwap * 0.998):
                     eq_action = "BUY"
                     eq_setup = "20-Day / High-Beta Volatility Breakout"
                     
@@ -6577,7 +6716,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"holding above VWAP. Sized with realistic intraday 1.2R target.")
 
                 # Setup B: Oversold Mean Reversion Bounce (Bollinger Band Mean Reversion BUY)
-                elif (rsi <= 36.0) and (rsi_curling_up or near_bb or cur_p <= bb_lower * 1.01) and (discount_pct >= 15.0):
+                elif not eq_triggered and (rsi <= 36.0) and (rsi_curling_up or near_bb or cur_p <= bb_lower * 1.01) and (discount_pct >= 15.0):
                     eq_action = "BUY"
                     eq_setup = "Oversold Mean Reversion Bounce"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=min(bb_lower, day_l), ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -6588,7 +6727,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"at a deep {discount_pct:.1f}% discount to 52W high. High probability mean-reversion.")
 
                 # Setup C: EMA 50/200 Golden Cross Trend Pullback (BUY)
-                elif is_golden and (35.0 <= rsi <= 52.0) and (cur_p >= vwap * 0.995):
+                elif not eq_triggered and is_golden and (35.0 <= rsi <= 52.0) and (cur_p >= vwap * 0.995):
                     eq_action = "BUY"
                     eq_setup = "EMA 50/200 Golden Cross Trend Pullback"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -6598,8 +6737,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     eq_rationale = (f"50 EMA > 200 EMA Golden Cross confirmed with value pullback into demand zone (RSI: {rsi:.1f}). "
                                     f"Trend continuation entry targeting realistic intraday 1.2R upside.")
 
-                # Setup D: Intraday Breakdown / Weakness Expansion (SELL - High Velocity Short)
-                elif ((chg_pct <= -0.60 and vol_ratio >= 0.85) or (cur_p <= day_l * 1.015 and chg_pct <= -0.60)) and (26.0 <= rsi <= 65.0) and (cur_p <= ema20 * 1.008) and (cur_p <= vwap * 1.005):
+                # Setup D: Intraday Breakdown / Weakness Expansion (SELL - Early Sweet-Spot Short)
+                elif not eq_triggered and ((-1.35 <= chg_pct <= -0.35 and vol_ratio >= 0.85) or (cur_p <= day_l * 1.015 and -1.35 <= chg_pct <= -0.35)) and (28.0 <= rsi <= 65.0) and (cur_p <= ema20 * 1.008) and (cur_p <= vwap * 1.005):
                     eq_action = "SELL"
                     eq_setup = "Intraday Breakdown / Weakness Expansion"
                     orb_metrics = ORBTimer.check_orb_confirmation(
@@ -6618,7 +6757,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.")
 
                 # Setup E: Overbought Mean Reversion Rejection (SELL - Upper Band Exhaustion Fade)
-                elif (rsi >= 68.0) and (rsi_curling_down or near_bb_upper or cur_p >= bb_upper * 0.99):
+                elif not eq_triggered and (rsi >= 68.0) and (rsi_curling_down or near_bb_upper or cur_p >= bb_upper * 0.99):
                     eq_action = "SELL"
                     eq_setup = "Overbought Mean Reversion Rejection"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=max(bb_upper, day_h), day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -6629,7 +6768,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"High probability mean-reversion fade targeting return to 20 EMA.")
 
                 # Setup F: EMA 50/200 Death Cross Trend Continuation Pullback (SELL - Bear Trend Short)
-                elif is_death and (48.0 <= rsi <= 62.0) and (cur_p <= ema50 * 1.008) and (cur_p <= vwap * 1.002):
+                elif not eq_triggered and is_death and (48.0 <= rsi <= 62.0) and (cur_p <= ema50 * 1.008) and (cur_p <= vwap * 1.002):
                     eq_action = "SELL"
                     eq_setup = "EMA 50/200 Death Cross Trend Continuation"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -6667,12 +6806,23 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             print(f"🛡️ Option 2 Pullback Gate Blocked {clean_sym} {eq_action}: {pullback_eval.get('reason')}")
                             continue
 
-                    # Guard D2: Anti-Chasing Overextension Guard (Stop buying at day highs / panic selling at day lows)
-                    if eq_action == "BUY" and (chg_pct >= 2.5 or (day_h > 0 and cur_p >= day_h * 0.996 and rsi >= 66.0)):
-                        print(f"🛡️ Anti-Chase Guard Blocked {clean_sym} BUY: Stock already extended (+{chg_pct:.2f}%, RSI: {rsi:.1f}) near day high. Chasing forbidden; requires pullback to VWAP / 20 EMA.")
+                    # Guard D2: Anti-Chasing & Daily ATR Runway Guard (Stop chasing already-done >=1.35% moves)
+                    if eq_action == "BUY" and (chg_pct >= 1.35 or (day_h > 0 and cur_p >= day_h * 0.996 and rsi >= 65.0)):
+                        print(f"🛡️ Anti-Chase Guard Blocked {clean_sym} BUY: Stock already extended (+{chg_pct:.2f}%, RSI: {rsi:.1f}). Chasing forbidden; requires early coil / VWAP pullback.")
                         continue
-                    if eq_action == "SELL" and (chg_pct <= -2.5 or (day_l > 0 and cur_p <= day_l * 1.004 and rsi <= 34.0)):
-                        print(f"🛡️ Anti-Chase Guard Blocked {clean_sym} SELL: Stock already dumped ({chg_pct:.2f}%, RSI: {rsi:.1f}) near day low. Selling into panic forbidden; requires pullback to VWAP / 20 EMA.")
+                    if eq_action == "SELL" and (chg_pct <= -1.35 or (day_l > 0 and cur_p <= day_l * 1.004 and rsi <= 34.0)):
+                        print(f"🛡️ Anti-Chase Guard Blocked {clean_sym} SELL: Stock already dumped ({chg_pct:.2f}%, RSI: {rsi:.1f}). Chasing forbidden; requires early coil / VWAP pullback.")
+                        continue
+
+                    # Guard D2b: Dhan Charge Runway Floor (Target gross must exceed 6x estimated round-trip Dhan fees)
+                    est_slot_qty = max(1, round(10000.0 / (cur_p * 0.20)))
+                    est_slot_charges = DhanBrokerageCalculator.calculate_trade_charges(
+                        symbol=sym, asset_type='INTRADAY_STOCK', action=eq_action,
+                        entry_price=cur_p, exit_price=eq_tgt, quantity=est_slot_qty, product_type='MIS_INTRADAY'
+                    ).get('total_charges', 55.0)
+                    expected_slot_gross = abs(eq_tgt - cur_p) * est_slot_qty
+                    if expected_slot_gross < (6.0 * est_slot_charges):
+                        print(f"🛡️ Charge Runway Guard Blocked {clean_sym} {eq_action}: Target profit ₹{expected_slot_gross:,.0f} < 6x Dhan charges (₹{est_slot_charges:,.0f}).")
                         continue
 
                     # Guard D3: Session VWAP Pullback Test (Avoid overextended entries)
