@@ -394,16 +394,16 @@ MAX_COMMODITY_LOSS_PER_TRADE_INR = 15000.0 # Calibrated to ₹15,000 max risk pe
 MAX_COMMODITY_DAILY_LOSS_INR = 30000.0     # ₹30,000 commodity portfolio daily circuit breaker (10% of ₹3 Lakhs capital)
 MAX_LOSS_PER_TRADE_INR = 15000.0           # ₹15,000 max risk per commodity position (~₹1.5L margin allocation per position)
 MAX_DAILY_LOSS_INR = 30000.0               # Portfolio daily risk circuit breaker (10% of ₹3 Lakhs capital; halts after 2 full stop-outs)
-MAX_INTRADAY_STOCK_MARGIN_INR = 50000.0    # Dedicated ₹50,000 margin allocated per day for Intraday Stock Trading (split across 5 stocks = ₹10,000 margin / ₹50,000 buying power each)
+MAX_INTRADAY_STOCK_MARGIN_INR = 70000.0    # Dedicated ₹70,000 margin allocated per day for Intraday Stock Trading (split across 7 stocks = ₹10,000 margin / ₹50,000 buying power each)
 INTRADAY_STOCK_MIS_LEVERAGE = 5.0          # 5x leverage for MIS intraday equity (20% margin requirement)
-MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹2,50,000 buying power across 5 stocks
+MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹3,50,000 buying power across 7 stocks
 MAX_EQUITY_POSITION_INR = MAX_INTRADAY_STOCK_POSITION_INR # Backward compatibility alias
 MAX_INTRADAY_STOCK_RISK_INR = 3000.0       # Full portfolio risk ceiling - no arbitrary micro-cap restriction per user instruction
 MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit breaker
 MAX_CONCURRENT_COMMODITIES = 2             # Allows 2 concurrent active commodity trades (2 x ~₹1.5L margin = ₹3.0L total portfolio capacity)
 MAX_CONCURRENT_STOCK_FUTURES = 2           # Allows 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
-MAX_CONCURRENT_EQUITIES = 5                # Diversify into up to 5 distinct intraday stocks (₹10,000 margin each within ₹50,000 margin)
-MAX_CONCURRENT_TOTAL = 8                   # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + up to 5 intraday equities)
+MAX_CONCURRENT_EQUITIES = 7                # Diversify into up to 7 distinct intraday stocks (₹10,000 margin each within ₹70,000 margin)
+MAX_CONCURRENT_TOTAL = 11                  # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + up to 7 intraday equities)
 MAX_TRADES_PER_SYMBOL_DAY = 2              # Max 2 trades per symbol per day to prevent over-trading
 COOLDOWN_MINUTES_BETWEEN_TRADES = 120      # Strict 120-min (2 hours) spacing between trades on the same symbol
 INTRADAY_STAGNATION_MINUTES = 210.0        # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
@@ -1108,10 +1108,10 @@ def calculate_technical_bracket(action, cur_p, day_h=None, day_l=None, ema20=Non
 def get_intraday_margin_pool(tracker_data):
     """
     Computes the daily Intraday MIS Margin Pool balance.
-    Base daily allocation: ₹50,000 (refreshed every day even if there was a loss).
-    When profit is booked from intraday trades, that profit is added to the ₹50,000 balance.
+    Base daily allocation: ₹70,000 (refreshed every day even if there was a loss).
+    When profit is booked from intraday trades, that profit is added to the ₹70,000 balance.
     If intraday realized P&L is negative (loss), it does not reduce the baseline daily balance
-    below ₹50,000 (it refreshes back to ₹50,000 every day).
+    below ₹70,000 (it refreshes back to ₹70,000 every day).
     """
     trades = tracker_data.get('trades', [])
     intraday_closed_trades = [
@@ -1151,7 +1151,7 @@ def get_cash_and_margin(tracker_data):
     When a trade is CLOSED, margin is released and realized P&L is settled into cash.
     Commodity futures realized P&L is settled into cash.
     When intraday profit is booked, that profit is also settled into the overall trade balance.
-    If intraday incurred a loss, the daily intraday balance is refreshed back to ₹50,000 every day.
+    If intraday incurred a loss, the daily intraday balance is refreshed back to ₹70,000 every day.
     """
     starting_cash = max(float(tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH) or DEFAULT_STARTING_CASH), DEFAULT_STARTING_CASH)
     trades = tracker_data.get('trades', [])
@@ -6941,7 +6941,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                             continue
 
                     # PATH B: Enter as an Intraday Stock (MIS with 5x leverage from ₹10k pool)
-                    # Strictly guarded: No new trade or alert is permitted if all 5 slots are active.
+                    # Strictly guarded: No new trade or alert is permitted if all 7 slots are active.
                     if can_enter_equity:
                         trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{clean_sym}"
                         # Check if this stock was already traded or alerted today
@@ -7107,7 +7107,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                             f"• <b>Stop-Loss</b>: <b>₹{eq_sl:,.2f}</b> (Risk at stop: ₹{round(risk_per_share * eq_shares, 2):,.2f})\n"
                             f"• <b>Target (2.0R)</b>: <b>₹{eq_tgt:,.2f}</b>\n"
-                            f"• <b>Position Value</b>: ₹{cur_p * eq_shares:,.2f} (MIS Margin Blocked: ₹{round(cur_p * eq_shares * 0.20, 2):,.2f} / ₹50k pool | Slot: ₹10k)\n"
+                            f"• <b>Position Value</b>: ₹{cur_p * eq_shares:,.2f} (MIS Margin Blocked: ₹{round(cur_p * eq_shares * 0.20, 2):,.2f} / ₹70k pool | Slot: ₹10k)\n"
                             f"• <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n"
                             f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
                         )
