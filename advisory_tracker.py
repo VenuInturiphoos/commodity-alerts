@@ -7183,9 +7183,15 @@ def exit_and_evaluate_eod_trades(checker, alerter):
     if swing_active:
         print(f"🏛️ {len(swing_active)} Multi-Session Elite Swing trade(s) active. Overnight breathing room maintained to reach Target 2.")
     if not active_trades:
-        print(f"No active advisory paper trades to exit tonight ({len(pending_to_expire)} unconfirmed setups expired to Protected).")
-        save_tracker(tracker)
+        if pending_to_expire:
+            print(f"Expired {len(pending_to_expire)} unconfirmed setups to Protected.")
+            save_tracker(tracker)
         return bool(pending_to_expire)
+
+    # Check if we are catching up on a prior trading day's unclosed trade(s) vs today's close
+    trade_dates = sorted({t.get('date', today_str) for t in active_trades})
+    display_date_str = ", ".join(trade_dates) if trade_dates else today_str
+    is_catchup = any(d != today_str for d in trade_dates)
 
     circuits_res = checker.generate_circuits_data() if checker else {}
     if not circuits_res:
@@ -7283,17 +7289,20 @@ def exit_and_evaluate_eod_trades(checker, alerter):
     
     if summary_lines and alerter:
         eod_time_title = timing["eod_str"].replace(" IST", "")
+        header_note = "OVERNIGHT CATCH-UP SETTLEMENT" if is_catchup else f"DAILY {eod_time_title} IST ADVISORY PAPER TRADING SETTLEMENT ({timing['schedule_label']})"
+        session_label = "SESSION" if is_catchup else "TODAY'S"
         body = (
-            f"🏁 <b>DAILY {eod_time_title} IST ADVISORY PAPER TRADING SETTLEMENT ({timing['schedule_label']})</b>\n"
-            f"📅 <i>{today_str}</i>\n"
+            f"🏁 <b>{header_note}</b>\n"
+            f"📅 <i>{display_date_str}</i>\n"
             f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
-            f"<b>📊 TODAY'S ADVISORY RESULTS:</b>\n"
+            f"<b>📊 {session_label} ADVISORY RESULTS:</b>\n"
             + "\n".join(summary_lines) + "\n\n"
-            f"💰 <b>Total Day Realized P&L</b>: <b>{'+' if total_day_pnl >= 0 else ''}₹{total_day_pnl:,.2f}</b>\n"
+            f"💰 <b>Total Settled P&L</b>: <b>{'+' if total_day_pnl >= 0 else ''}₹{total_day_pnl:,.2f}</b>\n"
             f"📈 Cumulative Advisory Win Rate: <b>{tracker['summary']['win_rate_pct']}%</b> ({tracker['summary']['correct_count']}/{tracker['summary'].get('executed_count', 0)})\n\n"
             f"🌐 <b>Interactive Tracker</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
         )
-        alerter.send_alert(f"🏁 [{eod_time_title} SETTLEMENT - {timing['schedule_label']}] Daily Advisory Results ({today_str})", body)
+        subj_prefix = f"[{eod_time_title} CATCH-UP SETTLEMENT]" if is_catchup else f"[{eod_time_title} SETTLEMENT - {timing['schedule_label']}]"
+        alerter.send_alert(f"🏁 {subj_prefix} Daily Advisory Results ({display_date_str})", body)
         
     return True
 

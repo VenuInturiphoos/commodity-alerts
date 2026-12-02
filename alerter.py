@@ -226,6 +226,10 @@ class EmailAlerter:
             "SQUARE-OFF SETTLED",
             "SQUARE-OFF COMPLETED",
             "[11:30 PM SETTLEMENT]",
+            "11:20 PM SETTLEMENT",
+            "11:45 PM SETTLEMENT",
+            "CATCH-UP SETTLEMENT",
+            "ADVISORY PAPER TRADING SETTLEMENT",
             "POSITION CLOSED",
         ]
         for sig in square_off_signatures:
@@ -263,7 +267,7 @@ class EmailAlerter:
             return 120
         if 'PRE-VOLATILITY COIL' in sub_upper or 'COIL ALERT' in sub_upper or 'SQUEEZE ALERT' in sub_upper:
             return 90
-        if 'TARGET RUNNER' in sub_upper or 'PAPER TRADE EXIT' in sub_upper or '100% TARGET ACHIEVED' in sub_upper or 'TARGET HIT' in sub_upper or 'STOP-LOSS' in sub_upper or 'STOP LOSS' in sub_upper:
+        if 'TARGET RUNNER' in sub_upper or 'PAPER TRADE EXIT' in sub_upper or '100% TARGET ACHIEVED' in sub_upper or 'TARGET HIT' in sub_upper or 'STOP-LOSS' in sub_upper or 'STOP LOSS' in sub_upper or 'SETTLEMENT' in sub_upper:
             return 60
         return default_minutes
 

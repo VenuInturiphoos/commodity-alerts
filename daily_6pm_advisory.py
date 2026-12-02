@@ -942,8 +942,25 @@ def run_auto_session(force=False):
     print(f"State Today ({today_ist}): 9AM={sent_9am}, 1:30PM={sent_130pm}, PitOpen={sent_6pm}, Evening={sent_8pm}")
 
     # 1. EOD Settlement & Square-off (MCX closes at 11:55 PM in Winter EST, 11:30 PM in Summer EDT)
-    if cur_hm >= timing["eod_cutoff"]:
-        print(f"Time is >= {timing['eod_cutoff'][0]}:{timing['eod_cutoff'][1]} PM IST. Triggering EOD Settlement & Square-off ({timing['eod_str']}).")
+    # Also handle post-midnight delayed Actions runs when prior-session intraday trades are still open before 08:55 AM IST
+    has_prior_open = False
+    if cur_hm < (8, 55):
+        try:
+            from advisory_tracker import load_tracker
+            today_d = now_dt.strftime('%d %b %Y')
+            has_prior_open = any(
+                t.get('date') != today_d
+                and not t.get('is_swing_trade')
+                and t.get('holding_type') != 'MULTI_SESSION_SWING'
+                and t.get('paper_trade', {}).get('holding_type') != 'MULTI_SESSION_SWING'
+                and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT', 'PENDING_615', 'PENDING_615_CHECK']
+                for t in load_tracker().get('trades', [])
+            )
+        except Exception:
+            pass
+
+    if cur_hm >= timing["eod_cutoff"] or has_prior_open:
+        print(f"Time is >= {timing['eod_cutoff'][0]}:{timing['eod_cutoff'][1]} PM IST (or prior-day intraday trades remain open). Triggering EOD Settlement & Square-off ({timing['eod_str']}).")
         with open('config.json', 'r') as f:
             cfg = json.load(f)
         chk = PriceChecker(cfg)

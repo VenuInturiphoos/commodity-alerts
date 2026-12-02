@@ -81,13 +81,13 @@ def is_market_open():
     if now_ist.weekday() >= 5: # Saturday, Sunday
         return False
     
-    # 09:00 AM to 11:30 PM (23:30) IST
+    # 09:00 AM to 11:55 PM (23:55) IST (Covers Winter EST 11:45 PM square-off & 11:55 PM MCX close)
     hour = now_ist.hour
     minute = now_ist.minute
     total_minutes = hour * 60 + minute
     
-    market_open_min = 9 * 60        # 09:00 AM
-    market_close_min = 23 * 60 + 35  # 11:35 PM
+    market_open_min = 9 * 60         # 09:00 AM
+    market_close_min = 23 * 60 + 55  # 11:55 PM
     
     return market_open_min <= total_minutes <= market_close_min
 
@@ -173,7 +173,29 @@ def run_daemon():
             now_str = now_ist.strftime("%I:%M:%S %p")
             
             if not is_market_open():
-                print(f"[{now_str}] Market is closed (Mon-Fri 09:00 - 23:35 IST). Sleeping for 5 minutes...")
+                try:
+                    import importlib
+                    import advisory_tracker
+                    importlib.reload(advisory_tracker)
+                    today_str = now_ist.strftime("%d %b %Y")
+                    open_overdue = [
+                        t for t in advisory_tracker.load_tracker().get("trades", [])
+                        if t.get("date") != today_str
+                        and not t.get("is_swing_trade")
+                        and t.get("holding_type") != "MULTI_SESSION_SWING"
+                        and t.get("paper_trade", {}).get("holding_type") != "MULTI_SESSION_SWING"
+                        and (
+                            t.get("paper_trade", {}).get("status") in ["ACTIVE", "PENDING_LIMIT", "PENDING_615", "PENDING_615_CHECK"]
+                            or (t.get("eod_outcome", {}).get("outcome") == "PENDING" and t.get("paper_trade", {}).get("status") != "CLOSED")
+                        )
+                    ]
+                    if open_overdue:
+                        print(f"[{now_str}] Settling {len(open_overdue)} prior-session overdue intraday trade(s) after sleep/close...")
+                        if advisory_tracker.exit_and_evaluate_eod_trades(checker, alerter):
+                            git_sync_changes()
+                except Exception as settle_err:
+                    print(f"⚠️ Off-hours overdue EOD check error: {settle_err}")
+                print(f"[{now_str}] Market is closed (Mon-Fri 09:00 - 23:55 IST). Sleeping for 5 minutes...")
                 for _ in range(30):
                     if not RUNNING:
                         break
@@ -207,7 +229,29 @@ def run_daemon():
             
             # 1. Manage Active Positions (Targets, Trailing Stops, Structural Exits)
             check_and_execute_intraday_targets_and_stops(checker, alerter)
-            
+
+            # 1b. EOD Commodity Settlement & Prior-Day Overdue Sweep (covers 11:20/11:45 PM IST close & Mac wakeups)
+            try:
+                timing = advisory_tracker.get_us_aligned_session_times(now_ist)
+                cur_hm = (now_ist.hour, now_ist.minute)
+                today_str = now_ist.strftime("%d %b %Y")
+                tracker_snapshot = advisory_tracker.load_tracker().get("trades", [])
+                has_unsettled = any(
+                    not t.get("is_swing_trade")
+                    and t.get("holding_type") != "MULTI_SESSION_SWING"
+                    and t.get("paper_trade", {}).get("holding_type") != "MULTI_SESSION_SWING"
+                    and (t.get("date") != today_str or cur_hm >= timing["eod_cutoff"])
+                    and (
+                        t.get("paper_trade", {}).get("status") in ["ACTIVE", "PENDING_LIMIT", "PENDING_615", "PENDING_615_CHECK"]
+                        or (t.get("eod_outcome", {}).get("outcome") == "PENDING" and t.get("paper_trade", {}).get("status") != "CLOSED")
+                    )
+                    for t in tracker_snapshot
+                )
+                if has_unsettled:
+                    advisory_tracker.exit_and_evaluate_eod_trades(checker, alerter)
+            except Exception as eod_err:
+                print(f"⚠️ Daemon EOD settlement check error: {eod_err}")
+
             # 2. Evaluate Real-Time Technical Triggers (Commodities & Intraday Stocks)
             evaluate_realtime_technical_triggers(checker, alerter)
             
