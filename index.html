@@ -8013,6 +8013,8 @@ function renderAdvisorySummaryCards() {
     const intradayRealizedPnl = intradayClosedTrades.reduce((sum, t) => sum + (Number(t.paper_trade?.pnl_inr) || 0), 0);
     const intradayBookedProfit = Math.max(0, intradayRealizedPnl);
     const intradayBasePool = 70000 + intradayBookedProfit;
+    const intradayBonusSlots = Math.floor(intradayBookedProfit / 10000);
+    const intradayMaxSlots = 7 + intradayBonusSlots;
 
     const activeStockTrades = allDatasetTrades.filter(t => isIntradayStockTrade(t) && t.paper_trade && t.paper_trade.status === 'ACTIVE');
     const activeStockVal = activeStockTrades.reduce((sum, t) => sum + ((t.paper_trade.entry_price || 0) * (t.paper_trade.quantity || 0)), 0);
@@ -8076,9 +8078,9 @@ function renderAdvisorySummaryCards() {
     if (marginSubEl) {
         if (isIntradayActive) {
             if (intradayBookedProfit > 0) {
-                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Pool: <strong>₹${intradayBasePool.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (₹70k Base + ₹${intradayBookedProfit.toFixed(0)} Profit) | Flat 03:05 PM`;
+                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Pool: <strong>₹${intradayBasePool.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (₹70k Base + ₹${intradayBookedProfit.toFixed(0)} Profit) | Slots: <strong>${activeStockTrades.length}/${intradayMaxSlots}</strong> | Flat 03:05 PM`;
             } else {
-                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹70,000 (Refreshed Daily) | Flat 03:05 PM`;
+                marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹70,000 (Refreshed Daily) | Slots: <strong>${activeStockTrades.length}/${intradayMaxSlots}</strong> | Flat 03:05 PM`;
             }
         } else {
             if (intradayBookedProfit > 0) {
