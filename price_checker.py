@@ -836,11 +836,12 @@ class PriceChecker:
 
                         vol0 = monthly_contracts[0]['vol'] or 0
                         vol1 = monthly_contracts[1]['vol'] or 0 if len(monthly_contracts) > 1 else 0
+                        # Only perform volume-based rollover within the final 7 days before expiry;
+                        # beyond 7 days, next-month contracts can temporarily show prior-day un-reset volume at 09:00 AM.
                         is_vol_roll = (
-                            len(monthly_contracts) > 1 and (
-                                (days_left <= 10 and vol1 > max(100, vol0)) or
-                                (days_left > 10 and vol1 > max(500, vol0 * 1.5))
-                            )
+                            len(monthly_contracts) > 1 and
+                            days_left <= 7 and
+                            vol1 > max(100, vol0)
                         )
                         if len(monthly_contracts) > 1 and (days_left <= 3 or is_vol_roll):
                             front_contract = monthly_contracts[1]

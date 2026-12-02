@@ -5178,7 +5178,13 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 circuits_res = json.load(cf)
         else:
             circuits_res = {}
-    commodities = circuits_res.get('commodities', []) if len(active_commodity_trades) < MAX_CONCURRENT_COMMODITIES else []
+    # Wait for MCX opening bell quotes and scanner volume counters to stabilize (09:02 AM IST onward)
+    is_mcx_opening_stabilizing = (now_dt.hour == 9 and now_dt.minute < 2)
+    commodities = (
+        circuits_res.get('commodities', [])
+        if (not is_mcx_opening_stabilizing and len(active_commodity_trades) < MAX_CONCURRENT_COMMODITIES)
+        else []
+    )
     commodities_map = {c.get('symbol'): c for c in commodities if c.get('symbol')}
 
     # 🎯 Institutional Directional Movement Ranking for Commodities:
@@ -5282,7 +5288,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
         avg_vol = item.get('avg_volume_10d', 0) or 0
         vol_ratio = (vol / avg_vol) if (avg_vol > 0 and vol > 0) else None
 
-        if cur_p <= 0:
+        if cur_p <= 0 or (vol <= 0 and now_dt.hour == 9 and now_dt.minute <= 5):
             continue
 
         atr_val = atr if (atr and atr > 0) else (cur_p * 0.008)
@@ -5301,15 +5307,14 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             vol_ratio = (vol / avg_vol) if (avg_vol > 0 and vol > 0) else vol_ratio
             atr_val = atr if (atr and atr > 0) else (cur_p * 0.008)
 
-        # 🎯 Market-Open Execution Price Priority:
-        # Pre-market setups, opening coil triggers, and signals formed at or right before/after the 09:00 AM opening bell
-        # MUST execute at the official session opening print (open_price), NEVER stale previous day close (prev_close).
+        # 🎯 Stale Close Fallback:
+        # Only fall back to session open_price when cur_p is missing or still stuck on stale prev_close
+        # (never overwrite an already live post-open tick with 09:00 AM open_price).
         open_p = float(quote_item.get('open_price') or quote_item.get('open') or item.get('open_price') or item.get('open') or 0.0)
         if open_p > 0:
-            is_opening_window = (now_dt.hour == 9 and now_dt.minute <= 5)
             is_stale_close = (abs(cur_p - p_close) < 0.05 and abs(open_p - p_close) >= 0.05)
-            if is_opening_window or is_stale_close or cur_p <= 0:
-                print(f"🎯 Market Open Priority ({sym}): Executing @ session open ₹{open_p:,.2f} (over stale/prev_close ₹{cur_p:,.2f})")
+            if is_stale_close or cur_p <= 0:
+                print(f"🎯 Market Open Fallback ({sym}): Using session open ₹{open_p:,.2f} over stale prev_close ₹{cur_p:,.2f}")
                 cur_p = open_p
 
         bb_lower = float(quote_item.get('bb_lower') or (cur_p - 2.0 * atr_val))
