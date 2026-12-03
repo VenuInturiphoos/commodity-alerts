@@ -508,6 +508,28 @@ def resolve_defense_contract_and_quote(raw_sym, item, commodities_map=None):
             quote_item = target_item
     return exec_sym, exec_name, lot_size, quote_item
 
+def is_synthetic_commodity_quote(quote_item, raw_item=None):
+    """
+    Detects synthetic yfinance/COMEX fallback or cached stale quotes so they can never
+    trigger new live commodity trade entries or overwrite MCX circuit thresholds.
+    """
+    for candidate in (quote_item, raw_item):
+        if not isinstance(candidate, dict):
+            continue
+        q_src = str(candidate.get('quote_source') or '').upper()
+        if candidate.get('is_synthetic_fallback') or q_src in ('YFINANCE_SYNTHETIC', 'TRADINGVIEW_MCX_CACHE'):
+            return True, f"Unverified quote source ({q_src or 'synthetic_fallback'})"
+
+    item_chk = quote_item if isinstance(quote_item, dict) else (raw_item if isinstance(raw_item, dict) else {})
+    cur_p = float(item_chk.get('current_price') or 0.0)
+    p_close = float(item_chk.get('prev_close') or 0.0)
+    day_h = float(item_chk.get('day_high') or 0.0)
+    day_l = float(item_chk.get('day_low') or 0.0)
+    vol = float(item_chk.get('volume') or 0.0)
+    if cur_p > 0 and vol <= 0 and abs(cur_p - p_close) < 1e-6 and abs(day_h - day_l) < 1e-6:
+        return True, "Zero-volume flat synthetic OHLC (prev_close == day_high == day_low == current_price)"
+    return False, ""
+
 def resolve_commodity_item(sym, commodities_map):
     """
     Safely resolves a commodity dictionary from circuits commodities_map
@@ -765,30 +787,38 @@ def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
     # 2. Commodity Mini & Main Contracts
     elif asset_type in ['COMMODITY', 'COMMODITY_FUTURES'] or clean in [
         'ALUMINI', 'ALUMINIUM', 'COPPERM', 'COPPER', 'CRUDEOILM', 'CRUDEOIL',
-        'GOLDM', 'GOLD', 'SILVERMIC', 'SILVERM', 'SILVER', 'ZINCMINI', 'ZINC',
-        'NATURALGASM', 'NATURALGAS', 'NATGASMINI'
+        'GOLDM', 'GOLDTEN', 'GOLD', 'SILVERMIC', 'SILVERM', 'SILVER',
+        'ZINCMINI', 'ZINCM', 'ZINC', 'NATURALGASM', 'NATURALGAS', 'NATGASMINI'
     ]:
         url = 'https://scanner.tradingview.com/futures/scan'
-        tv_root = clean
-        if clean == 'NATURALGASM':
-            tv_root = 'NATGASMINI'
+        TV_ROOT_ALIAS = {
+            'NATURALGASM': 'NATGASMINI',
+            'GOLDTEN': 'GOLDM',
+            'ZINCM': 'ZINCMINI',
+        }
+        tv_root = TV_ROOT_ALIAS.get(clean, clean)
         fut_tick = f"{tv_root}1!"
 
         # Precision Rollover Pricing: When rolled over to next month, query exact forward contract ticker
-        try:
-            from dhan_live_executor import DhanLiveExecutor
-            d_chk = DhanLiveExecutor()
-            scrip_info = d_chk.resolve_scrip(clean, asset_type='COMMODITY')
-            if scrip_info and scrip_info.get('rolled_over') and scrip_info.get('expiry'):
-                TV_MONTH_CODES = {
-                    1: 'F', 2: 'G', 3: 'H', 4: 'J', 5: 'K', 6: 'M',
-                    7: 'N', 8: 'Q', 9: 'U', 10: 'V', 11: 'X', 12: 'Z'
-                }
-                exp_dt = datetime.strptime(scrip_info['expiry'][:10], '%Y-%m-%d')
-                m_code = TV_MONTH_CODES.get(exp_dt.month, 'Z')
-                fut_tick = f"{scrip_info.get('symbol_name', tv_root)}{m_code}{exp_dt.year}"
-        except Exception:
-            pass
+        # Skip cross-contract date synthesis when proxy-mapping (e.g., GOLDTEN Dec-31 != GOLDM Dec-4 schedule);
+        # TradingView continuous GOLDM1! already reflects the active rolled liquid contract (GOLDMF2027).
+        if clean != 'GOLDTEN':
+            try:
+                from dhan_live_executor import DhanLiveExecutor
+                d_chk = DhanLiveExecutor()
+                scrip_info = d_chk.resolve_scrip(clean, asset_type='COMMODITY')
+                if scrip_info and scrip_info.get('rolled_over') and scrip_info.get('expiry'):
+                    sc_sym = str(scrip_info.get('symbol_name') or tv_root).upper()
+                    if sc_sym == tv_root or (sc_sym == 'NATURALGASM' and tv_root == 'NATGASMINI'):
+                        TV_MONTH_CODES = {
+                            1: 'F', 2: 'G', 3: 'H', 4: 'J', 5: 'K', 6: 'M',
+                            7: 'N', 8: 'Q', 9: 'U', 10: 'V', 11: 'X', 12: 'Z'
+                        }
+                        exp_dt = datetime.strptime(scrip_info['expiry'][:10], '%Y-%m-%d')
+                        m_code = TV_MONTH_CODES.get(exp_dt.month, 'Z')
+                        fut_tick = f"{tv_root}{m_code}{exp_dt.year}"
+            except Exception:
+                pass
 
         payload = {
             'filter': [{'left': 'name', 'operation': 'equal', 'right': fut_tick}],
@@ -5585,6 +5615,12 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             vol_ratio = (vol / avg_vol) if (avg_vol > 0 and vol > 0) else vol_ratio
             atr_val = atr if (atr and atr > 0) else (cur_p * 0.008)
 
+        # 🛡️ Quote Integrity Guard: Never evaluate or trigger trades on synthetic COMEX/yfinance fallback or stale cache
+        is_syn_q, syn_reason = is_synthetic_commodity_quote(quote_item, item)
+        if is_syn_q:
+            print(f"🛡️ Quote Integrity Guard: Skipped {sym} scan — {syn_reason}.")
+            continue
+
         # 🎯 Stale Close Fallback:
         # Only fall back to session open_price when cur_p is missing or still stuck on stale prev_close
         # (never overwrite an already live post-open tick with 09:00 AM open_price).
@@ -6243,6 +6279,18 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     continue
             except Exception:
                 pass
+
+            # 🛡️ Live Authoritative Price Cross-Check: Ensure scan quote matches real-time MCX contract before entering
+            auth_p, auth_tick = get_authoritative_contract_price(contract_sym, asset_type='COMMODITY')
+            if (not auth_p or auth_p <= 0) and contract_sym != sym:
+                auth_p, auth_tick = get_authoritative_contract_price(sym, asset_type='COMMODITY')
+            if not auth_p or auth_p <= 0:
+                print(f"🛡️ Quote Integrity Guard Blocked {contract_sym} {action}: Authoritative MCX contract price unavailable.")
+                continue
+            price_div_pct = abs(auth_p - cur_p) / cur_p if cur_p > 0 else 1.0
+            if price_div_pct > 0.005:
+                print(f"🛡️ Quote Divergence Guard Blocked {contract_sym} {action}: Trigger price ₹{cur_p:,.2f} diverges {price_div_pct*100:.2f}% from live {auth_tick} ₹{auth_p:,.2f}.")
+                continue
 
             # Run Monte Carlo Time Machine simulation (3,000 replays)
             sim_metrics = MonteCarloTimeMachine.run_simulation(sym, cur_p, sl, tgt, action=action.lower(), replays=3000, is_breakout=is_breakout)

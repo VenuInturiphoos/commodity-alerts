@@ -105,6 +105,33 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("trail_triggered = (pct_to_target >= 50.0 or favorable_r >= 2.0)", src)
         self.assertIn("be_triggered = (pct_to_target >= breakeven_threshold or favorable_r >= 1.2 or hit_t1_milestone)", src)
 
+    def test_synthetic_commodity_quote_and_goldten_price_guards(self):
+        # Synthetic yfinance COMEX fallback signature (Dec 3 20:35 incident) must be blocked
+        syn_flat = {
+            "symbol": "GOLDM", "current_price": 131378.88, "prev_close": 131378.88,
+            "day_high": 131378.88, "day_low": 131378.88, "volume": 0
+        }
+        flagged, reason = at.is_synthetic_commodity_quote(syn_flat)
+        self.assertTrue(flagged)
+        self.assertIn("Zero-volume", reason)
+
+        flagged2, _ = at.is_synthetic_commodity_quote(
+            {"symbol": "GOLDM", "current_price": 129100.0, "volume": 1000, "quote_source": "YFINANCE_SYNTHETIC"}
+        )
+        self.assertTrue(flagged2)
+
+        flagged3, _ = at.is_synthetic_commodity_quote(
+            {"symbol": "GOLDM", "current_price": 129100.0, "prev_close": 126504.0, "day_high": 129374.0, "day_low": 125402.0, "volume": 82448, "quote_source": "TRADINGVIEW_MCX", "is_synthetic_fallback": False}
+        )
+        self.assertFalse(flagged3)
+
+        auth_src = inspect.getsource(at.get_authoritative_contract_price)
+        self.assertIn("'GOLDTEN': 'GOLDM'", auth_src)
+
+        trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertIn("is_synthetic_commodity_quote(quote_item, item)", trig_src)
+        self.assertIn("Quote Divergence Guard Blocked", trig_src)
+
 
 if __name__ == "__main__":
     unittest.main()

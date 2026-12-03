@@ -34,6 +34,8 @@ class PriceChecker:
         self.intrinsic_cache = self._load_intrinsic_cache()
         self._last_circuits_data_time = 0
         self._cached_circuits_data = None
+        self._last_valid_tv_quotes = {}
+        self._last_valid_tv_time = 0
         self._last_history_data_time = 0
         
         # Supabase config
@@ -761,10 +763,21 @@ class PriceChecker:
                 'columns': cols
             }
             
-            resp = requests.post(url, json=payload, headers=headers, timeout=10)
             data_rows = []
-            if resp.status_code == 200:
-                data_rows = resp.json().get('data', [])
+            last_err = None
+            for attempt, req_timeout in enumerate([(4, 8), (5, 10), (5, 12)], start=1):
+                try:
+                    resp = requests.post(url, json=payload, headers=headers, timeout=req_timeout)
+                    if resp.status_code == 200:
+                        data_rows = resp.json().get('data', [])
+                        if data_rows:
+                            break
+                except Exception as req_e:
+                    last_err = req_e
+                    if attempt < 3:
+                        time.sleep(0.5)
+            if not data_rows and last_err:
+                raise last_err
                 
             # If exchange filter succeeded, dynamically resolve active front-month contracts
             if data_rows:
@@ -928,6 +941,9 @@ class PriceChecker:
                                 quotes[psym]['low'] = min(p_q.get('low', m_c), m_q.get('low', m_c))
                                 quotes[psym]['synced_from_mini'] = msym
 
+                if quotes:
+                    self._last_valid_tv_quotes = {k: v.copy() for k, v in quotes.items()}
+                    self._last_valid_tv_time = time.time()
                 return quotes
                 
             # Fallback direct ticker query if scan returned empty
@@ -975,9 +991,22 @@ class PriceChecker:
                         'ema_20': float(d['EMA20']) if d.get('EMA20') is not None else None,
                         'ema_50': float(d['EMA50']) if d.get('EMA50') is not None else None
                     }
+            if quotes:
+                self._last_valid_tv_quotes = {k: v.copy() for k, v in quotes.items()}
+                self._last_valid_tv_time = time.time()
             return quotes
         except Exception as e:
             print(f"Error fetching TradingView commodity quotes: {e}")
+            cache_age = time.time() - getattr(self, '_last_valid_tv_time', 0)
+            cached = getattr(self, '_last_valid_tv_quotes', None)
+            if cached and cache_age <= 180:
+                print(f"⚠️ Using cached TradingView MCX quotes ({int(cache_age)}s old) to avoid synthetic COMEX fallback.")
+                out = {}
+                for k, v in cached.items():
+                    q_copy = v.copy()
+                    q_copy['is_cached_tv'] = True
+                    out[k] = q_copy
+                return out
             return {}
 
     def _process_single_stock(self, symbol, data, previous_state):
@@ -1613,6 +1642,23 @@ class PriceChecker:
 
         if tv_quotes is None:
             tv_quotes = self.fetch_tradingview_commodity_quotes()
+
+        # If TradingView timed out/failed completely, preserve fresh (<180s) disk MCX snapshot
+        # instead of overwriting circuits_data.json with uncalibrated COMEX/USD-INR parity.
+        if (not tv_quotes) and os.path.exists(output_path):
+            try:
+                file_age = now_ts - os.path.getmtime(output_path)
+                if file_age <= 180:
+                    with open(output_path, 'r') as f:
+                        disk_data = json.load(f)
+                    if disk_data.get('commodities'):
+                        print(f"⚠️ TradingView empty; preserving fresh MCX circuits_data.json ({int(file_age)}s old) and marking cached.")
+                        for c_item in disk_data['commodities']:
+                            c_item['quote_source'] = 'TRADINGVIEW_MCX_CACHE'
+                            c_item['is_synthetic_fallback'] = True
+                        return disk_data
+            except Exception:
+                pass
             
         circuits = []
         now_dt = datetime.now(pytz.timezone('Asia/Kolkata'))
@@ -1674,7 +1720,12 @@ class PriceChecker:
 
             expiry = None
             contract_desc = None
+            quote_source = "TRADINGVIEW_MCX"
+            is_synthetic_fallback = False
             if quote and quote.get('close') is not None:
+                if quote.get('is_cached_tv'):
+                    quote_source = "TRADINGVIEW_MCX_CACHE"
+                    is_synthetic_fallback = True
                 ticker = quote.get('ticker') or ticker
                 expiry = quote.get('expiry')
                 contract_desc = quote.get('contract_desc')
@@ -1687,7 +1738,9 @@ class PriceChecker:
                 change_abs = float(quote.get('change_abs') or 0.0)
                 volume = int(quote.get('volume') or 0)
             else:
-                # Fallback calculation if TV quote is unavailable
+                # Fallback calculation if TV quote is unavailable (NEVER allow for trade entry!)
+                quote_source = "YFINANCE_SYNTHETIC"
+                is_synthetic_fallback = True
                 yf_sym = data.get('yf_symbol')
                 mcx_multiplier = data.get('mcx_multiplier', 1.0)
                 conversion = self.usd_inr_rate * mcx_multiplier
@@ -1792,6 +1845,8 @@ class PriceChecker:
                 "category": category,
                 "unit": unit,
                 "ticker": ticker,
+                "quote_source": quote_source,
+                "is_synthetic_fallback": is_synthetic_fallback,
                 "tv_chart_symbol": f"MCX:{symbol}1!",
                 "expiry": expiry,
                 "contract_desc": contract_desc,
