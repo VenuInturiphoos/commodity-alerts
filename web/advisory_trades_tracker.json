@@ -3,6 +3,127 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-03Dec2026-1103-SHRIRAMFINFUT",
+      "date": "03 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
+      "time_trigger": "11:03 AM IST",
+      "time_6pm": "11:03 AM IST",
+      "time_validation": "11:03 AM IST",
+      "time_615": "11:03 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "SHRIRAMFIN-FUT",
+      "name": "Shriram Finance Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:SHRIRAMFIN26DECFUT",
+      "event_context": "NSE Stock Future (FINANCE): Pre-Move VWAP Pullback Breakdown",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 21.5, RSI: 42.5). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 21.5,
+        "rsi": 42.5,
+        "change_pct": 0.0,
+        "bb_width_pct": 10.87,
+        "daily_vol_pct": 3.16,
+        "close": 917.6,
+        "ema50": 955.17,
+        "ema200": 959.76
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 29.3,
+        "p_stop_pct": 23.6,
+        "p_neither_pct": 47.1,
+        "resolved_win_rate_pct": 55.3,
+        "expected_r": 0.116,
+        "target_r": 1.2,
+        "sample_bars": 670,
+        "summary": "3,000 Replays: 29.3% Target | 23.6% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 13158.75,
+        "potential_gain_inr": 15790.5,
+        "broker": "Dhan",
+        "est_charges_inr": 178.7,
+        "net_loss_at_stop_inr": 13337.45
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL 1 Lot @ \u20b9922.90",
+        "rationale": "VWAP Pullback Resumption across \u20b9918.82 (ADX 21.5 | Range spent 45% ATR | Chg -0.36%). Entering 2nd expansion leg with 55% ATR runway left. 3,000 Replays: 29.3% Target | 23.6% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 922.9,
+        "stop_loss": 938.85,
+        "target": 903.76
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 922.9,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b9167,506.35 > Avail: \u20b90.00). Alert Sent.",
+        "detail": "Pre-Move VWAP Pullback Breakdown: Setup confirmed, but available futures cash \u20b90.00 is insufficient for margin \u20b9167,506.35."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 922.9,
+        "entry_time": "11:03 AM IST",
+        "exit_price": 922.9,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Pre-Move VWAP Pullback Breakdown cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b9167,506.35 > Avail: \u20b90.00). Discretionary alert sent."
+      }
+    },
+    {
       "id": "ADV-03Dec2026-1101-SHRIRAMFINFUT",
       "date": "03 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
@@ -8214,8 +8335,8 @@
         "entry_time": "10:11 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 4.8,
-        "pnl_inr": 307.2,
+        "pnl_points": 5.1,
+        "pnl_inr": 326.4,
         "status": "ACTIVE",
         "target": 1556.68,
         "stop_loss": 1652.23,
@@ -8243,8 +8364,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1604.0,
-        "change_pct": -0.3
+        "current_price": 1603.7,
+        "change_pct": -0.32
       }
     },
     {
@@ -9699,14 +9820,14 @@
         "entry_time": "09:50 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 63.6,
-        "pnl_inr": 1653.6,
+        "pnl_points": 64.9,
+        "pnl_inr": 1687.4,
         "status": "ACTIVE",
         "target": 4087.37,
         "stop_loss": 4023.16,
         "initial_stop_loss": 3953.59,
         "original_sl": 3953.59,
-        "peak_high": 4078.0,
+        "peak_high": 4079.3,
         "trough_low": 4012.9,
         "margin_required_inr": 20874.88,
         "product_type": "MIS_INTRADAY",
@@ -9721,7 +9842,7 @@
         "outcome": "PENDING",
         "badge": "Fee-Shielded Breakeven \ud83d\udcb0 (SL @ \u20b94,023.16)",
         "pnl_display": "Ticking Live...",
-        "summary": "55%+ target reached (87%). Fee-shielded SL @ \u20b94,023.16 locks +\u20b9143.30 est. net profit (+8.76 pts) while giving room to target."
+        "summary": "55%+ target reached (89%). Fee-shielded SL @ \u20b94,023.16 locks +\u20b9143.29 est. net profit (+8.76 pts) while giving room to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] BSE Ltd. BUY @ \u20b94,014.40 (09:50 AM IST)",
@@ -9729,8 +9850,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4078.0,
-        "change_pct": 1.58
+        "current_price": 4079.3,
+        "change_pct": 1.62
       }
     },
     {
@@ -29651,13 +29772,13 @@
       }
     }
   ],
-  "last_updated": "03 Dec 2026, 11:02 AM IST",
+  "last_updated": "03 Dec 2026, 11:03 AM IST",
   "summary": {
-    "total_signals": 337,
+    "total_signals": 338,
     "executed_count": 52,
     "correct_count": 27,
     "wrong_count": 20,
-    "protected_count": 285,
+    "protected_count": 286,
     "win_rate_pct": 57.4,
     "broker": "Dhan",
     "total_gross_pnl_inr": 23752.19,
