@@ -1,21 +1,19 @@
 name: Commodity Price Alerter
 
 on:
-  # Schedule & external webhook triggers disabled to prevent cloud CI/CD from competing with local Mac daemon
-  # and creating un-emailed trades without the static Dhan IP.
-  # Local daemon runs 24/7 on the local Mac host with the required static IP.
-  # schedule:
-  #   - cron: '*/5 * * * 1-5'
+  # Smart Cloud Failover: Runs every 5 min during NSE + MCX market hours (Mon-Fri 09:00-23:55 IST = 03:30-18:25 UTC),
+  # but yields immediately (~3s) whenever the Local Mac Daemon pushed within the last 4 minutes.
+  # Automatically takes over entries, exits, trailing SLs & portal prices whenever the laptop lid is closed/offline.
+  schedule:
+    - cron: '*/5 3-18 * * 1-5'
   workflow_dispatch: # Allows manual trigger from the UI
-  # repository_dispatch:
-  #   types: [trigger-cron]
 
 permissions:
   contents: write
 
 concurrency:
   group: alerter-cron
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   check-prices:
@@ -24,18 +22,59 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+
+      - name: Check Local Daemon Heartbeat & Market Hours
+        id: heartbeat
+        run: |
+          python3 - <<'EOF'
+          import os, subprocess, time
+          from datetime import datetime, timezone, timedelta
+
+          ist = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+          is_manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+          hm = ist.hour * 60 + ist.minute
+          in_market = (ist.weekday() < 5 and hm >= 9 * 60) or (ist.weekday() <= 5 and hm <= 15)
+
+          daemon_ts_raw = subprocess.check_output(
+              ["git", "log", "-1", "--grep=Auto-update trades and alerts via Local Daemon", "--format=%ct"],
+              text=True
+          ).strip()
+          age_secs = (int(time.time()) - int(daemon_ts_raw)) if daemon_ts_raw else 999999
+
+          print(f"IST={ist.strftime('%Y-%m-%d %H:%M:%S')}, in_market={in_market}, daemon_age={age_secs}s, manual={is_manual}")
+          if is_manual:
+              should_run = "true"
+          elif not in_market:
+              print("Outside market window (Mon-Fri 09:00-23:59 IST). Cloud failover standing aside.")
+              should_run = "false"
+          elif age_secs <= 240:
+              print(f"Local Mac Daemon active ({age_secs}s ago <= 240s). Cloud failover yielding cleanly.")
+              should_run = "false"
+          else:
+              print(f"Local Mac Daemon inactive ({age_secs}s ago > 240s). Activating Cloud Failover.")
+              should_run = "true"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"should_run={should_run}\n")
+          EOF
 
       - name: Set up Python
+        if: steps.heartbeat.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
       - name: Install Dependencies
+        if: steps.heartbeat.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Intraday Monitoring (2-Minute Interval Cadence)
+      - name: Run Cloud Failover Monitoring (2-Minute Interval Cadence)
+        if: steps.heartbeat.outputs.should_run == 'true'
         env:
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           SENDER_PASSWORD: ${{ secrets.SENDER_PASSWORD }}
@@ -47,31 +86,46 @@ jobs:
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
-          DHAN_AUTOPILOT_ENABLED: ${{ secrets.DHAN_AUTOPILOT_ENABLED }}
+          DHAN_AUTOPILOT_ENABLED: 'false'
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          
-          # Maintain precise 2-minute cadence across the 5-minute GitHub Actions schedule window
-          for i in 1 2 3; do
+
+          for i in 1 2; do
             START_TS=$(date +%s)
-            echo "=== Intraday 2-Minute Cadence Check #$i at $(date -u) ==="
-            python main.py
-            
-            git add web/near_alerts.json web/circuits_data.json web/circuits_history_30d.json web/circuits_history_60d.json web/alerts_state.json web/advisory_trades_tracker.json web/nifty_crossover_oversold.json web/stock_investments_tracker.json web/golden_cross_history.json
-            if ! git diff --staged --quiet; then
-              git commit -m "Auto-update near alerts and circuit limits data [skip ci]" || true
-              git pull --rebase origin main || true
-              git push origin HEAD:main || true
-            else
-              echo "No changes to commit in run #$i."
+            if [ $i -gt 1 ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+              git fetch origin main --depth=30 >/dev/null 2>&1 || true
+              DAEMON_TS=$(git log origin/main -1 --grep="Auto-update trades and alerts via Local Daemon" --format=%ct || echo 0)
+              AGE=$(( $(date +%s) - ${DAEMON_TS:-0} ))
+              if [ "$AGE" -le 120 ]; then
+                echo "Local Mac Daemon resumed (${AGE}s ago). Yielding cleanly before pass #$i."
+                break
+              fi
             fi
-            
-            if [ $i -lt 3 ]; then
+
+            echo "=== Cloud Failover Pass #$i at $(date -u) ==="
+            python main.py
+
+            git add web/near_alerts.json web/circuits_data.json web/circuits_history_30d.json web/circuits_history_60d.json web/alerts_state.json web/advisory_trades_tracker.json web/mcx_daily_history.json web/nifty_crossover_oversold.json web/stock_investments_tracker.json web/golden_cross_history.json
+            if ! git diff --staged --quiet; then
+              git commit -m "Auto-update Cloud Failover [skip ci]" || true
+              for attempt in 1 2 3; do
+                git pull --rebase -X theirs origin main || (git rebase --abort || true; git pull origin main --no-rebase -X ours || true)
+                if git push origin HEAD:main; then
+                  echo "Cloud failover state pushed cleanly on attempt $attempt."
+                  break
+                fi
+                sleep 3
+              done
+            else
+              echo "No changes to commit in pass #$i."
+            fi
+
+            if [ $i -lt 2 ]; then
               ELAPSED=$(( $(date +%s) - START_TS ))
               SLEEP_TIME=$(( 120 - ELAPSED ))
               if [ $SLEEP_TIME -gt 0 ]; then
-                echo "Waiting ${SLEEP_TIME}s to maintain exact 2-minute cadence..."
+                echo "Waiting ${SLEEP_TIME}s before pass #2..."
                 sleep $SLEEP_TIME
               fi
             fi

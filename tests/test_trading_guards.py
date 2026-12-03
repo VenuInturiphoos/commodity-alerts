@@ -92,6 +92,14 @@ class TestTradingGuards(unittest.TestCase):
             wf_src = f.read()
         self.assertIn("git pull --rebase -X theirs origin main", wf_src)
 
+        with open(os.path.join(root, ".github", "workflows", "schedule.yml")) as f:
+            sch_src = f.read()
+        self.assertIn("cron: '*/5 3-18 * * 1-5'", sch_src)
+        self.assertIn("fetch-depth: 30", sch_src)
+        self.assertIn("Auto-update trades and alerts via Local Daemon", sch_src)
+        self.assertIn("Auto-update Cloud Failover [skip ci]", sch_src)
+        self.assertIn("DHAN_AUTOPILOT_ENABLED: 'false'", sch_src)
+
 
 if __name__ == "__main__":
     unittest.main()
