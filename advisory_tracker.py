@@ -4652,25 +4652,25 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
                 if target_dist > 0:
                     current_favorable_move = (cur_p - entry_p) if action == 'BUY' else (entry_p - cur_p)
-                    peak_favorable_move = (effective_high - entry_p) if action == 'BUY' else (entry_p - effective_low)
-                    pct_to_target = max((current_favorable_move / target_dist) * 100, (peak_favorable_move / target_dist) * 100)
+                    peak_favorable_move = max(0.0, (effective_high - entry_p) if action == 'BUY' else (entry_p - effective_low))
+                    max_fav_move = max(current_favorable_move, peak_favorable_move)
+                    pct_to_target = (max_fav_move / target_dist) * 100.0
+                    init_sl_val = float(pt.get('initial_stop_loss') or stop_loss)
+                    risk_pts_init = abs(entry_p - init_sl_val)
+                    favorable_r = (max_fav_move / risk_pts_init) if risk_pts_init > 0 else 0.0
 
                     # Commodity-specific noise floor & fee protection calibration
                     clean_sym_upper = sym.replace('-FUT', '').replace('.NS', '').upper()
                     c_cfg = COMMODITY_TRAIL_CONFIG.get(clean_sym_upper)
                     if c_cfg:
-                        breakeven_threshold = c_cfg['breakeven_pct']
+                        breakeven_threshold = min(float(c_cfg['breakeven_pct']), 45.0)
                         fee_buf = c_cfg['fee_buffer']
                         min_trail_buf = c_cfg['min_trail_buffer']
                     else:
-                        breakeven_threshold = 75.0
-                        fee_buf = round(cur_p * 0.0008, 2)  # Covers Dhan equity/futures charges
+                        breakeven_threshold = 45.0
+                        fee_buf = round(cur_p * 0.0008, 2)  # Covers Dhan futures charges
                         min_trail_buf = round(cur_p * 0.005, 2)
 
-                    # Approach A: Breakeven Shield & Full Target (User-Selected Institutional Protocol)
-                    # Once price reaches >= breakeven_threshold (70%-75% target progress) or touches Target 1,
-                    # move Stop-Loss to Breakeven (+Fee Shield). Stop stays locked at Breakeven, eliminating 100%
-                    # of downside risk while giving the trade full breathing room to hit Target 2 runner.
                     t1_val = pt.get('target_1')
                     hit_t1_milestone = False
                     if t1_val is not None:
@@ -4679,38 +4679,96 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         elif action == 'SELL' and (cur_p <= t1_val or effective_low <= t1_val):
                             hit_t1_milestone = True
 
-                    if (pct_to_target >= breakeven_threshold or hit_t1_milestone) and not pt.get('trailing_sl_active'):
+                    # Stage 1: Fee-Shielded Breakeven at >= 45% target progress OR >= 1.2R favorable move
+                    be_triggered = (pct_to_target >= breakeven_threshold or favorable_r >= 1.2 or hit_t1_milestone)
+                    trail_triggered = (pct_to_target >= 50.0 or favorable_r >= 2.0)
+
+                    if be_triggered and not trail_triggered and not pt.get('trailing_sl_active'):
                         pt['trailing_sl_active'] = True
                         pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
                         be_price = round(entry_p + fee_buf if action == 'BUY' else entry_p - fee_buf, 2)
-                        pt['stop_loss'] = be_price
-                        stop_loss = be_price
-                        if action == 'BUY':
-                            pt['trough_low'] = cur_p
-                            effective_low = cur_p
-                        else:
-                            pt['peak_high'] = cur_p
-                            effective_high = cur_p
-                        trade['eod_outcome']['badge'] = f"Risk-Free Breakeven 🛡️ (SL @ ₹{be_price:,.2f})"
-                        trade['eod_outcome']['summary'] = f"Approach A: Breakeven Shield active at ₹{be_price:,.2f} (+Fee Buffer). Running to 100% Target with full breathing room."
+                        if (action == 'BUY' and be_price > stop_loss) or (action == 'SELL' and be_price < stop_loss):
+                            pt['stop_loss'] = be_price
+                            stop_loss = be_price
+                            just_tightened_sl = True
+                        trade['eod_outcome']['badge'] = f"Risk-Free Breakeven 🛡️ (SL @ ₹{stop_loss:,.2f})"
+                        trade['eod_outcome']['summary'] = (
+                            f"Stage 1 Breakeven Shield active at ₹{stop_loss:,.2f} (+Fee Buffer | "
+                            f"{pct_to_target:.0f}% target / +{favorable_r:.2f}R). Running to target."
+                        )
                         updated_any = True
-                        
-                        subject = f"🛡️ [APPROACH A: BREAKEVEN SHIELD (+1.0R)] {trade['name']} Reached {pct_to_target:.0f}% Target Milestone"
+
+                        subject = f"🛡️ [BREAKEVEN SHIELD (+{favorable_r:.1f}R)] {trade['name']} Protected @ ₹{stop_loss:,.2f}"
                         body = (
-                            f"🛡️ <b>APPROACH A: BREAKEVEN SHIELD ACTIVATED (+1.0R)</b>\n"
+                            f"🛡️ <b>BREAKEVEN SHIELD ACTIVATED (+{favorable_r:.2f}R)</b>\n"
                             f"📅 <i>{today_str}, {now_time_str}</i>\n"
                             f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
                             f"• <b>Asset</b>: {trade['name']} ({sym})\n"
                             f"• <b>Action</b>: {action} {lot_size} units\n"
                             f"• <b>Current Price</b>: ₹{cur_p:,.2f} ({pct_to_target:.1f}% to Target)\n"
-                            f"• <b>Entry Price</b>: ₹{entry_p:,.2f}\n"
-                            f"• <b>Target</b>: ₹{calc_target:,.2f}\n"
-                            f"• <b>Fee-Shielded Stop-Loss</b>: <b>₹{be_price:,.2f} (Covers Dhan Brokerage & Taxes)</b>\n"
+                            f"• <b>Entry Price</b>: ₹{entry_p:,.2f} | <b>Target</b>: ₹{calc_target:,.2f}\n"
+                            f"• <b>Fee-Shielded Stop-Loss</b>: <b>₹{stop_loss:,.2f}</b>\n"
                             f"• <b>Initial Stop-Loss</b>: ₹{pt.get('original_sl', entry_p):,.2f}\n\n"
-                            f"Position is now 100% risk-free! Stop is locked at Breakeven with maximum breathing room to capture the full 100% target without noise shakeouts.\n\n"
+                            f"Downside risk eliminated — trailing profit ratchet will engage automatically above 50% target / +2.0R.\n\n"
                             f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                         )
                         alerts_to_send.append({'subject': subject, 'body': body})
+
+                    # Stage 2: Active Profit-Locking Trailing SL at >= 50% target OR >= 2.0R favorable move
+                    if trail_triggered and not pt.get('target_runner_active'):
+                        first_trail_arm = not bool(pt.get('stage_2_profit_locked'))
+                        pt['trailing_sl_active'] = True
+                        pt['stage_2_profit_locked'] = True
+                        pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
+
+                        if pct_to_target >= 80.0:
+                            trail_buf = max(min_trail_buf * 1.5, round(target_dist * 0.20, 2))
+                        else:
+                            trail_buf = max(min_trail_buf * 2.0, round(max_fav_move * 0.45, 2))
+
+                        if action == 'BUY':
+                            cand_sl = round(max(entry_p + fee_buf, effective_high - trail_buf), 2)
+                            if cur_p > entry_p + fee_buf and cand_sl >= cur_p:
+                                cand_sl = round(cur_p - max(min_trail_buf, fee_buf), 2)
+                            sl_moved = (cand_sl > stop_loss)
+                        else:
+                            cand_sl = round(min(entry_p - fee_buf, effective_low + trail_buf), 2)
+                            if cur_p < entry_p - fee_buf and cand_sl <= cur_p:
+                                cand_sl = round(cur_p + max(min_trail_buf, fee_buf), 2)
+                            sl_moved = (cand_sl < stop_loss)
+
+                        if sl_moved:
+                            stop_loss = cand_sl
+                            pt['stop_loss'] = cand_sl
+                            pt['sl_updated_epoch'] = now_dt.timestamp()
+                            just_tightened_sl = True
+                            updated_any = True
+
+                        locked_pts = (stop_loss - entry_p) if action == 'BUY' else (entry_p - stop_loss)
+                        locked_inr = round(locked_pts * lot_size, 2)
+                        trade['eod_outcome']['badge'] = f"Trailing Profit 💰 (SL @ ₹{stop_loss:,.2f})"
+                        trade['eod_outcome']['summary'] = (
+                            f"Stage 2 Trailing Profit SL @ ₹{stop_loss:,.2f} locks +{locked_pts:,.2f} pts "
+                            f"(+₹{max(0.0, locked_inr):,.0f} gross | {pct_to_target:.0f}% target / +{favorable_r:.2f}R)."
+                        )
+
+                        if first_trail_arm:
+                            updated_any = True
+                            subject = f"💰 [TRAILING PROFIT SL ARMED (+{favorable_r:.1f}R)] {trade['name']} Locked @ ₹{stop_loss:,.2f}"
+                            body = (
+                                f"💰 <b>COMMODITY TRAILING PROFIT STOP ARMED (+{favorable_r:.2f}R)</b>\n"
+                                f"📅 <i>{today_str}, {now_time_str}</i>\n"
+                                f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
+                                f"• <b>Asset</b>: {trade['name']} ({sym})\n"
+                                f"• <b>Action</b>: {action} {lot_size} units\n"
+                                f"• <b>Current Price</b>: ₹{cur_p:,.2f} ({pct_to_target:.1f}% to Target ₹{calc_target:,.2f})\n"
+                                f"• <b>Entry Price</b>: ₹{entry_p:,.2f} | <b>Initial SL</b>: ₹{pt.get('original_sl', stop_loss):,.2f}\n"
+                                f"• <b>New Trailing Profit SL</b>: <b>₹{stop_loss:,.2f}</b>\n"
+                                f"• <b>Profit Locked</b>: <b>+{locked_pts:,.2f} pts (+₹{max(0.0, locked_inr):,.0f} gross)</b>\n\n"
+                                f"The trailing stop will continue ratcheting tighter behind favorable price action.\n\n"
+                                f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+                            )
+                            alerts_to_send.append({'subject': subject, 'body': body})
 
                     # Target Runner Mode: Dynamically trail beyond 100% Target to capture explosive runaway trends
                     if pt.get('target_runner_active'):

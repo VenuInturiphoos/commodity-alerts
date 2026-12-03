@@ -100,6 +100,11 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("Auto-update Cloud Failover [skip ci]", sch_src)
         self.assertIn("DHAN_AUTOPILOT_ENABLED: 'false'", sch_src)
 
+    def test_commodity_trailing_sl_arms_above_50pct_or_2r(self):
+        src = inspect.getsource(at.check_and_execute_intraday_targets_and_stops)
+        self.assertIn("trail_triggered = (pct_to_target >= 50.0 or favorable_r >= 2.0)", src)
+        self.assertIn("be_triggered = (pct_to_target >= breakeven_threshold or favorable_r >= 1.2 or hit_t1_milestone)", src)
+
 
 if __name__ == "__main__":
     unittest.main()
