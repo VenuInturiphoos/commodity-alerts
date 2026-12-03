@@ -3,6 +3,246 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-03Dec2026-0939-AXISBANKFUT",
+      "date": "03 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
+      "time_trigger": "09:39 AM IST",
+      "time_6pm": "09:39 AM IST",
+      "time_validation": "09:39 AM IST",
+      "time_615": "09:39 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "AXISBANK-FUT",
+      "name": "Axis Bank Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:AXISBANK26DECFUT",
+      "event_context": "NSE Stock Future (BANKING): Pre-Move VWAP Pullback Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 41.2, RSI: 63.4). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 41.2,
+        "rsi": 63.4,
+        "change_pct": 0.0,
+        "bb_width_pct": 12.07,
+        "daily_vol_pct": 2.3,
+        "close": 1416.9,
+        "ema50": 1314.87,
+        "ema200": 1276.12
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 40.8,
+        "p_stop_pct": 34.0,
+        "p_neither_pct": 25.2,
+        "resolved_win_rate_pct": 54.5,
+        "expected_r": 0.15,
+        "target_r": 1.2,
+        "sample_bars": 661,
+        "summary": "3,000 Replays: 40.8% Target | 34.0% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 8650.0,
+        "potential_gain_inr": 10381.25,
+        "broker": "Dhan",
+        "est_charges_inr": 199.18,
+        "net_loss_at_stop_inr": 8849.18
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY 1 Lot @ \u20b91,424.50",
+        "rationale": "VWAP Pullback Resumption across \u20b91,415.10 (ADX 41.2 | Range spent 21% ATR | Chg +0.57%). Entering 2nd expansion leg with 79% ATR runway left. 3,000 Replays: 40.8% Target | 34.0% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 1424.5,
+        "stop_loss": 1410.66,
+        "target": 1441.11
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 1424.5,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b9195,868.75 > Avail: \u20b933,567.77). Alert Sent.",
+        "detail": "Pre-Move VWAP Pullback Breakout: Setup confirmed, but available futures cash \u20b933,567.77 is insufficient for margin \u20b9195,868.75."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 1424.5,
+        "entry_time": "09:39 AM IST",
+        "exit_price": 1424.5,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Pre-Move VWAP Pullback Breakout cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b9195,868.75 > Avail: \u20b933,567.77). Discretionary alert sent."
+      }
+    },
+    {
+      "id": "ADV-03Dec2026-0939-DIXONFUT",
+      "date": "03 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
+      "time_trigger": "09:39 AM IST",
+      "time_6pm": "09:39 AM IST",
+      "time_validation": "09:39 AM IST",
+      "time_615": "09:39 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "DIXON-FUT",
+      "name": "Dixon Tech Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:DIXON26DECFUT",
+      "event_context": "NSE Stock Future (CONSUMER): Pre-Move VWAP Pullback Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 20.5, RSI: 57.2). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 20.5,
+        "rsi": 57.2,
+        "change_pct": 0.0,
+        "bb_width_pct": 7.45,
+        "daily_vol_pct": 3.02,
+        "close": 13315.0,
+        "ema50": 12849.22,
+        "ema200": 12896.47
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 31.3,
+        "p_stop_pct": 22.8,
+        "p_neither_pct": 45.9,
+        "resolved_win_rate_pct": 57.8,
+        "expected_r": 0.148,
+        "target_r": 1.2,
+        "sample_bars": 657,
+        "summary": "3,000 Replays: 31.3% Target | 22.8% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 9669.0,
+        "potential_gain_inr": 11603.0,
+        "broker": "Dhan",
+        "est_charges_inr": 160.64,
+        "net_loss_at_stop_inr": 9829.64
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY 1 Lot @ \u20b913,339.00",
+        "rationale": "VWAP Pullback Resumption across \u20b913,302.25 (ADX 20.5 | Range spent 35% ATR | Chg +0.97%). Entering 2nd expansion leg with 65% ATR runway left. 3,000 Replays: 31.3% Target | 22.8% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 13339.0,
+        "stop_loss": 13145.62,
+        "target": 13571.06
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 13339.0,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b9146,729.00 > Avail: \u20b933,567.77). Alert Sent.",
+        "detail": "Pre-Move VWAP Pullback Breakout: Setup confirmed, but available futures cash \u20b933,567.77 is insufficient for margin \u20b9146,729.00."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 13339.0,
+        "entry_time": "09:39 AM IST",
+        "exit_price": 13339.0,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Pre-Move VWAP Pullback Breakout cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b9146,729.00 > Avail: \u20b933,567.77). Discretionary alert sent."
+      }
+    },
+    {
       "id": "ADV-03Dec2026-0938-AXISBANKFUT",
       "date": "03 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
@@ -699,8 +939,8 @@
         "entry_time": "09:34 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.2,
-        "pnl_inr": 500.0,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
         "status": "ACTIVE",
         "margin_required_inr": 147150.0,
         "holding_type": "INTRADAY",
@@ -730,8 +970,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 326.8,
-        "change_pct": -0.06
+        "current_price": 327.0,
+        "change_pct": 0.0
       }
     },
     {
@@ -19440,13 +19680,13 @@
       }
     }
   ],
-  "last_updated": "03 Dec 2026, 09:38 AM IST",
+  "last_updated": "03 Dec 2026, 09:39 AM IST",
   "summary": {
-    "total_signals": 253,
+    "total_signals": 255,
     "executed_count": 49,
     "correct_count": 27,
     "wrong_count": 20,
-    "protected_count": 204,
+    "protected_count": 206,
     "win_rate_pct": 57.4,
     "broker": "Dhan",
     "total_gross_pnl_inr": 23752.19,
