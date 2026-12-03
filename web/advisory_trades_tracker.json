@@ -11135,28 +11135,29 @@
         "entry_time": "09:54 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 9.8,
-        "pnl_inr": 1058.4,
+        "pnl_points": 10.2,
+        "pnl_inr": 1101.6,
         "status": "ACTIVE",
         "target": 941.36,
-        "stop_loss": 975.35,
+        "stop_loss": 957.68,
         "initial_stop_loss": 975.35,
         "original_sl": 975.35,
         "peak_high": 960.2,
-        "trough_low": 950.0,
+        "trough_low": 949.7,
         "margin_required_inr": 20733.84,
         "product_type": "MIS_INTRADAY",
-        "trailing_sl_active": false,
-        "stage_2_profit_locked": false,
-        "target_runner_active": false
+        "trailing_sl_active": true,
+        "stage_2_profit_locked": true,
+        "target_runner_active": false,
+        "sl_updated_epoch": 1796277809.930789
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9975.35)",
+        "badge": "Fee-Shielded Breakeven \ud83d\udcb0 (SL @ \u20b9957.68)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (53% to target). Technical SL fixed @ \u20b9975.35; fee-shielded breakeven SL arms automatically once 55% of target is reached."
+        "summary": "55%+ target reached (55%). Fee-shielded SL @ \u20b9957.68 locks +\u20b9156.08 est. net profit (+2.22 pts) while giving room to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] AU Small Finance Bank Limited SELL @ \u20b9959.90 (09:54 AM IST)",
@@ -11164,8 +11165,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 950.1,
-        "change_pct": -1.02
+        "current_price": 949.7,
+        "change_pct": -1.06
       }
     },
     {
@@ -12530,8 +12531,8 @@
         "entry_time": "09:34 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.4,
-        "pnl_inr": 3500.0,
+        "pnl_points": 1.3,
+        "pnl_inr": 3250.0,
         "status": "ACTIVE",
         "margin_required_inr": 147150.0,
         "holding_type": "INTRADAY",
@@ -12561,8 +12562,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 325.6,
-        "change_pct": -0.43
+        "current_price": 325.7,
+        "change_pct": -0.4
       }
     },
     {
@@ -12663,8 +12664,8 @@
         "entry_time": "09:03 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 4.15,
-        "pnl_inr": 16600.0,
+        "pnl_points": 3.8,
+        "pnl_inr": 15200.0,
         "status": "ACTIVE",
         "margin_required_inr": 138121.2,
         "holding_type": "INTRADAY",
@@ -12694,8 +12695,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 361.25,
-        "change_pct": -1.14
+        "current_price": 361.6,
+        "change_pct": -1.04
       }
     },
     {
@@ -31271,7 +31272,7 @@
       }
     }
   ],
-  "last_updated": "03 Dec 2026, 11:32 AM IST",
+  "last_updated": "03 Dec 2026, 11:33 AM IST",
   "summary": {
     "total_signals": 350,
     "executed_count": 52,
