@@ -132,6 +132,13 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("is_synthetic_commodity_quote(quote_item, item)", trig_src)
         self.assertIn("Quote Divergence Guard Blocked", trig_src)
 
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "web", "index.html")) as f:
+            ui_src = f.read()
+        self.assertIn("if (clean === 'GOLDTEN' && cs === 'GOLDM') return true;", ui_src)
+        self.assertIn("if (clean === 'GOLDTEN') return 'MCX:GOLDM1!';", ui_src)
+        self.assertNotIn("if (clean === 'GOLDTEN') return 'MCX:GOLD1!';", ui_src)
+
 
 if __name__ == "__main__":
     unittest.main()
