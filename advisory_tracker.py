@@ -5447,9 +5447,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
         if not sym or sym not in LOT_SIZES:
             continue
 
-        # Strict Exclusion Guard: Copper, Natural Gas, and Aluminium are excluded per user preference
+        # Strict Exclusion Guard: Copper and Aluminium are excluded per user preference (Natural Gas enabled via Controlled Middle Ground)
         canon_sym = get_canonical_commodity_root(sym)
-        if canon_sym in ['COPPER', 'NATURALGAS', 'ALUMINIUM']:
+        if canon_sym in ['COPPER', 'ALUMINIUM']:
             continue
         if any(
             get_canonical_commodity_root(t.get('symbol')) == canon_sym
@@ -5939,14 +5939,39 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 print(f"🚫 Universal Exhaustion Guard: Blocked {sym} SELL. RSI ({rsi:.1f}) is <= {min_sell_rsi:.1f} (extreme oversold). Selling into exhausted floor strictly prohibited.")
                 continue
 
-            # 🛡️ Lower Circuit Runway Guard: Never SHORT into an exchange trading halt
+            # 🛡️ Exchange Circuit Runway Guard: Never trade into an immediate halt; clamp oversized targets inside circuit if R:R >= 1.1
+            sl_dist_chk = abs(cur_p - sl) if sl else (cur_p * 0.01)
+            circ_pad = round(max(cur_p * 0.0025, 0.25), 2)
             if action == "SELL":
                 if dist_lc is not None and dist_lc < 0.8:
                     print(f"🛡️ Circuit Runway Guard: Blocked {sym} SELL. Distance to Lower Circuit is only {dist_lc:.2f}% (< 0.80%). Insufficient runway before exchange trading halt.")
                     continue
                 if tgt and lc and tgt <= lc:
-                    print(f"🛡️ Circuit Runway Guard: Blocked {sym} SELL. Target (₹{tgt:,.2f}) penetrates Lower Circuit (₹{lc:,.2f}). Unachievable target.")
+                    safe_tgt = round(lc + circ_pad, 2)
+                    adj_rrr = ((cur_p - safe_tgt) / sl_dist_chk) if sl_dist_chk > 0 else 0.0
+                    if safe_tgt < cur_p and adj_rrr >= 1.1:
+                        print(f"📐 [CIRCUIT RUNWAY CLAMP] {sym} SELL target adjusted ₹{tgt:,.2f} -> ₹{safe_tgt:,.2f} (above LC ₹{lc:,.2f}, R:R {adj_rrr:.2f}R).")
+                        tgt = safe_tgt
+                        if target_1 is not None and target_1 <= lc:
+                            target_1 = safe_tgt
+                    else:
+                        print(f"🛡️ Circuit Runway Guard: Blocked {sym} SELL. Target (₹{tgt:,.2f}) penetrates Lower Circuit (₹{lc:,.2f}) and clamped R:R ({adj_rrr:.2f}R) < 1.1R.")
+                        continue
+            elif action == "BUY":
+                if dist_uc is not None and dist_uc < 0.8:
+                    print(f"🛡️ Circuit Runway Guard: Blocked {sym} BUY. Distance to Upper Circuit is only {dist_uc:.2f}% (< 0.80%). Insufficient runway before exchange trading halt.")
                     continue
+                if tgt and uc and tgt >= uc:
+                    safe_tgt = round(uc - circ_pad, 2)
+                    adj_rrr = ((safe_tgt - cur_p) / sl_dist_chk) if sl_dist_chk > 0 else 0.0
+                    if safe_tgt > cur_p and adj_rrr >= 1.1:
+                        print(f"📐 [CIRCUIT RUNWAY CLAMP] {sym} BUY target adjusted ₹{tgt:,.2f} -> ₹{safe_tgt:,.2f} (below UC ₹{uc:,.2f}, R:R {adj_rrr:.2f}R).")
+                        tgt = safe_tgt
+                        if target_1 is not None and target_1 >= uc:
+                            target_1 = safe_tgt
+                    else:
+                        print(f"🛡️ Circuit Runway Guard: Blocked {sym} BUY. Target (₹{tgt:,.2f}) penetrates Upper Circuit (₹{uc:,.2f}) and clamped R:R ({adj_rrr:.2f}R) < 1.1R.")
+                        continue
 
             if action == "BUY" and (rsi is not None and rsi >= max_buy_rsi):
                 print(f"🚫 Universal Exhaustion Guard: Blocked {sym} BUY. RSI ({rsi:.1f}) is >= {max_buy_rsi:.1f} (extreme overbought). Buying into exhausted ceiling strictly prohibited.")
