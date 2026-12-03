@@ -131,8 +131,14 @@ jobs:
           git add web/alerts_state.json web/circuits_data.json web/circuits_history_30d.json web/circuits_history_60d.json web/advisory_trades_tracker.json web/stock_investments_tracker.json web/golden_cross_history.json web/nifty_crossover_oversold.json
           if ! git diff --staged --quiet; then
             git commit -m "Auto-record commodity advisory dispatch state"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              git pull --rebase -X theirs origin main || (git rebase --abort || true; git pull origin main --no-rebase -X ours || true)
+              if git push origin HEAD:main; then
+                echo "State pushed cleanly on attempt $attempt."
+                break
+              fi
+              sleep 3
+            done
           else
             echo "No state changes to commit."
           fi

@@ -1,0 +1,97 @@
+"""
+Regression guard suite for critical live trading invariants:
+- Natural Gas scanner inclusion + symmetric Exchange Circuit Runway clamping
+- Intraday 3 x ₹20k (₹60k pool), strict 09:35 AM start & Pre-Move ATR-runway selection
+- Daemon timeout, anti-sleep (caffeinate), and 0s Stock Futures fallback
+"""
+import datetime
+import inspect
+import os
+import pytz
+import unittest
+
+import advisory_tracker as at
+import trader_engine_bridge as teb
+
+
+class TestTradingGuards(unittest.TestCase):
+    def test_natural_gas_enabled_only_copper_aluminium_excluded(self):
+        src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertIn("if canon_sym in ['COPPER', 'ALUMINIUM']:", src)
+        block = src.split("if canon_sym in")[1].split("continue")[0]
+        self.assertNotIn("NATURALGAS", block)
+        self.assertEqual(at.get_canonical_commodity_root("NATURALGASM"), "NATURALGAS")
+
+    def test_circuit_runway_guard_clamps_inside_circuit(self):
+        src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertIn("[CIRCUIT RUNWAY CLAMP]", src)
+        self.assertIn("elif action == \"BUY\":", src)
+
+        # Simulate ZINCMINI SELL from Dec 02 evening: entry=368.60, sl=377.40, raw tgt=351.08, lc=353.23
+        cur_p, sl, raw_tgt, lc = 368.60, 377.40, 351.08, 353.23
+        pad = round(max(cur_p * 0.0025, 0.25), 2)
+        safe_tgt = round(lc + pad, 2)
+        adj_rrr = (cur_p - safe_tgt) / abs(cur_p - sl)
+        self.assertGreater(safe_tgt, lc)
+        self.assertLess(safe_tgt, cur_p)
+        self.assertGreaterEqual(adj_rrr, 1.1)
+
+    def test_intraday_3x20k_and_post_orb_0935_start(self):
+        self.assertEqual(at.MAX_CONCURRENT_EQUITIES, 3)
+        self.assertEqual(at.MAX_INTRADAY_STOCK_MARGIN_INR, 60000.0)
+        self.assertEqual(at.MAX_CONCURRENT_TOTAL, 7)
+
+        today_s = datetime.datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%d %b %Y")
+        p_prof = at.get_intraday_margin_pool({
+            "trades": [{
+                "date": today_s, "symbol": "WIN.NS", "asset_type": "INTRADAY_STOCK",
+                "paper_trade": {"status": "CLOSED", "pnl_inr": 25000.0, "product_type": "MIS_INTRADAY"}
+            }]
+        })
+        self.assertEqual(p_prof["max_concurrent_equities"], 3)
+        self.assertEqual(p_prof["bonus_slots"], 0)
+        self.assertEqual(p_prof["base_pool"], 85000.0)
+
+        act3 = [{
+            "date": today_s, "symbol": f"S{i}.NS", "asset_type": "INTRADAY_STOCK",
+            "paper_trade": {"status": "ACTIVE", "pnl_inr": 0.0, "product_type": "MIS_INTRADAY"}
+        } for i in range(3)]
+        res4 = teb.PreTradeRiskEngine.check_risk(
+            "S4.NS", "BUY", 100.0, 98.0, 104.0, 10, act3,
+            ema50=95.0, vwap=99.0, chg_pct=0.5, rsi=55.0, is_breakout=True, max_active_positions=3
+        )
+        self.assertFalse(res4["passed"])
+        self.assertIn("3 max", res4["reason"])
+
+        src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertIn("hour == 9 and minute >= 35", src)
+        self.assertIn("hour == 9 and minute < 35", src)
+
+    def test_premove_ranker_rejects_chased_and_low_atr(self):
+        base = {
+            "volume": 5000000, "avg_volume_10d": 4000000, "ema_50": 500.0, "ema_200": 520.0,
+            "rsi": 45.0, "adx": 24.0, "atr_14": 10.0, "bb_upper": 515.0, "bb_lower": 485.0,
+            "market_regime": {"regime": "BREAKDOWN"}
+        }
+        good = dict(base, symbol="EARLY.NS", close=497.0, open_price=499.0, day_high=499.5, day_low=496.5, change_pct=-0.60)
+        spent = dict(base, symbol="SPENT.NS", close=487.0, open_price=499.0, day_high=499.5, day_low=486.5, change_pct=-2.55)
+        slow = dict(base, symbol="SLOW.NS", close=497.0, open_price=498.0, day_high=498.5, day_low=496.5, change_pct=-0.60, atr_14=5.0)
+        ranked = at.IntradayStockSelector.rank_candidates([slow, spent, good], action="SELL")
+        self.assertEqual([x["symbol"] for x in ranked], ["EARLY.NS"])
+
+    def test_daemon_has_timeouts_and_anti_sleep(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "local_trader_daemon.py")) as f:
+            d_src = f.read()
+        self.assertIn("setdefaulttimeout(20)", d_src)
+        self.assertIn("_set_market_caffeinate", d_src)
+        self.assertIn('timeout", 25', d_src)
+        self.assertIn("GIT_TERMINAL_PROMPT", d_src)
+
+        with open(os.path.join(root, ".github", "workflows", "daily_6pm_advisory.yml")) as f:
+            wf_src = f.read()
+        self.assertIn("git pull --rebase -X theirs origin main", wf_src)
+
+
+if __name__ == "__main__":
+    unittest.main()

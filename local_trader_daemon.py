@@ -38,11 +38,43 @@ def acquire_singleton_lock():
 
 acquire_singleton_lock()
 
-# Force IPv4 routing for Dhan API requests to strictly match whitelisted Primary Static IP
+# Force IPv4 routing & bounded 20s global socket timeout so hung sockets/yfinance calls never stall cycles
 try:
     urllib_conn.allowed_gai_family = lambda: socket.AF_INET
+    socket.setdefaulttimeout(20)
 except Exception:
     pass
+
+_CAFFEINATE_PROC = None
+
+def _set_market_caffeinate(keep_awake):
+    """Prevents macOS idle sleep during active NSE/MCX hours (09:00-23:55 IST) and releases off-hours."""
+    global _CAFFEINATE_PROC
+    if sys.platform != "darwin" or not os.path.exists("/usr/bin/caffeinate"):
+        return
+    if keep_awake:
+        if _CAFFEINATE_PROC is None or _CAFFEINATE_PROC.poll() is not None:
+            try:
+                _CAFFEINATE_PROC = subprocess.Popen(
+                    ["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL
+                )
+                print(f"☕ [ANTI-SLEEP] Caffeinate assertion enabled (PID {_CAFFEINATE_PROC.pid}) for market hours.")
+            except Exception as e:
+                print(f"⚠️ Caffeinate start error: {e}")
+    else:
+        if _CAFFEINATE_PROC is not None and _CAFFEINATE_PROC.poll() is None:
+            try:
+                _CAFFEINATE_PROC.terminate()
+                _CAFFEINATE_PROC.wait(timeout=3)
+                print("😴 [ANTI-SLEEP] Market closed — caffeinate released.")
+            except Exception:
+                try:
+                    _CAFFEINATE_PROC.kill()
+                except Exception:
+                    pass
+            _CAFFEINATE_PROC = None
 
 try:
     sys.stdout.reconfigure(line_buffering=True)
@@ -180,6 +212,7 @@ def run_daemon():
             now_str = now_ist.strftime("%I:%M:%S %p")
             
             if not is_market_open():
+                _set_market_caffeinate(False)
                 try:
                     import importlib
                     import advisory_tracker
@@ -209,6 +242,7 @@ def run_daemon():
                     time.sleep(10)
                 continue
 
+            _set_market_caffeinate(True)
             iteration += 1
             load_dotenv(override=True)
             try:
@@ -286,6 +320,7 @@ def run_daemon():
                 break
             time.sleep(5)
 
+    _set_market_caffeinate(False)
     print("\n🛑 Local Autopilot Trading Daemon stopped safely.")
 
 if __name__ == "__main__":
