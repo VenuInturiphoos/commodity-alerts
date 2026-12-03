@@ -3,6 +3,134 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-03Dec2026-0934-NATURALGASM",
+      "date": "03 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
+      "time_trigger": "09:34 AM IST",
+      "time_6pm": "09:34 AM IST",
+      "time_validation": "09:34 AM IST",
+      "time_615": "09:34 AM IST",
+      "time_exit": "11:45 PM IST",
+      "holding_type": "INTRADAY",
+      "is_swing_trade": false,
+      "confluence_score": null,
+      "target_1": 318.16,
+      "target_2": 318.16,
+      "symbol": "NATURALGASM",
+      "name": "Natural Gas Mini",
+      "lot_size": 2500,
+      "event_context": "Indicator Confluence: Pre-Volatility Coil Expansion (Sell Futures - Option A)",
+      "regime": {
+        "regime": "CHOP_CONSOLIDATION",
+        "badge": "\ud83d\udca4 Chop / Consolidation",
+        "short_tag": "Chop / Range",
+        "color": "#c084fc",
+        "bg_color": "rgba(192, 132, 252, 0.12)",
+        "border_color": "rgba(192, 132, 252, 0.35)",
+        "mandate": "Non-trending chop (ADX: 19.8, BBW: 15.1%). Breakouts are prone to fakeouts. Favorable for range-bound mean reversion.",
+        "allowed_strategies": [
+          "MEAN_REVERSION",
+          "RANGE_BOUND_SUPPORT_BUY",
+          "STAGED_LIMITS"
+        ],
+        "blocked_strategies": [
+          "TREND_BREAKOUT_BUY",
+          "HIGH_BETA_FUTURES",
+          "GOLDEN_CROSS"
+        ],
+        "icon": "fa-solid fa-arrows-left-right",
+        "adx": 19.8,
+        "rsi": 44.3,
+        "change_pct": 0.18,
+        "bb_width_pct": 15.12,
+        "daily_vol_pct": 3.78,
+        "close": 327.0,
+        "ema50": 345.86944549363716,
+        "ema200": 345.86944549363716
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "BREAKOUT_MOMENTUM_EXPANSION",
+        "verdict_text": "Breakout Momentum Expansion \u26a1 (High-Conviction Breakout)",
+        "p_target_pct": 5.1,
+        "p_stop_pct": 29.7,
+        "p_neither_pct": 65.3,
+        "resolved_win_rate_pct": 14.6,
+        "expected_r": -0.205,
+        "target_r": 1.8,
+        "sample_bars": 2018,
+        "summary": "3,000 Replays: 5.1% Target | 29.7% Stop | Expected: -0.20R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.8,
+        "loss_at_stop_inr": 12275.0,
+        "potential_gain_inr": 22100.0,
+        "broker": "Dhan",
+        "est_charges_inr": 188.31,
+        "net_loss_at_stop_inr": 12463.31
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9327.00",
+        "rationale": "Option A Directional Futures: SELL confirmed on NATURALGASM. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 95.0/100. Entry: \u20b9327.00 | Stop tucked under structure: \u20b9331.91 | Target (1.8R): \u20b9318.16. 3,000 Replays: 5.1% Target | 29.7% Stop | Expected: -0.20R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))",
+        "reference_price": 327.0,
+        "stop_loss": 331.91,
+        "target": 318.16,
+        "target_1": 318.16,
+        "target_2": 318.16,
+        "original_stop_loss": 331.91,
+        "original_target": 318.16
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 327.0,
+        "action_taken": "Entered SELL 2500 units @ \u20b9327.00",
+        "detail": "Pre-Volatility Coil Expansion (Sell Futures - Option A): Option A Directional Futures: SELL confirmed on NATURALGASM. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 95.0/100. Entry: \u20b9327.00 | Stop tucked under structure: \u20b9331.91 | Target (1.8R): \u20b9318.16. | 3,000 Replays: 5.1% Target | 29.7% Stop | Expected: -0.20R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 2500,
+        "entry_price": 327.0,
+        "entry_time": "09:34 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "margin_required_inr": 147150.0,
+        "holding_type": "INTRADAY",
+        "target": 318.16,
+        "target_1": 318.16,
+        "target_2": 318.16,
+        "breakeven_active": false,
+        "stop_loss": 331.91,
+        "initial_stop_loss": 331.91,
+        "original_sl": 331.91,
+        "peak_high": 327.0,
+        "trough_low": 327.0,
+        "entry_day_high": 327.0,
+        "entry_day_low": 327.0
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Volatility Coil Expansion (Sell Futures - Option A) active: SELL @ \u20b9327.00 (Target: \u20b9318.16, SL: \u20b9331.91) | 3,000 Replays: 5.1% Target | 29.7% Stop | Expected: -0.20R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Natural Gas Mini SELL @ \u20b9327.00 (09:34 AM IST)",
+        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>03 Dec 2026, 09:34 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Natural Gas Mini (NATURALGASM)\n\u2022 <b>Signal</b>: <b>SELL 2500 units @ \u20b9327.00</b>\n\u2022 <b>Setup</b>: Pre-Volatility Coil Expansion (Sell Futures - Option A)\n\u2022 <b>Technical Rationale</b>: Option A Directional Futures: SELL confirmed on NATURALGASM. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 95.0/100. Entry: \u20b9327.00 | Stop tucked under structure: \u20b9331.91 | Target (1.8R): \u20b9318.16.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>5.1% Win Prob | -0.20R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9331.91 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9318.16 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: \u20b9318.16 (3.5R Explosive Runner)\n\u2022 <b>Capital Sizing</b>: \u20b91,50,000 Margin Allocated (Split into 2 concurrent trades on \u20b93 Lakhs capital)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-03Dec2026-0903-ZINCMINI",
       "date": "03 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Ignition Volatility Coil (Trend-Aligned))",
@@ -100,8 +228,8 @@
         "entry_time": "09:03 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.7,
-        "pnl_inr": 2800.0,
+        "pnl_points": 0.75,
+        "pnl_inr": 3000.0,
         "status": "ACTIVE",
         "margin_required_inr": 138121.2,
         "holding_type": "INTRADAY",
@@ -131,8 +259,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 364.7,
-        "change_pct": -0.19
+        "current_price": 364.65,
+        "change_pct": -0.21
       }
     },
     {
@@ -18710,8 +18838,8 @@
   ],
   "last_updated": "03 Dec 2026, 09:34 AM IST",
   "summary": {
-    "total_signals": 247,
-    "executed_count": 48,
+    "total_signals": 248,
+    "executed_count": 49,
     "correct_count": 27,
     "wrong_count": 20,
     "protected_count": 199,
@@ -18724,12 +18852,12 @@
     "intraday_pnl_inr": 2303.11,
     "intraday_booked_profit_inr": 2303.11,
     "intraday_pool_balance_inr": 62303.11,
-    "avg_trade_pnl_inr": 392.48,
-    "active_trades_count": 1,
+    "avg_trade_pnl_inr": 384.47,
+    "active_trades_count": 2,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 318838.97,
-    "used_margin_inr": 138121.2,
-    "available_cash_inr": 180717.77,
+    "used_margin_inr": 285271.2,
+    "available_cash_inr": 33567.77,
     "net_worth_inr": 318838.97
   },
   "check_715_sent_date": "30 Nov 2026"
