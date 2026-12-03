@@ -3,6 +3,136 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-03Dec2026-0950-BSE",
+      "date": "03 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
+      "time_trigger": "09:50 AM IST",
+      "time_6pm": "09:50 AM IST",
+      "time_validation": "09:50 AM IST",
+      "time_615": "09:50 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "BSE.NS",
+      "name": "BSE Ltd.",
+      "lot_size": 26,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Pre-Move VWAP Pullback Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 41.5, RSI: 63.8). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 41.5,
+        "rsi": 63.8,
+        "change_pct": 0.0,
+        "bb_width_pct": 10.1,
+        "daily_vol_pct": 2.96,
+        "close": 4014.4,
+        "ema50": 3665.85,
+        "ema200": 3400.25
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 27.6,
+        "p_stop_pct": 20.8,
+        "p_neither_pct": 51.6,
+        "resolved_win_rate_pct": 57.0,
+        "expected_r": 0.123,
+        "target_r": 1.2,
+        "sample_bars": 662,
+        "summary": "3,000 Replays: 27.6% Target | 20.8% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1581.06,
+        "potential_gain_inr": 1897.22,
+        "broker": "Dhan",
+        "est_charges_inr": 83.53,
+        "net_loss_at_stop_inr": 1664.59
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY @ \u20b94,014.40",
+        "rationale": "VWAP Pullback Resumption across \u20b94,011.80 (ADX 41.5 | Range spent 54% ATR | Chg +1.12%). Entering 2nd expansion leg with 46% ATR runway left. 3,000 Replays: 27.6% Target | 20.8% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 4014.4,
+        "stop_loss": 3953.59,
+        "target": 4087.37
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 4014.4,
+        "action_taken": "Entered BUY 26 shares @ \u20b94,014.40",
+        "detail": "Pre-Move VWAP Pullback Breakout: VWAP Pullback Resumption across \u20b94,011.80 (ADX 41.5 | Range spent 54% ATR | Chg +1.12%). Entering 2nd expansion leg with 46% ATR runway left. | 3,000 Replays: 27.6% Target | 20.8% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 26,
+        "entry_price": 4014.4,
+        "entry_time": "09:50 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 4087.37,
+        "stop_loss": 3953.59,
+        "initial_stop_loss": 3953.59,
+        "original_sl": 3953.59,
+        "peak_high": 4014.4,
+        "trough_low": 4014.4,
+        "margin_required_inr": 20874.88,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Move VWAP Pullback Breakout active: BUY @ \u20b94,014.40 (Target: \u20b94,087.37, SL: \u20b93,953.59) | 3,000 Replays: 27.6% Target | 20.8% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] BSE Ltd. BUY @ \u20b94,014.40 (09:50 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>03 Dec 2026, 09:50 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>BSE Ltd. (BSE)</b>\n\u2022 <b>Signal</b>: <b>BUY 26 shares @ \u20b94,014.40</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakout\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b94,011.80 (ADX 41.5 | Range spent 54% ATR | Chg +1.12%). Entering 2nd expansion leg with 46% ATR runway left.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>27.6% Win Prob | +0.12R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b93,953.59</b> (Risk at stop: \u20b91,581.06)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b94,087.37</b>\n\u2022 <b>Position Value</b>: \u20b9104,374.40 (MIS Margin Blocked: \u20b920,874.88 / \u20b962,303 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-03Dec2026-0940-AXISBANKFUT",
       "date": "03 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
@@ -1312,8 +1442,8 @@
         "entry_time": "09:03 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.4,
-        "pnl_inr": 1600.0,
+        "pnl_points": 0.1,
+        "pnl_inr": 400.0,
         "status": "ACTIVE",
         "margin_required_inr": 138121.2,
         "holding_type": "INTRADAY",
@@ -1343,8 +1473,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 365.0,
-        "change_pct": -0.11
+        "current_price": 365.3,
+        "change_pct": -0.03
       }
     },
     {
@@ -19920,10 +20050,10 @@
       }
     }
   ],
-  "last_updated": "03 Dec 2026, 09:49 AM IST",
+  "last_updated": "03 Dec 2026, 09:50 AM IST",
   "summary": {
-    "total_signals": 257,
-    "executed_count": 49,
+    "total_signals": 258,
+    "executed_count": 50,
     "correct_count": 27,
     "wrong_count": 20,
     "protected_count": 208,
@@ -19936,12 +20066,12 @@
     "intraday_pnl_inr": 2303.11,
     "intraday_booked_profit_inr": 2303.11,
     "intraday_pool_balance_inr": 62303.11,
-    "avg_trade_pnl_inr": 384.47,
-    "active_trades_count": 2,
+    "avg_trade_pnl_inr": 376.78,
+    "active_trades_count": 3,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 318838.97,
-    "used_margin_inr": 285271.2,
-    "available_cash_inr": 33567.77,
+    "used_margin_inr": 306146.08,
+    "available_cash_inr": 12692.89,
     "net_worth_inr": 318838.97
   },
   "check_715_sent_date": "30 Nov 2026"
