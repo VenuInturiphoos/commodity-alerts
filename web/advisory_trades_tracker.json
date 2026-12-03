@@ -9545,8 +9545,8 @@
         "entry_time": "10:11 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 3.8,
-        "pnl_inr": 243.2,
+        "pnl_points": 3.5,
+        "pnl_inr": 224.0,
         "status": "ACTIVE",
         "target": 1556.68,
         "stop_loss": 1652.23,
@@ -9574,8 +9574,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1605.0,
-        "change_pct": -0.24
+        "current_price": 1605.3,
+        "change_pct": -0.22
       }
     },
     {
@@ -10893,8 +10893,8 @@
         "entry_time": "09:54 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 6.2,
-        "pnl_inr": 669.6,
+        "pnl_points": 6.1,
+        "pnl_inr": 658.8,
         "status": "ACTIVE",
         "target": 941.36,
         "stop_loss": 975.35,
@@ -10922,8 +10922,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 953.7,
-        "change_pct": -0.65
+        "current_price": 953.8,
+        "change_pct": -0.64
       }
     },
     {
@@ -10934,7 +10934,7 @@
       "time_6pm": "09:50 AM IST",
       "time_validation": "09:50 AM IST",
       "time_615": "09:50 AM IST",
-      "time_exit": "03:05 PM IST",
+      "time_exit": "11:13 AM IST",
       "symbol": "BSE.NS",
       "name": "BSE Ltd.",
       "lot_size": 26,
@@ -11028,11 +11028,11 @@
         "quantity": 26,
         "entry_price": 4014.4,
         "entry_time": "09:50 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": 66.0,
-        "pnl_inr": 1716.0,
-        "status": "ACTIVE",
+        "exit_price": 4072.05,
+        "exit_time": "11:13 AM IST",
+        "pnl_points": 57.65,
+        "pnl_inr": 1414.49,
+        "status": "CLOSED",
         "target": 4087.37,
         "stop_loss": 4072.05,
         "initial_stop_loss": 3953.59,
@@ -11044,15 +11044,62 @@
         "trailing_sl_active": true,
         "stage_2_profit_locked": true,
         "target_runner_active": false,
-        "sl_updated_epoch": 1796276034.038878
+        "sl_updated_epoch": 1796276034.038878,
+        "gross_pnl_inr": 1498.9,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "EQUITY_INTRADAY",
+          "buy_turnover": 104374.4,
+          "sell_turnover": 105873.3,
+          "total_turnover": 210247.7,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 26.47,
+          "exchange_charges": 6.24,
+          "sebi_charges": 0.21,
+          "stamp_duty": 3.13,
+          "gst": 8.36,
+          "dp_charges": 0.0,
+          "total_charges": 84.41,
+          "gross_pnl": 1498.9,
+          "net_pnl": 1414.49,
+          "summary_text": "Gross: +\u20b91,498.90 | Dhan Charges: -\u20b984.41 (Brok \u20b940.00 + Taxes \u20b944.41) | Net: +\u20b91,414.49"
+        },
+        "net_pnl_inr": 1414.49,
+        "exit_trigger": "TRAILING_PROFIT_HIT"
       },
       "eod_outcome": {
-        "session_close": null,
+        "session_close": 4072.05,
         "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Fee-Shielded Breakeven \ud83d\udcb0 (SL @ \u20b94,072.05)",
-        "pnl_display": "Ticking Live...",
-        "summary": "55%+ target reached (94%). Fee-shielded SL @ \u20b94,072.05 locks +\u20b91,414.43 est. net profit (+57.65 pts) while giving room to target."
+        "outcome": "CORRECT",
+        "badge": "Trailing Profit \ud83d\udcb0 (11:13 AM IST)",
+        "pnl_display": "+\u20b91,414.49",
+        "summary": "Structural Trailing Profit Exit \ud83d\udcb0 (Exit \u20b94,072.05 | Structure Support Retested) at 11:13 AM IST. Entry: \u20b94,014.40 -> Exit: \u20b94,072.05 (Gross: +\u20b91,498.90 | Dhan: -\u20b984.41 | Net: +\u20b91,414.49).",
+        "exit_time": "11:13 AM IST",
+        "exit_trigger": "TRAILING_PROFIT_HIT",
+        "gross_pnl_inr": 1498.9,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "EQUITY_INTRADAY",
+          "buy_turnover": 104374.4,
+          "sell_turnover": 105873.3,
+          "total_turnover": 210247.7,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 26.47,
+          "exchange_charges": 6.24,
+          "sebi_charges": 0.21,
+          "stamp_duty": 3.13,
+          "gst": 8.36,
+          "dp_charges": 0.0,
+          "total_charges": 84.41,
+          "gross_pnl": 1498.9,
+          "net_pnl": 1414.49,
+          "summary_text": "Gross: +\u20b91,498.90 | Dhan Charges: -\u20b984.41 (Brok \u20b940.00 + Taxes \u20b944.41) | Net: +\u20b91,414.49"
+        },
+        "net_pnl_inr": 1414.49
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] BSE Ltd. BUY @ \u20b94,014.40 (09:50 AM IST)",
@@ -11060,8 +11107,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4080.4,
-        "change_pct": 1.64
+        "current_price": 4071.0,
+        "change_pct": 1.41
       }
     },
     {
@@ -12374,8 +12421,8 @@
         "entry_time": "09:03 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 4.15,
-        "pnl_inr": 16600.0,
+        "pnl_points": 4.1,
+        "pnl_inr": 16400.0,
         "status": "ACTIVE",
         "margin_required_inr": 138121.2,
         "holding_type": "INTRADAY",
@@ -12405,8 +12452,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 361.25,
-        "change_pct": -1.14
+        "current_price": 361.3,
+        "change_pct": -1.12
       }
     },
     {
@@ -30986,25 +31033,25 @@
   "summary": {
     "total_signals": 348,
     "executed_count": 52,
-    "correct_count": 27,
+    "correct_count": 28,
     "wrong_count": 20,
     "protected_count": 296,
-    "win_rate_pct": 57.4,
+    "win_rate_pct": 58.3,
     "broker": "Dhan",
-    "total_gross_pnl_inr": 23752.19,
-    "total_charges_inr": 4913.22,
-    "total_pnl_inr": 18838.97,
+    "total_gross_pnl_inr": 25251.09,
+    "total_charges_inr": 4997.63,
+    "total_pnl_inr": 20253.46,
     "commodity_pnl_inr": 16535.86,
-    "intraday_pnl_inr": 2303.11,
-    "intraday_booked_profit_inr": 2303.11,
-    "intraday_pool_balance_inr": 62303.11,
-    "avg_trade_pnl_inr": 362.29,
-    "active_trades_count": 5,
+    "intraday_pnl_inr": 3717.6,
+    "intraday_booked_profit_inr": 3717.6,
+    "intraday_pool_balance_inr": 63717.6,
+    "avg_trade_pnl_inr": 389.49,
+    "active_trades_count": 4,
     "starting_cash_inr": 300000.0,
-    "current_cash_inr": 318838.97,
-    "used_margin_inr": 347472.56,
+    "current_cash_inr": 320253.46,
+    "used_margin_inr": 326597.68,
     "available_cash_inr": 0.0,
-    "net_worth_inr": 318838.97
+    "net_worth_inr": 320253.46
   },
   "check_715_sent_date": "30 Nov 2026"
 }
