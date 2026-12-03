@@ -107,31 +107,38 @@
         "entry_time": "09:54 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": -0.1,
+        "pnl_inr": -10.8,
         "status": "ACTIVE",
         "target": 941.36,
         "stop_loss": 975.35,
         "initial_stop_loss": 975.35,
         "original_sl": 975.35,
-        "peak_high": 959.9,
+        "peak_high": 960.0,
         "trough_low": 959.9,
         "margin_required_inr": 20733.84,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9975.35)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday Breakdown / Weakness Expansion active: SELL @ \u20b9959.90 (Target: \u20b9941.36, SL: \u20b9975.35) | 3,000 Replays: 24.7% Target | 19.3% Stop | Expected: +0.10R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b9975.35; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] AU Small Finance Bank Limited SELL @ \u20b9959.90 (09:54 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>03 Dec 2026, 09:54 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>AU Small Finance Bank Limited (AUBANK)</b>\n\u2022 <b>Signal</b>: <b>SELL 108 shares @ \u20b9959.90</b>\n\u2022 <b>Setup</b>: Intraday Breakdown / Weakness Expansion\n\u2022 <b>Technical Rationale</b>: Breaking towards Day Low (Chg: -1.34%) with accelerating downward momentum (RSI: 48.0) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>24.7% Win Prob | +0.10R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9975.35</b> (Risk at stop: \u20b91,668.60)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9941.36</b>\n\u2022 <b>Position Value</b>: \u20b9103,669.20 (MIS Margin Blocked: \u20b920,733.84 / \u20b962,303 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 960.0,
+        "change_pct": 0.01
+      }
     },
     {
       "id": "ADV-03Dec2026-0950-BSE",
@@ -237,14 +244,14 @@
         "entry_time": "09:50 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 5.6,
-        "pnl_inr": 145.6,
+        "pnl_points": 13.6,
+        "pnl_inr": 353.6,
         "status": "ACTIVE",
         "target": 4087.37,
         "stop_loss": 3953.59,
         "initial_stop_loss": 3953.59,
         "original_sl": 3953.59,
-        "peak_high": 4021.6,
+        "peak_high": 4028.0,
         "trough_low": 4012.9,
         "margin_required_inr": 20874.88,
         "product_type": "MIS_INTRADAY",
@@ -258,7 +265,7 @@
         "outcome": "PENDING",
         "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b93,953.59)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (10% to target). Technical SL fixed @ \u20b93,953.59; fee-shielded breakeven SL arms automatically once 55% of target is reached."
+        "summary": "Intraday trade active (19% to target). Technical SL fixed @ \u20b93,953.59; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] BSE Ltd. BUY @ \u20b94,014.40 (09:50 AM IST)",
@@ -266,8 +273,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4020.0,
-        "change_pct": 0.14
+        "current_price": 4028.0,
+        "change_pct": 0.34
       }
     },
     {
@@ -1447,8 +1454,8 @@
         "entry_time": "09:34 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": -0.1,
+        "pnl_inr": -250.0,
         "status": "ACTIVE",
         "margin_required_inr": 147150.0,
         "holding_type": "INTRADAY",
@@ -1478,8 +1485,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 327.0,
-        "change_pct": 0.0
+        "current_price": 327.1,
+        "change_pct": 0.03
       }
     },
     {
@@ -1580,8 +1587,8 @@
         "entry_time": "09:03 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.1,
-        "pnl_inr": 400.0,
+        "pnl_points": 0.15,
+        "pnl_inr": 600.0,
         "status": "ACTIVE",
         "margin_required_inr": 138121.2,
         "holding_type": "INTRADAY",
@@ -1611,8 +1618,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 365.3,
-        "change_pct": -0.03
+        "current_price": 365.25,
+        "change_pct": -0.04
       }
     },
     {
