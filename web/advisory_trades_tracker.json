@@ -2652,8 +2652,8 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -30.4,
-        "pnl_inr": -820.8,
+        "pnl_points": -29.6,
+        "pnl_inr": -799.2,
         "status": "ACTIVE",
         "target": 4181.01,
         "stop_loss": 4014.16,
@@ -2681,8 +2681,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4059.6,
-        "change_pct": -0.74
+        "current_price": 4060.4,
+        "change_pct": -0.72
       }
     },
     {
@@ -2966,8 +2966,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2.5,
-        "pnl_inr": 10000.0,
+        "pnl_points": 2.75,
+        "pnl_inr": 11000.0,
         "status": "ACTIVE",
         "margin_required_inr": 134038.8,
         "holding_type": "INTRADAY",
@@ -2975,21 +2975,24 @@
         "target_1": 348.77,
         "target_2": 348.77,
         "breakeven_active": false,
-        "stop_loss": 357.6,
+        "stop_loss": 354.5,
         "initial_stop_loss": 357.6,
         "original_sl": 357.6,
         "peak_high": 354.6,
-        "trough_low": 352.1,
+        "trough_low": 351.85,
         "entry_day_high": 354.6,
-        "entry_day_low": 354.6
+        "entry_day_low": 354.6,
+        "trailing_sl_active": true,
+        "previous_sl": 357.6,
+        "sl_updated_epoch": 1796365698.748343
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Risk-Free Breakeven \ud83d\udee1\ufe0f (SL @ \u20b9354.50)",
         "pnl_display": "Ticking Live...",
-        "summary": "Pre-Volatility Coil Expansion (Sell Futures - Option A) active: SELL @ \u20b9354.60 (Target: \u20b9348.77, SL: \u20b9357.60) | Parametric Model: 46.0% Target | 40.5% Stop | Expected: +0.49R"
+        "summary": "Stage 1 Breakeven Shield active at \u20b9354.50 (+Fee Buffer | 47% target / +0.92R). Running to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Zinc Mini SELL @ \u20b9354.60 (09:02 AM IST)",
@@ -2997,8 +3000,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 352.1,
-        "change_pct": -0.71
+        "current_price": 351.85,
+        "change_pct": -0.78
       }
     },
     {
@@ -49040,7 +49043,7 @@
       }
     }
   ],
-  "last_updated": "04 Dec 2026, 11:57 AM IST",
+  "last_updated": "04 Dec 2026, 11:58 AM IST",
   "summary": {
     "total_signals": 493,
     "executed_count": 58,
