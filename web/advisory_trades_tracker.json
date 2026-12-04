@@ -3,6 +3,508 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-04Dec2026-0937-FEDERALBNK",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
+      "time_trigger": "09:37 AM IST",
+      "time_6pm": "09:37 AM IST",
+      "time_validation": "09:37 AM IST",
+      "time_615": "09:37 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "FEDERALBNK.NS",
+      "name": "Federal Bank Ltd. (India)",
+      "lot_size": 322,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Pre-Move VWAP Pullback Breakdown",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown (Momentum)",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Strong downward momentum (ADX: 29.1). Favorable for short breakdowns.",
+        "allowed_strategies": [
+          "SHORT_BREAKDOWN",
+          "DEFENSIVE_HEDGING"
+        ],
+        "blocked_strategies": [
+          "BUYING_DIPS",
+          "BUY_EQUITY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 29.1,
+        "rsi": 45.9,
+        "change_pct": 0.0,
+        "bb_width_pct": 11.47,
+        "daily_vol_pct": 2.86,
+        "close": 347.9,
+        "ema50": 348.9,
+        "ema200": 319.94
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 40.6,
+        "p_stop_pct": 36.4,
+        "p_neither_pct": 23.0,
+        "resolved_win_rate_pct": 52.7,
+        "expected_r": 0.123,
+        "target_r": 1.2,
+        "sample_bars": 660,
+        "summary": "3,000 Replays: 40.6% Target | 36.4% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1204.28,
+        "potential_gain_inr": 1445.78,
+        "broker": "Dhan",
+        "est_charges_inr": 86.78,
+        "net_loss_at_stop_inr": 1291.06
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9347.90",
+        "rationale": "VWAP Pullback Resumption across \u20b9348.39 (ADX 29.1 | Range spent 18% ATR | Chg -0.32%). Entering 2nd expansion leg with 82% ATR runway left. 3,000 Replays: 40.6% Target | 36.4% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 347.9,
+        "stop_loss": 351.64,
+        "target": 343.41
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 347.9,
+        "action_taken": "Entered SELL 322 shares @ \u20b9347.90",
+        "detail": "Pre-Move VWAP Pullback Breakdown: VWAP Pullback Resumption across \u20b9348.39 (ADX 29.1 | Range spent 18% ATR | Chg -0.32%). Entering 2nd expansion leg with 82% ATR runway left. | 3,000 Replays: 40.6% Target | 36.4% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 322,
+        "entry_price": 347.9,
+        "entry_time": "09:37 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 343.41,
+        "stop_loss": 351.64,
+        "initial_stop_loss": 351.64,
+        "original_sl": 351.64,
+        "peak_high": 347.9,
+        "trough_low": 347.9,
+        "margin_required_inr": 22404.76,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Move VWAP Pullback Breakdown active: SELL @ \u20b9347.90 (Target: \u20b9343.41, SL: \u20b9351.64) | 3,000 Replays: 40.6% Target | 36.4% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Federal Bank Ltd. (India) SELL @ \u20b9347.90 (09:37 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>04 Dec 2026, 09:37 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Federal Bank Ltd. (India) (FEDERALBNK)</b>\n\u2022 <b>Signal</b>: <b>SELL 322 shares @ \u20b9347.90</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakdown\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b9348.39 (ADX 29.1 | Range spent 18% ATR | Chg -0.32%). Entering 2nd expansion leg with 82% ATR runway left.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>40.6% Win Prob | +0.12R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9351.64</b> (Risk at stop: \u20b91,204.28)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9343.41</b>\n\u2022 <b>Position Value</b>: \u20b9112,023.80 (MIS Margin Blocked: \u20b922,404.76 / \u20b967,228 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
+      "id": "ADV-04Dec2026-0937-ASHOKLEYFUT",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
+      "time_trigger": "09:37 AM IST",
+      "time_6pm": "09:37 AM IST",
+      "time_validation": "09:37 AM IST",
+      "time_615": "09:37 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "ASHOKLEY-FUT",
+      "name": "Ashok Leyland Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:ASHOKLEY26DECFUT",
+      "event_context": "NSE Stock Future (AUTO): Intraday Breakdown / Weakness Expansion",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 27.3, RSI: 39.5). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 27.3,
+        "rsi": 39.5,
+        "change_pct": 0.0,
+        "bb_width_pct": 25.3,
+        "daily_vol_pct": 3.37,
+        "close": 149.13,
+        "ema50": 157.5,
+        "ema200": 159.62
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 20.3,
+        "p_stop_pct": 10.0,
+        "p_neither_pct": 69.7,
+        "resolved_win_rate_pct": 67.0,
+        "expected_r": 0.144,
+        "target_r": 1.2,
+        "sample_bars": 659,
+        "summary": "3,000 Replays: 20.3% Target | 10.0% Stop | Expected: +0.14R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 13650.0,
+        "potential_gain_inr": 16400.0,
+        "broker": "Dhan",
+        "est_charges_inr": 176.55,
+        "net_loss_at_stop_inr": 13826.55
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKDOWN_CONFIRMED",
+        "reason": "ORB SELL Confirmed: Solid bar close \u20b9149.13 breaking below range low \u20b9148.88 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL 1 Lot @ \u20b9149.75",
+        "rationale": "Breaking towards Day Low (Chg: -0.80%) with accelerating downward momentum (RSI: 39.5) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. 3,000 Replays: 20.3% Target | 10.0% Stop | Expected: +0.14R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 149.75,
+        "stop_loss": 152.48,
+        "target": 146.47
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 149.75,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b9164,725.00 > Avail: \u20b943,348.63). Alert Sent.",
+        "detail": "Intraday Breakdown / Weakness Expansion: Setup confirmed, but available futures cash \u20b943,348.63 is insufficient for margin \u20b9164,725.00."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 149.75,
+        "entry_time": "09:37 AM IST",
+        "exit_price": 149.75,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Intraday Breakdown / Weakness Expansion cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b9164,725.00 > Avail: \u20b943,348.63). Discretionary alert sent."
+      }
+    },
+    {
+      "id": "ADV-04Dec2026-0937-TATASTEELFUT",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
+      "time_trigger": "09:37 AM IST",
+      "time_6pm": "09:37 AM IST",
+      "time_validation": "09:37 AM IST",
+      "time_615": "09:37 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "TATASTEEL-FUT",
+      "name": "Tata Steel Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:TATASTEEL26DECFUT",
+      "event_context": "NSE Stock Future (METALS): Pre-Move VWAP Pullback Breakdown",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 30.7, RSI: 34.1). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 30.7,
+        "rsi": 34.1,
+        "change_pct": 0.0,
+        "bb_width_pct": 28.45,
+        "daily_vol_pct": 2.97,
+        "close": 160.0,
+        "ema50": 175.24,
+        "ema200": 183.35
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 36.1,
+        "p_stop_pct": 27.1,
+        "p_neither_pct": 36.8,
+        "resolved_win_rate_pct": 57.1,
+        "expected_r": 0.162,
+        "target_r": 1.2,
+        "sample_bars": 662,
+        "summary": "3,000 Replays: 36.1% Target | 27.1% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 5582.5,
+        "potential_gain_inr": 6710.0,
+        "broker": "Dhan",
+        "est_charges_inr": 123.4,
+        "net_loss_at_stop_inr": 5705.9
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL 1 Lot @ \u20b9160.63",
+        "rationale": "VWAP Pullback Resumption across \u20b9160.10 (ADX 30.7 | Range spent 28% ATR | Chg -0.62%). Entering 2nd expansion leg with 72% ATR runway left. 3,000 Replays: 36.1% Target | 27.1% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 160.63,
+        "stop_loss": 162.66,
+        "target": 158.19
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 160.63,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b997,181.15 > Avail: \u20b943,348.63). Alert Sent.",
+        "detail": "Pre-Move VWAP Pullback Breakdown: Setup confirmed, but available futures cash \u20b943,348.63 is insufficient for margin \u20b997,181.15."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 160.63,
+        "entry_time": "09:37 AM IST",
+        "exit_price": 160.63,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Pre-Move VWAP Pullback Breakdown cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b997,181.15 > Avail: \u20b943,348.63). Discretionary alert sent."
+      }
+    },
+    {
+      "id": "ADV-04Dec2026-0937-MFSL",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
+      "time_trigger": "09:37 AM IST",
+      "time_6pm": "09:37 AM IST",
+      "time_validation": "09:37 AM IST",
+      "time_615": "09:37 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "MFSL.NS",
+      "name": "Max Financial Services Limited",
+      "lot_size": 82,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Intraday Breakdown / Weakness Expansion",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 32.0, RSI: 46.9). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 32.0,
+        "rsi": 46.9,
+        "change_pct": 0.0,
+        "bb_width_pct": 17.11,
+        "daily_vol_pct": 3.18,
+        "close": 1358.9,
+        "ema50": 1377.56,
+        "ema200": 1484.94
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 42.5,
+        "p_stop_pct": 36.2,
+        "p_neither_pct": 21.4,
+        "resolved_win_rate_pct": 54.0,
+        "expected_r": 0.148,
+        "target_r": 1.2,
+        "sample_bars": 660,
+        "summary": "3,000 Replays: 42.5% Target | 36.2% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1302.98,
+        "potential_gain_inr": 1563.74,
+        "broker": "Dhan",
+        "est_charges_inr": 86.56,
+        "net_loss_at_stop_inr": 1389.54
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKDOWN_CONFIRMED",
+        "reason": "ORB SELL Confirmed: Solid bar close \u20b91,358.90 breaking below range low \u20b91,354.20 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b91,358.90",
+        "rationale": "Breaking towards Day Low (Chg: -0.94%) with accelerating downward momentum (RSI: 46.9) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. 3,000 Replays: 42.5% Target | 36.2% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 1358.9,
+        "stop_loss": 1374.79,
+        "target": 1339.83
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 1358.9,
+        "action_taken": "Entered SELL 82 shares @ \u20b91,358.90",
+        "detail": "Intraday Breakdown / Weakness Expansion: Breaking towards Day Low (Chg: -0.94%) with accelerating downward momentum (RSI: 46.9) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. | 3,000 Replays: 42.5% Target | 36.2% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 82,
+        "entry_price": 1358.9,
+        "entry_time": "09:37 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 1339.83,
+        "stop_loss": 1374.79,
+        "initial_stop_loss": 1374.79,
+        "original_sl": 1374.79,
+        "peak_high": 1358.9,
+        "trough_low": 1358.9,
+        "margin_required_inr": 22285.96,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Intraday Breakdown / Weakness Expansion active: SELL @ \u20b91,358.90 (Target: \u20b91,339.83, SL: \u20b91,374.79) | 3,000 Replays: 42.5% Target | 36.2% Stop | Expected: +0.15R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Max Financial Services Limited SELL @ \u20b91,358.90 (09:37 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>04 Dec 2026, 09:37 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Max Financial Services Limited (MFSL)</b>\n\u2022 <b>Signal</b>: <b>SELL 82 shares @ \u20b91,358.90</b>\n\u2022 <b>Setup</b>: Intraday Breakdown / Weakness Expansion\n\u2022 <b>Technical Rationale</b>: Breaking towards Day Low (Chg: -0.94%) with accelerating downward momentum (RSI: 46.9) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>42.5% Win Prob | +0.15R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b91,374.79</b> (Risk at stop: \u20b91,302.98)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b91,339.83</b>\n\u2022 <b>Position Value</b>: \u20b9111,429.80 (MIS Margin Blocked: \u20b922,285.96 / \u20b967,228 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-04Dec2026-0935-MCX",
       "date": "04 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
@@ -106,8 +608,8 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2.0,
-        "pnl_inr": 54.0,
+        "pnl_points": -0.2,
+        "pnl_inr": -5.4,
         "status": "ACTIVE",
         "target": 4181.01,
         "stop_loss": 4014.16,
@@ -135,8 +637,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4092.0,
-        "change_pct": 0.05
+        "current_price": 4089.8,
+        "change_pct": -0.0
       }
     },
     {
@@ -234,8 +736,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 347.0,
-        "pnl_inr": 2082.0,
+        "pnl_points": 337.0,
+        "pnl_inr": 2022.0,
         "status": "ACTIVE",
         "margin_required_inr": 143671.5,
         "holding_type": "INTRADAY",
@@ -265,8 +767,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 159288.0,
-        "change_pct": -0.22
+        "current_price": 159298.0,
+        "change_pct": -0.21
       }
     },
     {
@@ -46439,13 +46941,13 @@
       }
     }
   ],
-  "last_updated": "04 Dec 2026, 09:37 AM IST",
+  "last_updated": "04 Dec 2026, 09:38 AM IST",
   "summary": {
-    "total_signals": 473,
-    "executed_count": 56,
+    "total_signals": 477,
+    "executed_count": 58,
     "correct_count": 31,
     "wrong_count": 22,
-    "protected_count": 417,
+    "protected_count": 419,
     "win_rate_pct": 58.5,
     "broker": "Dhan",
     "total_gross_pnl_inr": 49085.45,
@@ -46455,12 +46957,12 @@
     "intraday_pnl_inr": 7227.99,
     "intraday_booked_profit_inr": 7227.99,
     "intraday_pool_balance_inr": 67227.99,
-    "avg_trade_pnl_inr": 770.45,
-    "active_trades_count": 3,
+    "avg_trade_pnl_inr": 743.88,
+    "active_trades_count": 5,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 343144.93,
-    "used_margin_inr": 299796.3,
-    "available_cash_inr": 43348.63,
+    "used_margin_inr": 344487.02,
+    "available_cash_inr": 0.0,
     "net_worth_inr": 343144.93
   },
   "check_715_sent_date": "30 Nov 2026"
