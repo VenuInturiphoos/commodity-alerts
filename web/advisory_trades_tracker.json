@@ -2652,8 +2652,8 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -22.3,
-        "pnl_inr": -602.1,
+        "pnl_points": -21.9,
+        "pnl_inr": -591.3,
         "status": "ACTIVE",
         "target": 4181.01,
         "stop_loss": 4014.16,
@@ -2681,8 +2681,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4067.7,
-        "change_pct": -0.55
+        "current_price": 4068.1,
+        "change_pct": -0.54
       }
     },
     {
@@ -2693,7 +2693,7 @@
       "time_6pm": "09:02 AM IST",
       "time_validation": "09:02 AM IST",
       "time_615": "09:02 AM IST",
-      "time_exit": "11:45 PM IST",
+      "time_exit": "11:35 AM IST",
       "holding_type": "INTRADAY",
       "is_swing_trade": false,
       "confluence_score": null,
@@ -2778,11 +2778,11 @@
         "quantity": 6,
         "entry_price": 159635.0,
         "entry_time": "09:02 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": 3711.0,
-        "pnl_inr": 22266.0,
-        "status": "ACTIVE",
+        "exit_price": 155967.5,
+        "exit_time": "11:35 AM IST",
+        "pnl_points": 3667.5,
+        "pnl_inr": 21794.14,
+        "status": "CLOSED",
         "margin_required_inr": 143671.5,
         "holding_type": "INTRADAY",
         "target": 156998.13,
@@ -2803,15 +2803,62 @@
         "target_hit_milestone": true,
         "target_hit_price": 156998.13,
         "target_hit_time": "11:00 AM IST",
-        "previous_sl": 155975.53
+        "previous_sl": 155975.53,
+        "gross_pnl_inr": 22005.0,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "COMMODITY_FUTURES",
+          "buy_turnover": 935805.0,
+          "sell_turnover": 957810.0,
+          "total_turnover": 1893615.0,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 95.78,
+          "exchange_charges": 39.77,
+          "sebi_charges": 1.89,
+          "stamp_duty": 18.72,
+          "gst": 14.7,
+          "dp_charges": 0.0,
+          "total_charges": 210.86,
+          "gross_pnl": 22005.0,
+          "net_pnl": 21794.14,
+          "summary_text": "Gross: +\u20b922,005.00 | Dhan Charges: -\u20b9210.86 (Brok \u20b940.00 + Taxes \u20b9170.86) | Net: +\u20b921,794.14"
+        },
+        "net_pnl_inr": 21794.14,
+        "exit_trigger": "TARGET_RUNNER_EXIT"
       },
       "eod_outcome": {
-        "session_close": null,
+        "session_close": 155967.5,
         "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Target Runner \ud83c\udfaf\ud83d\ude80 (Trail @ \u20b9155,967.50)",
-        "pnl_display": "Ticking Live...",
-        "summary": "100% Target Achieved! Uncapped Runner Active (Floor \u20b9157,774.00). Trailing along 20 EMA / structure for bonus upside."
+        "outcome": "CORRECT",
+        "badge": "Target Runner \ud83c\udfaf\ud83d\ude80 (11:35 AM IST)",
+        "pnl_display": "+\u20b921,794.14",
+        "summary": "Target Runner Trailing Exit \ud83c\udfaf\ud83d\ude80 (Exit \u20b9155,967.50 | Trough \u20b9155,501.00 | +139.1% Target Gains Captured) at 11:35 AM IST. Entry: \u20b9159,635.00 -> Exit: \u20b9155,967.50 (Gross: +\u20b922,005.00 | Dhan: -\u20b9210.86 | Net: +\u20b921,794.14).",
+        "exit_time": "11:35 AM IST",
+        "exit_trigger": "TARGET_RUNNER_EXIT",
+        "gross_pnl_inr": 22005.0,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "COMMODITY_FUTURES",
+          "buy_turnover": 935805.0,
+          "sell_turnover": 957810.0,
+          "total_turnover": 1893615.0,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 95.78,
+          "exchange_charges": 39.77,
+          "sebi_charges": 1.89,
+          "stamp_duty": 18.72,
+          "gst": 14.7,
+          "dp_charges": 0.0,
+          "total_charges": 210.86,
+          "gross_pnl": 22005.0,
+          "net_pnl": 21794.14,
+          "summary_text": "Gross: +\u20b922,005.00 | Dhan Charges: -\u20b9210.86 (Brok \u20b940.00 + Taxes \u20b9170.86) | Net: +\u20b921,794.14"
+        },
+        "net_pnl_inr": 21794.14
       },
       "entry_alert": {
         "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Silver Micro SELL @ \u20b9159,635.00 (09:02 AM IST)",
@@ -2819,8 +2866,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 155924.0,
-        "change_pct": -2.32
+        "current_price": 156105.0,
+        "change_pct": -2.21
       }
     },
     {
@@ -2919,8 +2966,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.95,
-        "pnl_inr": 7800.0,
+        "pnl_points": 1.8,
+        "pnl_inr": 7200.0,
         "status": "ACTIVE",
         "margin_required_inr": 134038.8,
         "holding_type": "INTRADAY",
@@ -2950,8 +2997,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 352.65,
-        "change_pct": -0.55
+        "current_price": 352.8,
+        "change_pct": -0.51
       }
     },
     {
@@ -48993,29 +49040,29 @@
       }
     }
   ],
-  "last_updated": "04 Dec 2026, 11:34 AM IST",
+  "last_updated": "04 Dec 2026, 11:35 AM IST",
   "summary": {
     "total_signals": 493,
     "executed_count": 58,
-    "correct_count": 31,
+    "correct_count": 32,
     "wrong_count": 24,
     "protected_count": 435,
-    "win_rate_pct": 56.4,
+    "win_rate_pct": 57.1,
     "broker": "Dhan",
-    "total_gross_pnl_inr": 46578.19,
-    "total_charges_inr": 6113.86,
-    "total_pnl_inr": 40464.33,
-    "commodity_pnl_inr": 35916.94,
+    "total_gross_pnl_inr": 68583.19,
+    "total_charges_inr": 6324.72,
+    "total_pnl_inr": 62258.47,
+    "commodity_pnl_inr": 57711.08,
     "intraday_pnl_inr": 4547.39,
     "intraday_booked_profit_inr": 4547.39,
     "intraday_pool_balance_inr": 64547.39,
-    "avg_trade_pnl_inr": 697.66,
-    "active_trades_count": 3,
+    "avg_trade_pnl_inr": 1073.42,
+    "active_trades_count": 2,
     "starting_cash_inr": 300000.0,
-    "current_cash_inr": 340464.33,
-    "used_margin_inr": 299796.3,
-    "available_cash_inr": 40668.03,
-    "net_worth_inr": 340464.33
+    "current_cash_inr": 362258.47,
+    "used_margin_inr": 156124.8,
+    "available_cash_inr": 206133.67,
+    "net_worth_inr": 362258.47
   },
   "check_715_sent_date": "30 Nov 2026"
 }
