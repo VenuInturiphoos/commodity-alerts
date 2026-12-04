@@ -3,6 +3,248 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-04Dec2026-0941-TATASTEELFUT",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
+      "time_trigger": "09:41 AM IST",
+      "time_6pm": "09:41 AM IST",
+      "time_validation": "09:41 AM IST",
+      "time_615": "09:41 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "TATASTEEL-FUT",
+      "name": "Tata Steel Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:TATASTEEL26DECFUT",
+      "event_context": "NSE Stock Future (METALS): Pre-Move VWAP Pullback Breakdown",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 30.7, RSI: 34.3). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 30.7,
+        "rsi": 34.3,
+        "change_pct": 0.0,
+        "bb_width_pct": 28.44,
+        "daily_vol_pct": 2.97,
+        "close": 159.8,
+        "ema50": 175.25,
+        "ema200": 183.35
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 32.6,
+        "p_stop_pct": 23.0,
+        "p_neither_pct": 44.4,
+        "resolved_win_rate_pct": 58.7,
+        "expected_r": 0.161,
+        "target_r": 1.2,
+        "sample_bars": 662,
+        "summary": "3,000 Replays: 32.6% Target | 23.0% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 6132.5,
+        "potential_gain_inr": 7370.0,
+        "broker": "Dhan",
+        "est_charges_inr": 123.3,
+        "net_loss_at_stop_inr": 6255.8
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL 1 Lot @ \u20b9160.35",
+        "rationale": "VWAP Pullback Resumption across \u20b9160.09 (ADX 30.7 | Range spent 28% ATR | Chg -0.75%). Entering 2nd expansion leg with 72% ATR runway left. 3,000 Replays: 32.6% Target | 23.0% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 160.35,
+        "stop_loss": 162.58,
+        "target": 157.67
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 160.35,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b997,011.75 > Avail: \u20b90.00). Alert Sent.",
+        "detail": "Pre-Move VWAP Pullback Breakdown: Setup confirmed, but available futures cash \u20b90.00 is insufficient for margin \u20b997,011.75."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 160.35,
+        "entry_time": "09:41 AM IST",
+        "exit_price": 160.35,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Pre-Move VWAP Pullback Breakdown cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b997,011.75 > Avail: \u20b90.00). Discretionary alert sent."
+      }
+    },
+    {
+      "id": "ADV-04Dec2026-0941-ASHOKLEYFUT",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Intraday Breakdown / Weakness Expansion)",
+      "time_trigger": "09:41 AM IST",
+      "time_6pm": "09:41 AM IST",
+      "time_validation": "09:41 AM IST",
+      "time_615": "09:41 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "ASHOKLEY-FUT",
+      "name": "Ashok Leyland Futures",
+      "lot_size": 0,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:ASHOKLEY26DECFUT",
+      "event_context": "NSE Stock Future (AUTO): Intraday Breakdown / Weakness Expansion",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 27.4, RSI: 39.9). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 27.4,
+        "rsi": 39.9,
+        "change_pct": 0.0,
+        "bb_width_pct": 25.26,
+        "daily_vol_pct": 3.38,
+        "close": 148.98,
+        "ema50": 157.51,
+        "ema200": 159.63
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 19.7,
+        "p_stop_pct": 9.5,
+        "p_neither_pct": 70.8,
+        "resolved_win_rate_pct": 67.4,
+        "expected_r": 0.141,
+        "target_r": 1.2,
+        "sample_bars": 659,
+        "summary": "3,000 Replays: 19.7% Target | 9.5% Stop | Expected: +0.14R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 13850.0,
+        "potential_gain_inr": 16600.0,
+        "broker": "Dhan",
+        "est_charges_inr": 176.43,
+        "net_loss_at_stop_inr": 14026.43
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKDOWN_CONFIRMED",
+        "reason": "ORB SELL Confirmed: Solid bar close \u20b9148.98 breaking below range low \u20b9148.88 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL 1 Lot @ \u20b9149.59",
+        "rationale": "Breaking towards Day Low (Chg: -0.90%) with accelerating downward momentum (RSI: 39.9) and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside. 3,000 Replays: 19.7% Target | 9.5% Stop | Expected: +0.14R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 149.59,
+        "stop_loss": 152.36,
+        "target": 146.27
+      },
+      "check_615": {
+        "checked": true,
+        "status": "INSUFFICIENT_MARGIN_STAND_ASIDE",
+        "price_615": 149.59,
+        "action_taken": "Execution Skipped: Insufficient Margin (Req: \u20b9164,549.00 > Avail: \u20b90.00). Alert Sent.",
+        "detail": "Intraday Breakdown / Weakness Expansion: Setup confirmed, but available futures cash \u20b90.00 is insufficient for margin \u20b9164,549.00."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": 149.59,
+        "entry_time": "09:41 AM IST",
+        "exit_price": 149.59,
+        "exit_time": "03:05 PM IST",
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE",
+        "margin_required_inr": 0.0,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Margin Skipped \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00 (Discretionary)",
+        "summary": "Intraday Breakdown / Weakness Expansion cleared rules, but execution skipped on managed portfolio due to margin (Req: \u20b9164,549.00 > Avail: \u20b90.00). Discretionary alert sent."
+      }
+    },
+    {
       "id": "ADV-04Dec2026-0940-TATASTEELFUT",
       "date": "04 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
@@ -1211,8 +1453,8 @@
         "entry_time": "09:37 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2.3,
-        "pnl_inr": 188.6,
+        "pnl_points": 1.1,
+        "pnl_inr": 90.2,
         "status": "ACTIVE",
         "target": 1339.83,
         "stop_loss": 1374.79,
@@ -1240,8 +1482,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1356.6,
-        "change_pct": -0.17
+        "current_price": 1357.8,
+        "change_pct": -0.08
       }
     },
     {
@@ -1348,8 +1590,8 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -3.0,
-        "pnl_inr": -81.0,
+        "pnl_points": -4.0,
+        "pnl_inr": -108.0,
         "status": "ACTIVE",
         "target": 4181.01,
         "stop_loss": 4014.16,
@@ -1377,8 +1619,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4087.0,
-        "change_pct": -0.07
+        "current_price": 4086.0,
+        "change_pct": -0.1
       }
     },
     {
@@ -1476,8 +1718,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 379.0,
-        "pnl_inr": 2274.0,
+        "pnl_points": 343.0,
+        "pnl_inr": 2058.0,
         "status": "ACTIVE",
         "margin_required_inr": 143671.5,
         "holding_type": "INTRADAY",
@@ -1507,8 +1749,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 159256.0,
-        "change_pct": -0.24
+        "current_price": 159292.0,
+        "change_pct": -0.21
       }
     },
     {
@@ -1607,8 +1849,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.6,
-        "pnl_inr": 6400.0,
+        "pnl_points": 1.65,
+        "pnl_inr": 6600.0,
         "status": "ACTIVE",
         "margin_required_inr": 134038.8,
         "holding_type": "INTRADAY",
@@ -1638,8 +1880,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 353.0,
-        "change_pct": -0.45
+        "current_price": 352.95,
+        "change_pct": -0.47
       }
     },
     {
@@ -47681,13 +47923,13 @@
       }
     }
   ],
-  "last_updated": "04 Dec 2026, 09:40 AM IST",
+  "last_updated": "04 Dec 2026, 09:41 AM IST",
   "summary": {
-    "total_signals": 483,
+    "total_signals": 485,
     "executed_count": 58,
     "correct_count": 31,
     "wrong_count": 22,
-    "protected_count": 425,
+    "protected_count": 427,
     "win_rate_pct": 58.5,
     "broker": "Dhan",
     "total_gross_pnl_inr": 49085.45,
