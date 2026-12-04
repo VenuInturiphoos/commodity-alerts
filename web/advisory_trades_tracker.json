@@ -2041,8 +2041,8 @@
         "entry_time": "09:37 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -2.0,
-        "pnl_inr": -644.0,
+        "pnl_points": -2.3,
+        "pnl_inr": -740.6,
         "status": "ACTIVE",
         "target": 343.41,
         "stop_loss": 351.64,
@@ -2070,8 +2070,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 349.9,
-        "change_pct": 0.57
+        "current_price": 350.2,
+        "change_pct": 0.66
       }
     },
     {
@@ -2324,7 +2324,7 @@
       "time_6pm": "09:37 AM IST",
       "time_validation": "09:37 AM IST",
       "time_615": "09:37 AM IST",
-      "time_exit": "03:05 PM IST",
+      "time_exit": "10:14 AM IST",
       "symbol": "MFSL.NS",
       "name": "Max Financial Services Limited",
       "lot_size": 82,
@@ -2419,30 +2419,77 @@
         "quantity": 82,
         "entry_price": 1358.9,
         "entry_time": "09:37 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": -13.2,
-        "pnl_inr": -1082.4,
-        "status": "ACTIVE",
+        "exit_price": 1374.79,
+        "exit_time": "10:14 AM IST",
+        "pnl_points": -15.89,
+        "pnl_inr": -1389.54,
+        "status": "CLOSED",
         "target": 1339.83,
         "stop_loss": 1374.79,
         "initial_stop_loss": 1374.79,
         "original_sl": 1374.79,
-        "peak_high": 1372.1,
+        "peak_high": 1375.6,
         "trough_low": 1354.6,
         "margin_required_inr": 22285.96,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": false,
         "stage_2_profit_locked": false,
-        "target_runner_active": false
+        "target_runner_active": false,
+        "gross_pnl_inr": -1302.98,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "EQUITY_INTRADAY",
+          "buy_turnover": 112732.78,
+          "sell_turnover": 111429.8,
+          "total_turnover": 224162.58,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 27.86,
+          "exchange_charges": 6.66,
+          "sebi_charges": 0.22,
+          "stamp_duty": 3.38,
+          "gst": 8.44,
+          "dp_charges": 0.0,
+          "total_charges": 86.56,
+          "gross_pnl": -1302.98,
+          "net_pnl": -1389.54,
+          "summary_text": "Gross: \u20b9-1,302.98 | Dhan Charges: -\u20b986.56 (Brok \u20b940.00 + Taxes \u20b946.56) | Net: \u20b9-1,389.54"
+        },
+        "net_pnl_inr": -1389.54,
+        "exit_trigger": "STOP_LOSS_HIT"
       },
       "eod_outcome": {
-        "session_close": null,
+        "session_close": 1374.79,
         "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b91,374.79)",
-        "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (23% to target). Technical SL fixed @ \u20b91,374.79; fee-shielded breakeven SL arms automatically once 55% of target is reached."
+        "outcome": "WRONG",
+        "badge": "Stop Loss Hit \ud83d\uded1 (10:14 AM IST)",
+        "pnl_display": "\u20b9-1,389.54",
+        "summary": "Stop-Loss Triggered \ud83d\uded1 (Exit \u20b91,374.79) at 10:14 AM IST. Entry: \u20b91,358.90 -> Exit: \u20b91,374.79 (Gross: \u20b9-1,302.98 | Dhan: -\u20b986.56 | Net: \u20b9-1,389.54).",
+        "exit_time": "10:14 AM IST",
+        "exit_trigger": "STOP_LOSS_HIT",
+        "gross_pnl_inr": -1302.98,
+        "charges": {
+          "broker": "Dhan",
+          "segment": "EQUITY_INTRADAY",
+          "buy_turnover": 112732.78,
+          "sell_turnover": 111429.8,
+          "total_turnover": 224162.58,
+          "brokerage": 40.0,
+          "buy_brokerage": 20.0,
+          "sell_brokerage": 20.0,
+          "stt_ctt": 27.86,
+          "exchange_charges": 6.66,
+          "sebi_charges": 0.22,
+          "stamp_duty": 3.38,
+          "gst": 8.44,
+          "dp_charges": 0.0,
+          "total_charges": 86.56,
+          "gross_pnl": -1302.98,
+          "net_pnl": -1389.54,
+          "summary_text": "Gross: \u20b9-1,302.98 | Dhan Charges: -\u20b986.56 (Brok \u20b940.00 + Taxes \u20b946.56) | Net: \u20b9-1,389.54"
+        },
+        "net_pnl_inr": -1389.54
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Max Financial Services Limited SELL @ \u20b91,358.90 (09:37 AM IST)",
@@ -2450,8 +2497,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1372.1,
-        "change_pct": 0.97
+        "current_price": 1375.6,
+        "change_pct": 1.23
       }
     },
     {
@@ -2558,8 +2605,8 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -13.5,
-        "pnl_inr": -364.5,
+        "pnl_points": -22.1,
+        "pnl_inr": -596.7,
         "status": "ACTIVE",
         "target": 4181.01,
         "stop_loss": 4014.16,
@@ -2587,8 +2634,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 4076.5,
-        "change_pct": -0.33
+        "current_price": 4067.9,
+        "change_pct": -0.54
       }
     },
     {
@@ -2686,8 +2733,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1224.0,
-        "pnl_inr": 7344.0,
+        "pnl_points": 1135.0,
+        "pnl_inr": 6810.0,
         "status": "ACTIVE",
         "margin_required_inr": 143671.5,
         "holding_type": "INTRADAY",
@@ -2720,8 +2767,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 158411.0,
-        "change_pct": -0.77
+        "current_price": 158500.0,
+        "change_pct": -0.71
       }
     },
     {
@@ -2820,8 +2867,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2.1,
-        "pnl_inr": 8400.0,
+        "pnl_points": 1.95,
+        "pnl_inr": 7800.0,
         "status": "ACTIVE",
         "margin_required_inr": 134038.8,
         "holding_type": "INTRADAY",
@@ -2851,8 +2898,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 352.5,
-        "change_pct": -0.59
+        "current_price": 352.65,
+        "change_pct": -0.55
       }
     },
     {
@@ -48894,29 +48941,29 @@
       }
     }
   ],
-  "last_updated": "04 Dec 2026, 10:14 AM IST",
+  "last_updated": "04 Dec 2026, 10:15 AM IST",
   "summary": {
     "total_signals": 493,
     "executed_count": 58,
     "correct_count": 31,
-    "wrong_count": 22,
+    "wrong_count": 23,
     "protected_count": 435,
-    "win_rate_pct": 58.5,
+    "win_rate_pct": 57.4,
     "broker": "Dhan",
-    "total_gross_pnl_inr": 49085.45,
-    "total_charges_inr": 5940.52,
-    "total_pnl_inr": 43144.93,
+    "total_gross_pnl_inr": 47782.47,
+    "total_charges_inr": 6027.08,
+    "total_pnl_inr": 41755.39,
     "commodity_pnl_inr": 35916.94,
-    "intraday_pnl_inr": 7227.99,
-    "intraday_booked_profit_inr": 7227.99,
-    "intraday_pool_balance_inr": 67227.99,
-    "avg_trade_pnl_inr": 743.88,
-    "active_trades_count": 5,
+    "intraday_pnl_inr": 5838.45,
+    "intraday_booked_profit_inr": 5838.45,
+    "intraday_pool_balance_inr": 65838.45,
+    "avg_trade_pnl_inr": 719.92,
+    "active_trades_count": 4,
     "starting_cash_inr": 300000.0,
-    "current_cash_inr": 343144.93,
-    "used_margin_inr": 344487.02,
-    "available_cash_inr": 0.0,
-    "net_worth_inr": 343144.93
+    "current_cash_inr": 341755.39,
+    "used_margin_inr": 322201.06,
+    "available_cash_inr": 19554.33,
+    "net_worth_inr": 341755.39
   },
   "check_715_sent_date": "30 Nov 2026"
 }
