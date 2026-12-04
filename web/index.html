@@ -8137,6 +8137,37 @@ function renderTradingViewTickerTape(allTrades) {
     return;
 }
 
+function computeDeckBarMetrics(pt, curPrice) {
+    const entryPrice = Number(pt.entry_price || 0);
+    const slPrice = Number(pt.stop_loss || 0);
+    const tgtPrice = Number(pt.target || 0);
+    const isBuy = String(pt.action || 'BUY').toUpperCase() === 'BUY';
+
+    // BUY: Red SL (left, 0%) -> Entry -> Green Target (right, 100%)
+    // SELL: Green Target (left, 0%) -> Entry -> Red SL (right, 100%)
+    let leftBound = isBuy ? slPrice : tgtPrice;
+    let rightBound = isBuy ? tgtPrice : slPrice;
+    if (isBuy && rightBound <= leftBound) {
+        rightBound = Math.max(curPrice, entryPrice, leftBound);
+    } else if (!isBuy && leftBound >= rightBound) {
+        leftBound = Math.min(curPrice, entryPrice, rightBound);
+    }
+
+    const totalSpan = rightBound - leftBound;
+    let progressPct = 50;
+    let entryPct = 50;
+    if (totalSpan > 0) {
+        progressPct = Math.max(0, Math.min(100, ((curPrice - leftBound) / totalSpan) * 100));
+        entryPct = Math.max(0, Math.min(100, ((entryPrice - leftBound) / totalSpan) * 100));
+    }
+
+    const distToTgtPts = isBuy ? Math.max(0, tgtPrice - curPrice) : Math.max(0, curPrice - tgtPrice);
+    const distToTgtPct = curPrice > 0 ? ((distToTgtPts / curPrice) * 100).toFixed(2) : '0.00';
+    const distToSlPts = isBuy ? Math.max(0, curPrice - slPrice) : Math.max(0, slPrice - curPrice);
+    const distToSlPct = curPrice > 0 ? ((distToSlPts / curPrice) * 100).toFixed(2) : '0.00';
+    return { isBuy, progressPct, entryPct, distToTgtPts, distToTgtPct, distToSlPts, distToSlPct };
+}
+
 function updateActiveDeckCardLive(t, idx) {
     const pt = t.paper_trade || {};
     const entryPrice = Number(pt.entry_price || 0);
@@ -8172,15 +8203,7 @@ function updateActiveDeckCardLive(t, idx) {
         pnlEl.style.color = pnlColor;
     }
 
-    const totalSpan = Math.abs(tgtPrice - slPrice);
-    let progressPct = 50;
-    if (totalSpan > 0) {
-        if (pt.action === 'BUY') {
-            progressPct = Math.max(0, Math.min(100, ((curPrice - slPrice) / totalSpan) * 100));
-        } else {
-            progressPct = Math.max(0, Math.min(100, ((slPrice - curPrice) / totalSpan) * 100));
-        }
-    }
+    const { progressPct, distToTgtPts, distToTgtPct, distToSlPts, distToSlPct } = computeDeckBarMetrics(pt, curPrice);
 
     const pinEl = document.getElementById(`deck-progress-pin-${idx}`);
     if (pinEl) {
@@ -8188,11 +8211,6 @@ function updateActiveDeckCardLive(t, idx) {
         pinEl.style.background = pnlColor;
         pinEl.style.boxShadow = `0 0 10px ${pnlColor}`;
     }
-
-    const distToTgtPts = pt.action === 'BUY' ? Math.max(0, tgtPrice - curPrice) : Math.max(0, curPrice - tgtPrice);
-    const distToTgtPct = curPrice > 0 ? ((distToTgtPts / curPrice) * 100).toFixed(2) : '0.00';
-    const distToSlPts = pt.action === 'BUY' ? Math.max(0, curPrice - slPrice) : Math.max(0, slPrice - curPrice);
-    const distToSlPct = curPrice > 0 ? ((distToSlPts / curPrice) * 100).toFixed(2) : '0.00';
 
     const distSlEl = document.getElementById(`deck-dist-sl-${idx}`);
     if (distSlEl) distSlEl.textContent = `Buffer: ${distToSlPct}% (${distToSlPts.toFixed(2)} pts)`;
@@ -8271,24 +8289,14 @@ function renderTradingViewActiveDeck(allTrades) {
         const pnlColor = livePnlInr >= 0 ? '#4ade80' : '#fb7185';
         const pnlSign = livePnlInr >= 0 ? '+' : '';
 
-        // Progress calculation between SL (0%) and Target (100%)
-        let progressPct = 50;
-        let entryPct = 50;
-        const totalSpan = Math.abs(tgtPrice - slPrice);
-        if (totalSpan > 0) {
-            if (pt.action === 'BUY') {
-                progressPct = Math.max(0, Math.min(100, ((curPrice - slPrice) / totalSpan) * 100));
-                entryPct = Math.max(0, Math.min(100, ((entryPrice - slPrice) / totalSpan) * 100));
-            } else {
-                progressPct = Math.max(0, Math.min(100, ((slPrice - curPrice) / totalSpan) * 100));
-                entryPct = Math.max(0, Math.min(100, ((slPrice - entryPrice) / totalSpan) * 100));
-            }
-        }
-
-        const distToTgtPts = pt.action === 'BUY' ? Math.max(0, tgtPrice - curPrice) : Math.max(0, curPrice - tgtPrice);
-        const distToTgtPct = curPrice > 0 ? ((distToTgtPts / curPrice) * 100).toFixed(2) : '0.00';
-        const distToSlPts = pt.action === 'BUY' ? Math.max(0, curPrice - slPrice) : Math.max(0, slPrice - curPrice);
-        const distToSlPct = curPrice > 0 ? ((distToSlPts / curPrice) * 100).toFixed(2) : '0.00';
+        const { isBuy, progressPct, entryPct, distToTgtPts, distToTgtPct, distToSlPts, distToSlPct } = computeDeckBarMetrics(pt, curPrice);
+        const slLabelHtml = `<span><strong style="color: #fb7185;">SL:</strong> ₹${slPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`;
+        const entryLabelHtml = `<span><strong style="color: #c7d2fe;">Entry:</strong> ₹${entryPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`;
+        const tgtLabelHtml = `<span><strong style="color: #4ade80;">Target:</strong> ₹${tgtPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`;
+        const slDistHtml = `<span id="deck-dist-sl-${idx}" style="color: #fb7185;">Buffer: ${distToSlPct}% (${distToSlPts.toFixed(2)} pts)</span>`;
+        const tgtDistHtml = `<span id="deck-dist-tgt-${idx}" style="color: #4ade80;">Remaining: ${distToTgtPct}% (${distToTgtPts.toFixed(2)} pts)</span>`;
+        const leftZoneBg = isBuy ? 'linear-gradient(90deg, #ef444455, #f59e0b44)' : 'linear-gradient(90deg, #22c55e66, #10b98144)';
+        const rightZoneBg = isBuy ? 'linear-gradient(90deg, #10b98144, #22c55e66)' : 'linear-gradient(90deg, #f59e0b44, #ef444455)';
 
         const tvChartUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`;
         const dhanUrl = 'https://trading.dhan.co';
@@ -8333,20 +8341,20 @@ function renderTradingViewActiveDeck(allTrades) {
                     </div>
                 </div>
 
-                <!-- Execution Progress Gauge (SL -> Entry -> Target) -->
+                <!-- Execution Progress Gauge (BUY: SL Left -> Target Right | SELL: Target Left -> SL Right) -->
                 <div style="margin-bottom: 14px;">
                     <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8; margin-bottom: 6px;">
-                        <span><strong style="color: #fb7185;">SL:</strong> ₹${slPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
-                        <span><strong style="color: #c7d2fe;">Entry:</strong> ₹${entryPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
-                        <span><strong style="color: #4ade80;">Target:</strong> ₹${tgtPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                        ${isBuy ? slLabelHtml : tgtLabelHtml}
+                        ${entryLabelHtml}
+                        ${isBuy ? tgtLabelHtml : slLabelHtml}
                     </div>
 
                     <!-- Progress Bar Track -->
                     <div style="position: relative; height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: visible; margin: 12px 0 8px 0;">
-                        <!-- Red SL zone (0% to entryPct) -->
-                        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${entryPct}%; background: linear-gradient(90deg, #ef444455, #f59e0b44); border-radius: 999px 0 0 999px;"></div>
-                        <!-- Green Profit zone (entryPct to 100%) -->
-                        <div style="position: absolute; left: ${entryPct}%; top: 0; bottom: 0; width: ${100 - entryPct}%; background: linear-gradient(90deg, #10b98144, #22c55e66); border-radius: 0 999px 999px 0;"></div>
+                        <!-- Left zone (0% to entryPct): Red SL for BUY, Green Profit for SELL -->
+                        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${entryPct}%; background: ${leftZoneBg}; border-radius: 999px 0 0 999px;"></div>
+                        <!-- Right zone (entryPct to 100%): Green Profit for BUY, Red SL for SELL -->
+                        <div style="position: absolute; left: ${entryPct}%; top: 0; bottom: 0; width: ${100 - entryPct}%; background: ${rightZoneBg}; border-radius: 0 999px 999px 0;"></div>
                         <!-- Entry Marker Line -->
                         <div style="position: absolute; left: ${entryPct}%; top: -3px; bottom: -3px; width: 2px; background: #c7d2fe; z-index: 2;" title="Entry Price: ₹${entryPrice}"></div>
                         <!-- Current Price Glowing Dot Marker -->
@@ -8354,8 +8362,8 @@ function renderTradingViewActiveDeck(allTrades) {
                     </div>
 
                     <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">
-                        <span id="deck-dist-sl-${idx}" style="color: #fb7185;">Buffer: ${distToSlPct}% (${distToSlPts.toFixed(2)} pts)</span>
-                        <span id="deck-dist-tgt-${idx}" style="color: #4ade80;">Remaining: ${distToTgtPct}% (${distToTgtPts.toFixed(2)} pts)</span>
+                        ${isBuy ? slDistHtml : tgtDistHtml}
+                        ${isBuy ? tgtDistHtml : slDistHtml}
                     </div>
                 </div>
 

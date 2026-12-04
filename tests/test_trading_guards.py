@@ -208,6 +208,15 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("const isRunner = Boolean(pt.target_scrapped || pt.target_runner_active || pt.stage_3_target_approaching);", ui_src)
         self.assertIn("const basePoolCap = isIntradayActive ? 60000 : 300000;", ui_src)
 
+    def test_active_deck_bar_direction_green_right_buy_left_sell(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "web", "index.html")) as f:
+            ui_src = f.read()
+        self.assertIn("function computeDeckBarMetrics(pt, curPrice)", ui_src)
+        self.assertIn("const leftZoneBg = isBuy ? 'linear-gradient(90deg, #ef444455, #f59e0b44)' : 'linear-gradient(90deg, #22c55e66, #10b98144)';", ui_src)
+        self.assertIn("${isBuy ? slLabelHtml : tgtLabelHtml}", ui_src)
+        self.assertIn("${isBuy ? slDistHtml : tgtDistHtml}", ui_src)
+
 
 if __name__ == "__main__":
     unittest.main()
