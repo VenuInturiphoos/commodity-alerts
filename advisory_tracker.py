@@ -4598,6 +4598,26 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         #    - Commodities: Dynamic Approach A Breakeven Shield + Target Runner trailing engine (unchanged).
         just_tightened_sl = False
         calc_target = target if target is not None else original_target
+
+        def _apply_sl_ratchet(new_val, mark_tightened=True):
+            nonlocal stop_loss, just_tightened_sl, updated_any
+            if new_val is None or stop_loss is None:
+                return False
+            new_r = round(float(new_val), 2)
+            old_r = round(float(stop_loss), 2)
+            improved = (new_r > old_r) if action == 'BUY' else (new_r < old_r)
+            if not improved or abs(new_r - old_r) < 0.01:
+                return False
+            pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or old_r
+            pt['previous_sl'] = old_r
+            stop_loss = new_r
+            pt['stop_loss'] = new_r
+            pt['sl_updated_epoch'] = now_dt.timestamp()
+            if mark_tightened:
+                just_tightened_sl = True
+            updated_any = True
+            return True
+
         if trade_status == 'ACTIVE' and calc_target is not None and stop_loss is not None:
             if is_equity:
                 target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
@@ -4664,11 +4684,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         pt['stage_2_profit_locked'] = True
 
                     if sl_improved:
-                        stop_loss = candidate_sl
-                        pt['stop_loss'] = candidate_sl
-                        pt['sl_updated_epoch'] = now_dt.timestamp()
-                        just_tightened_sl = True
-                        updated_any = True
+                        _apply_sl_ratchet(candidate_sl)
 
                     locked_pts = (stop_loss - entry_p) if action == 'BUY' else (entry_p - stop_loss)
                     locked_gross = round(locked_pts * lot_size, 2)
@@ -4733,12 +4749,8 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
                     if be_triggered and not trail_triggered and not pt.get('trailing_sl_active'):
                         pt['trailing_sl_active'] = True
-                        pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
                         be_price = round(entry_p + fee_buf if action == 'BUY' else entry_p - fee_buf, 2)
-                        if (action == 'BUY' and be_price > stop_loss) or (action == 'SELL' and be_price < stop_loss):
-                            pt['stop_loss'] = be_price
-                            stop_loss = be_price
-                            just_tightened_sl = True
+                        _apply_sl_ratchet(be_price)
                         trade['eod_outcome']['badge'] = f"Risk-Free Breakeven 🛡️ (SL @ ₹{stop_loss:,.2f})"
                         trade['eod_outcome']['summary'] = (
                             f"Stage 1 Breakeven Shield active at ₹{stop_loss:,.2f} (+Fee Buffer | "
@@ -4786,11 +4798,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             sl_moved = (cand_sl < stop_loss)
 
                         if sl_moved:
-                            stop_loss = cand_sl
-                            pt['stop_loss'] = cand_sl
-                            pt['sl_updated_epoch'] = now_dt.timestamp()
-                            just_tightened_sl = True
-                            updated_any = True
+                            _apply_sl_ratchet(cand_sl)
 
                         locked_pts = (stop_loss - entry_p) if action == 'BUY' else (entry_p - stop_loss)
                         locked_inr = round(locked_pts * lot_size, 2)
@@ -4818,33 +4826,28 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             )
                             alerts_to_send.append({'subject': subject, 'body': body})
 
-                    # Target Runner Mode: Dynamically trail beyond 100% Target to capture explosive runaway trends
+                    # Target Runner Mode: Dynamically hug current price closely once 100% Target is achieved
                     if pt.get('target_runner_active'):
                         c_atr = float(c_item.get('atr_14', 0) if c_item else (eq_item.get('atr_14', 0) if eq_item else (cur_p * 0.012)))
                         atr_pad = round(max(c_atr * 0.15, 0.05), 2)
-                        c_ema20 = float(c_item.get('ema_20', 0) if c_item else (eq_item.get('ema_20', 0) if eq_item else 0)) or None
+                        runner_buf = max(round(min_trail_buf * 0.75, 2), round(cur_p * 0.0030, 2))
+                        live_pad = max(round(min_trail_buf * 0.25, 2), round(cur_p * 0.0012, 2))
                         if action == 'BUY':
                             target_floor = round(calc_target - atr_pad, 2)
-                            ema_anchor = round(c_ema20 - atr_pad, 2) if (c_ema20 and c_ema20 > target_floor) else target_floor
-                            trail_buffer = max(min_trail_buf * 1.5, round(target_dist * 0.35, 2))
-                            swing_anchor = round(effective_high - trail_buffer, 2)
-                            runner_sl = max(target_floor, ema_anchor, swing_anchor)
-                            if runner_sl > stop_loss:
-                                stop_loss = runner_sl
-                                pt['stop_loss'] = runner_sl
+                            swing_anchor = round(effective_high - runner_buf, 2)
+                            if cur_p > target_floor + live_pad:
+                                swing_anchor = min(swing_anchor, round(cur_p - live_pad, 2))
+                            runner_sl = max(target_floor, swing_anchor)
+                            if _apply_sl_ratchet(runner_sl):
                                 trade['eod_outcome']['badge'] = f"Target Runner 🎯🚀 (Trail @ ₹{stop_loss:,.2f})"
-                                updated_any = True
                         elif action == 'SELL':
                             target_floor = round(calc_target + atr_pad, 2)
-                            ema_anchor = round(c_ema20 + atr_pad, 2) if (c_ema20 and c_ema20 < target_floor) else target_floor
-                            trail_buffer = max(min_trail_buf * 1.5, round(target_dist * 0.35, 2))
-                            swing_anchor = round(effective_low + trail_buffer, 2)
-                            runner_sl = min(target_floor, ema_anchor, swing_anchor)
-                            if runner_sl < stop_loss:
-                                stop_loss = runner_sl
-                                pt['stop_loss'] = runner_sl
+                            swing_anchor = round(effective_low + runner_buf, 2)
+                            if cur_p < target_floor - live_pad:
+                                swing_anchor = max(swing_anchor, round(cur_p + live_pad, 2))
+                            runner_sl = min(target_floor, swing_anchor)
+                            if _apply_sl_ratchet(runner_sl):
                                 trade['eod_outcome']['badge'] = f"Target Runner 🎯🚀 (Trail @ ₹{stop_loss:,.2f})"
-                                updated_any = True
 
         # HARD INVARIANT: Stop-Loss must be strictly ONE-WAY (Ratchet only).
         # A stop-loss once set can NEVER move backwards or widen to take additional loss.
@@ -4913,6 +4916,8 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     pt['event_protection_active'] = True
                     if action == 'BUY' and cur_p > entry_p and (stop_loss is None or stop_loss < entry_p):
                         pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
+                        if stop_loss is not None and abs(entry_p - float(stop_loss)) >= 0.01:
+                            pt['previous_sl'] = round(float(stop_loss), 2)
                         pt['stop_loss'] = entry_p
                         stop_loss = entry_p
                         updated_any = True
@@ -4930,6 +4935,8 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         alerts_to_send.append({'subject': subject, 'body': body})
                     elif action == 'SELL' and cur_p < entry_p and (stop_loss is None or stop_loss > entry_p):
                         pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
+                        if stop_loss is not None and abs(entry_p - float(stop_loss)) >= 0.01:
+                            pt['previous_sl'] = round(float(stop_loss), 2)
                         pt['stop_loss'] = entry_p
                         stop_loss = entry_p
                         updated_any = True
@@ -5059,9 +5066,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 c_atr = float(c_item.get('atr_14', 0) if c_item else (eq_item.get('atr_14', 0) if eq_item else (cur_p * 0.012)))
                 atr_pad = round(max(c_atr * 0.15, 0.05), 2)
                 target_floor = round(calc_target - atr_pad if action == 'BUY' else calc_target + atr_pad, 2)
-                if (action == 'BUY' and target_floor > stop_loss) or (action == 'SELL' and target_floor < stop_loss):
-                    pt['stop_loss'] = target_floor
-                    stop_loss = target_floor
+                _apply_sl_ratchet(target_floor)
                 trade['eod_outcome']['badge'] = f"Target Runner 🎯🚀 (Floor @ ₹{stop_loss:,.2f})"
                 trade['eod_outcome']['summary'] = f"100% Target Achieved! Uncapped Runner Active (Floor ₹{stop_loss:,.2f}). Trailing along 20 EMA / structure for bonus upside."
                 updated_any = True

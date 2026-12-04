@@ -161,6 +161,19 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("open_dt = now_ist.replace(hour=9, minute=0, second=5", d_src)
         self.assertIn("now_ist.minute == 0 and now_ist.second < 15", d_src)
 
+    def test_previous_sl_and_tight_target_runner_trailing(self):
+        chk_src = inspect.getsource(at.check_and_execute_intraday_targets_and_stops)
+        self.assertIn("def _apply_sl_ratchet(", chk_src)
+        self.assertIn("pt['previous_sl'] = old_r", chk_src)
+        self.assertIn("runner_buf = max(round(min_trail_buf * 0.75, 2), round(cur_p * 0.0030, 2))", chk_src)
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "web", "index.html")) as f:
+            ui_src = f.read()
+        self.assertIn("const prevSlVal = Number(pt.previous_sl || 0);", ui_src)
+        self.assertIn("Prev SL:", ui_src)
+        self.assertIn("mobPrevSlVal", ui_src)
+
 
 if __name__ == "__main__":
     unittest.main()
