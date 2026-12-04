@@ -3,6 +3,136 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-04Dec2026-0935-MCX",
+      "date": "04 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
+      "time_trigger": "09:35 AM IST",
+      "time_6pm": "09:35 AM IST",
+      "time_validation": "09:35 AM IST",
+      "time_615": "09:35 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "MCX.NS",
+      "name": "Multi Commodity Exchange of India Limited",
+      "lot_size": 27,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Pre-Move VWAP Pullback Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 33.6, RSI: 68.8). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 33.6,
+        "rsi": 68.8,
+        "change_pct": 0.0,
+        "bb_width_pct": 19.15,
+        "daily_vol_pct": 3.37,
+        "close": 4090.0,
+        "ema50": 3521.41,
+        "ema200": 2999.0
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 28.7,
+        "p_stop_pct": 17.9,
+        "p_neither_pct": 53.4,
+        "resolved_win_rate_pct": 61.6,
+        "expected_r": 0.165,
+        "target_r": 1.2,
+        "sample_bars": 657,
+        "summary": "3,000 Replays: 28.7% Target | 17.9% Stop | Expected: +0.17R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 2047.68,
+        "potential_gain_inr": 2457.27,
+        "broker": "Dhan",
+        "est_charges_inr": 85.54,
+        "net_loss_at_stop_inr": 2133.22
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "reason": "No high-impact event risk active."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY @ \u20b94,090.00",
+        "rationale": "VWAP Pullback Resumption across \u20b94,087.77 (ADX 33.6 | Range spent 47% ATR | Chg +0.49%). Entering 2nd expansion leg with 53% ATR runway left. 3,000 Replays: 28.7% Target | 17.9% Stop | Expected: +0.17R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 4090.0,
+        "stop_loss": 4014.16,
+        "target": 4181.01
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 4090.0,
+        "action_taken": "Entered BUY 27 shares @ \u20b94,090.00",
+        "detail": "Pre-Move VWAP Pullback Breakout: VWAP Pullback Resumption across \u20b94,087.77 (ADX 33.6 | Range spent 47% ATR | Chg +0.49%). Entering 2nd expansion leg with 53% ATR runway left. | 3,000 Replays: 28.7% Target | 17.9% Stop | Expected: +0.17R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 27,
+        "entry_price": 4090.0,
+        "entry_time": "09:35 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 4181.01,
+        "stop_loss": 4014.16,
+        "initial_stop_loss": 4014.16,
+        "original_sl": 4014.16,
+        "peak_high": 4090.0,
+        "trough_low": 4090.0,
+        "margin_required_inr": 22086.0,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Move VWAP Pullback Breakout active: BUY @ \u20b94,090.00 (Target: \u20b94,181.01, SL: \u20b94,014.16) | 3,000 Replays: 28.7% Target | 17.9% Stop | Expected: +0.17R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Multi Commodity Exchange of India Limited BUY @ \u20b94,090.00 (09:35 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>04 Dec 2026, 09:35 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Multi Commodity Exchange of India Limited (MCX)</b>\n\u2022 <b>Signal</b>: <b>BUY 27 shares @ \u20b94,090.00</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakout\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b94,087.77 (ADX 33.6 | Range spent 47% ATR | Chg +0.49%). Entering 2nd expansion leg with 53% ATR runway left.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>28.7% Win Prob | +0.17R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b94,014.16</b> (Risk at stop: \u20b92,047.68)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b94,181.01</b>\n\u2022 <b>Position Value</b>: \u20b9110,430.00 (MIS Margin Blocked: \u20b922,086.00 / \u20b967,228 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-04Dec2026-0902-SILVERMIC",
       "date": "04 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
@@ -97,8 +227,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 452.0,
-        "pnl_inr": 2712.0,
+        "pnl_points": 365.0,
+        "pnl_inr": 2190.0,
         "status": "ACTIVE",
         "margin_required_inr": 143671.5,
         "holding_type": "INTRADAY",
@@ -128,8 +258,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 159183.0,
-        "change_pct": -0.28
+        "current_price": 159270.0,
+        "change_pct": -0.23
       }
     },
     {
@@ -228,8 +358,8 @@
         "entry_time": "09:02 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 1.65,
-        "pnl_inr": 6600.0,
+        "pnl_points": 1.6,
+        "pnl_inr": 6400.0,
         "status": "ACTIVE",
         "margin_required_inr": 134038.8,
         "holding_type": "INTRADAY",
@@ -259,8 +389,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 352.95,
-        "change_pct": -0.47
+        "current_price": 353.0,
+        "change_pct": -0.45
       }
     },
     {
@@ -46302,10 +46432,10 @@
       }
     }
   ],
-  "last_updated": "04 Dec 2026, 09:34 AM IST",
+  "last_updated": "04 Dec 2026, 09:35 AM IST",
   "summary": {
-    "total_signals": 472,
-    "executed_count": 55,
+    "total_signals": 473,
+    "executed_count": 56,
     "correct_count": 31,
     "wrong_count": 22,
     "protected_count": 417,
@@ -46318,12 +46448,12 @@
     "intraday_pnl_inr": 7227.99,
     "intraday_booked_profit_inr": 7227.99,
     "intraday_pool_balance_inr": 67227.99,
-    "avg_trade_pnl_inr": 784.45,
-    "active_trades_count": 2,
+    "avg_trade_pnl_inr": 770.45,
+    "active_trades_count": 3,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 343144.93,
-    "used_margin_inr": 277710.3,
-    "available_cash_inr": 65434.63,
+    "used_margin_inr": 299796.3,
+    "available_cash_inr": 43348.63,
     "net_worth_inr": 343144.93
   },
   "check_715_sent_date": "30 Nov 2026"
