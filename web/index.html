@@ -743,6 +743,9 @@
                             </p>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                            <button id="daemon-header-pill" type="button" onclick="openDaemonControlPanel()" title="View & control Cloud VPS / Local Daemon" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;">
+                                <i class="fa-solid fa-server"></i> Daemon: Checking...
+                            </button>
                             <span id="tv-stream-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;">
                                 <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e; animation:pulse 1s infinite;"></span>
                                 <i class="fa-solid fa-satellite-dish"></i> TradingView Live Stream ⚡
@@ -1225,6 +1228,90 @@
                     
                     <div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
                         <button id="logout-btn" style="padding: 8px 16px; border-radius: 6px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #fb7185; cursor: pointer; font-weight: 600;">Logout</button>
+                    </div>
+
+                    <!-- Cloud VPS & Daemon Remote Control Section -->
+                    <div id="daemon-control-card" class="glass-card full-width" style="margin-bottom: 2rem; border: 1px solid rgba(56, 189, 248, 0.35); background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.72));">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 1rem;">
+                            <div>
+                                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 0.5rem;">
+                                    <i class="fa-solid fa-cloud"></i> REMOTE DAEMON TELEMETRY &amp; CONTROL
+                                </div>
+                                <h3 style="margin: 0; font-size: 1.2rem; color: #f8fafc;">☁️ Trading Daemon Status &amp; Cloud VPS Controls</h3>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.82rem; color: var(--text-secondary);">
+                                    Monitor whether trades are running on your 24/7 Cloud VPS or local Mac, copy the static IP for DhanHQ whitelisting, pause/resume signals, or toggle live autopilot remotely.
+                                </p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                                <span id="daemon-transport-badge" style="font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: #cbd5e1;">Snapshot Mode</span>
+                                <button type="button" onclick="loadDaemonStatus(true)" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="circuits-kpi-grid" style="margin-top: 1.1rem; margin-bottom: 1.1rem;">
+                            <div class="circuit-kpi-card">
+                                <div class="circuit-kpi-header"><span>Active Host</span><i class="fa-solid fa-server" style="color:#38bdf8;"></i></div>
+                                <div class="circuit-kpi-value" id="dc-host-mode" style="font-size: 1.15rem;">--</div>
+                                <div class="circuit-kpi-sub" id="dc-hostname">--</div>
+                            </div>
+                            <div class="circuit-kpi-card">
+                                <div class="circuit-kpi-header"><span>Daemon State</span><i class="fa-solid fa-heart-pulse" style="color:#4ade80;"></i></div>
+                                <div class="circuit-kpi-value" id="dc-status" style="font-size: 1.15rem;">--</div>
+                                <div class="circuit-kpi-sub" id="dc-heartbeat">Last cycle: --</div>
+                            </div>
+                            <div class="circuit-kpi-card">
+                                <div class="circuit-kpi-header"><span>Dhan Execution</span><i class="fa-solid fa-bolt" style="color:#fbbf24;"></i></div>
+                                <div class="circuit-kpi-value" id="dc-autopilot" style="font-size: 1.15rem;">--</div>
+                                <div class="circuit-kpi-sub" id="dc-dhan-health">Token: --</div>
+                            </div>
+                            <div class="circuit-kpi-card">
+                                <div class="circuit-kpi-header"><span>Static Public IP</span><i class="fa-solid fa-shield-halved" style="color:#a5b4fc;"></i></div>
+                                <div class="circuit-kpi-value" id="dc-public-ip" style="font-size: 1.05rem;">--</div>
+                                <div class="circuit-kpi-sub">
+                                    <button type="button" onclick="copyDaemonPublicIp()" style="background: rgba(165, 180, 252, 0.15); border: 1px solid rgba(165, 180, 252, 0.35); color: #c7d2fe; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.72rem;">Copy IP for Dhan</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; margin-bottom: 1rem;">
+                            <button type="button" id="dc-pause-resume-btn" onclick="sendDaemonCommand(window.__daemonPaused ? 'RESUME' : 'PAUSE')" style="padding: 8px 14px; border-radius: 8px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
+                                <i class="fa-solid fa-pause"></i> Pause Daemon
+                            </button>
+                            <button type="button" onclick="sendDaemonCommand('RUN_NOW')" style="padding: 8px 14px; border-radius: 8px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
+                                <i class="fa-solid fa-play"></i> Force Run Cycle
+                            </button>
+                            <button type="button" id="dc-autopilot-btn" onclick="toggleAutopilotRemote()" style="padding: 8px 14px; border-radius: 8px; background: rgba(148, 163, 184, 0.15); border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
+                                <i class="fa-solid fa-robot"></i> Toggle Live Dhan
+                            </button>
+                            <button type="button" onclick="sendDaemonCommand('GIT_PULL_RESTART')" style="padding: 8px 14px; border-radius: 8px; background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45); color: #c084fc; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
+                                <i class="fa-solid fa-rotate"></i> Pull &amp; Restart
+                            </button>
+                            <span id="dc-command-feedback" style="font-size: 0.82rem; color: #94a3b8; margin-left: 0.25rem;"></span>
+                        </div>
+
+                        <details style="margin-bottom: 0.85rem; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.65rem 0.9rem;">
+                            <summary style="cursor: pointer; font-size: 0.84rem; font-weight: 700; color: #cbd5e1;">
+                                <i class="fa-solid fa-plug"></i> Optional Direct VPS HTTPS API Pairing (Instant Control &amp; Service Restart)
+                            </summary>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; align-items: center;">
+                                <input type="url" id="dc-vps-url-input" placeholder="https://13.234.xx.xx.sslip.io" style="flex: 2; min-width: 220px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: #f8fafc; font-size: 0.82rem;">
+                                <input type="password" id="dc-vps-token-input" placeholder="DAEMON_CONTROL_TOKEN" style="flex: 2; min-width: 200px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: #f8fafc; font-size: 0.82rem;">
+                                <button type="button" onclick="saveDaemonApiConfig()" style="padding: 8px 14px; border-radius: 6px; background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; font-weight: 700; cursor: pointer; font-size: 0.82rem;">Save (Browser Only)</button>
+                                <button type="button" onclick="clearDaemonApiConfig()" style="padding: 8px 12px; border-radius: 6px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fb7185; font-weight: 600; cursor: pointer; font-size: 0.82rem;">Clear</button>
+                            </div>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.76rem; color: #94a3b8;">
+                                Credentials stay strictly in your browser <code>localStorage</code>. Without pairing, commands work over HTTPS through Supabase after running <code>deploy/supabase_daemon_control.sql</code>.
+                            </p>
+                        </details>
+
+                        <details>
+                            <summary style="cursor: pointer; font-size: 0.84rem; font-weight: 700; color: #cbd5e1;">
+                                <i class="fa-solid fa-terminal"></i> Recent Daemon Logs (Sanitized)
+                            </summary>
+                            <pre id="daemon-logs-pre" style="margin: 0.65rem 0 0 0; max-height: 220px; overflow: auto; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.75rem; font-size: 0.74rem; line-height: 1.4; color: #94a3b8; white-space: pre-wrap;">Loading logs...</pre>
+                        </details>
                     </div>
 
                     <!-- Alert Subscriptions Section -->
@@ -10865,6 +10952,257 @@ if (document.readyState === 'loading') {
                 }, 300);
             }
         }
+
+        // =========================================================================
+        // CLOUD VPS & DAEMON REMOTE CONTROL + TELEMETRY ENGINE
+        // =========================================================================
+        window.__daemonPaused = false;
+        window.__daemonAutopilot = false;
+        window.__daemonPublicIp = null;
+
+        function getDaemonApiConfig() {
+            return {
+                url: (localStorage.getItem('daemon_vps_url') || '').replace(/\/+$/, ''),
+                token: localStorage.getItem('daemon_vps_token') || ''
+            };
+        }
+
+        function saveDaemonApiConfig() {
+            const urlEl = document.getElementById('dc-vps-url-input');
+            const tokEl = document.getElementById('dc-vps-token-input');
+            const cleanUrl = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
+            const cleanTok = (tokEl ? tokEl.value : '').trim();
+            if (cleanUrl) localStorage.setItem('daemon_vps_url', cleanUrl);
+            else localStorage.removeItem('daemon_vps_url');
+            if (cleanTok) localStorage.setItem('daemon_vps_token', cleanTok);
+            else localStorage.removeItem('daemon_vps_token');
+            setDaemonFeedback('Saved Direct VPS pairing in browser storage.', '#4ade80');
+            loadDaemonStatus(true);
+        }
+
+        function clearDaemonApiConfig() {
+            localStorage.removeItem('daemon_vps_url');
+            localStorage.removeItem('daemon_vps_token');
+            const urlEl = document.getElementById('dc-vps-url-input');
+            const tokEl = document.getElementById('dc-vps-token-input');
+            if (urlEl) urlEl.value = '';
+            if (tokEl) tokEl.value = '';
+            setDaemonFeedback('Cleared Direct VPS pairing; using Supabase/Snapshot.', '#94a3b8');
+            loadDaemonStatus(true);
+        }
+
+        function setDaemonFeedback(msg, color = '#94a3b8') {
+            const el = document.getElementById('dc-command-feedback');
+            if (el) {
+                el.textContent = msg;
+                el.style.color = color;
+            }
+        }
+
+        function openDaemonControlPanel() {
+            const adminBtn = document.getElementById('admin-tab-btn');
+            if (adminBtn && typeof switchTab === 'function') {
+                switchTab(adminBtn, 'admin-tab');
+            }
+            const card = document.getElementById('daemon-control-card');
+            if (card) {
+                setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+            }
+            loadDaemonStatus(true);
+        }
+
+        function copyDaemonPublicIp() {
+            if (!window.__daemonPublicIp) {
+                setDaemonFeedback('No public IP reported yet.', '#fbbf24');
+                return;
+            }
+            navigator.clipboard.writeText(window.__daemonPublicIp).then(() => {
+                setDaemonFeedback(`Copied ${window.__daemonPublicIp} for DhanHQ Static IP whitelist.`, '#4ade80');
+            }).catch(() => {});
+        }
+
+        function renderDaemonStatusUI(data, transportLabel) {
+            if (!data) return;
+            window.__daemonPaused = Boolean(data.paused || data.status === 'PAUSED');
+            window.__daemonAutopilot = Boolean(data.autopilot_enabled);
+            window.__daemonPublicIp = data.public_ip || null;
+
+            const isCloud = data.host_mode === 'CLOUD_VPS';
+            const hostText = isCloud ? '☁️ Cloud VPS' : (data.host_mode === 'MAC_LOCAL' ? '💻 Mac Local' : (data.host_mode || '--'));
+            const statusText = data.status || 'UNKNOWN';
+            const statusColor = statusText === 'RUNNING' ? '#4ade80' : (statusText === 'PAUSED' ? '#fbbf24' : '#94a3b8');
+
+            const pill = document.getElementById('daemon-header-pill');
+            if (pill) {
+                pill.innerHTML = `<i class="fa-solid ${isCloud ? 'fa-cloud' : 'fa-laptop-code'}"></i> ${hostText} • ${statusText}`;
+                pill.style.color = statusColor;
+                pill.style.borderColor = statusText === 'RUNNING' ? 'rgba(74, 222, 128, 0.4)' : (statusText === 'PAUSED' ? 'rgba(245, 158, 11, 0.45)' : 'rgba(148, 163, 184, 0.35)');
+            }
+
+            const setText = (id, text, color) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text;
+                if (color) el.style.color = color;
+            };
+
+            setText('dc-host-mode', hostText, isCloud ? '#38bdf8' : '#e2e8f0');
+            setText('dc-hostname', `${data.hostname || '--'} (${data.platform || '--'})`);
+            setText('dc-status', statusText, statusColor);
+
+            let hbAge = '';
+            if (data.last_heartbeat_utc) {
+                const diffSec = Math.max(0, Math.floor((Date.now() - Date.parse(data.last_heartbeat_utc)) / 1000));
+                hbAge = diffSec < 120 ? ` (${diffSec}s ago)` : ` (${Math.floor(diffSec / 60)}m ago)`;
+            }
+            setText('dc-heartbeat', `Cycle #${data.iteration ?? 0} • ${data.last_cycle_ist || '--'}${hbAge}`);
+
+            const autoOn = Boolean(data.autopilot_enabled);
+            setText('dc-autopilot', autoOn ? 'LIVE DHAN ON' : 'PAPER MODE', autoOn ? '#4ade80' : '#fbbf24');
+            const balTxt = (data.dhan_available_balance !== null && data.dhan_available_balance !== undefined)
+                ? ` • ₹${Number(data.dhan_available_balance).toLocaleString('en-IN')}`
+                : '';
+            setText('dc-dhan-health', `Token: ${data.dhan_token_status || 'UNKNOWN'}${balTxt}`);
+            setText('dc-public-ip', data.public_ip || '--');
+            setText('daemon-transport-badge', transportLabel, transportLabel.includes('Direct') ? '#4ade80' : (transportLabel.includes('Supabase') ? '#38bdf8' : '#cbd5e1'));
+
+            const pauseBtn = document.getElementById('dc-pause-resume-btn');
+            if (pauseBtn) {
+                pauseBtn.innerHTML = window.__daemonPaused
+                    ? '<i class="fa-solid fa-play"></i> Resume Daemon'
+                    : '<i class="fa-solid fa-pause"></i> Pause Daemon';
+            }
+            const autoBtn = document.getElementById('dc-autopilot-btn');
+            if (autoBtn) {
+                autoBtn.innerHTML = autoOn
+                    ? '<i class="fa-solid fa-shield-halved"></i> Switch to Paper Mode'
+                    : '<i class="fa-solid fa-robot"></i> Enable Live Dhan';
+                autoBtn.style.color = autoOn ? '#fbbf24' : '#4ade80';
+            }
+
+            const logsEl = document.getElementById('daemon-logs-pre');
+            if (logsEl) {
+                const lines = Array.isArray(data.recent_logs) ? data.recent_logs : [];
+                logsEl.textContent = lines.length ? lines.join('\n') : 'No recent logs captured yet.';
+            }
+        }
+
+        async function loadDaemonStatus(force = false) {
+            const urlEl = document.getElementById('dc-vps-url-input');
+            const tokEl = document.getElementById('dc-vps-token-input');
+            const cfg = getDaemonApiConfig();
+            if (urlEl && !urlEl.value && cfg.url) urlEl.value = cfg.url;
+            if (tokEl && !tokEl.value && cfg.token) tokEl.value = cfg.token;
+
+            // 1. Direct VPS API (highest freshness)
+            if (cfg.url && cfg.token) {
+                try {
+                    const res = await fetch(`${cfg.url}/status`, {
+                        headers: { 'Authorization': `Bearer ${cfg.token}` }
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        renderDaemonStatusUI(data, 'Direct VPS API');
+                        return data;
+                    }
+                } catch (e) {
+                    console.warn('Direct VPS status fetch unavailable, falling back:', e);
+                }
+            }
+
+            // 2. Supabase daemon_control table
+            if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('daemon_control')
+                        .select('*')
+                        .eq('id', 'primary')
+                        .maybeSingle();
+                    if (!error && data && data.last_heartbeat_utc) {
+                        renderDaemonStatusUI(data, 'Supabase Relay');
+                        return data;
+                    }
+                } catch (e) {
+                    console.warn('Supabase daemon_control fetch fallback:', e);
+                }
+            }
+
+            // 3. Git-synced static snapshot
+            try {
+                const res = await fetch(`daemon_status.json?t=${Date.now()}`, { cache: force ? 'no-store' : 'default' });
+                if (res.ok) {
+                    const data = await res.json();
+                    renderDaemonStatusUI(data, 'GitHub Snapshot');
+                    return data;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        async function toggleAutopilotRemote() {
+            const nextCmd = window.__daemonAutopilot ? 'AUTOPILOT_OFF' : 'AUTOPILOT_ON';
+            if (nextCmd === 'AUTOPILOT_ON') {
+                const ok = confirm('Enable LIVE DHAN BROKER AUTOPILOT? Real orders will be placed from your configured host.');
+                if (!ok) return;
+            }
+            await sendDaemonCommand(nextCmd);
+        }
+
+        async function sendDaemonCommand(command) {
+            const cmdId = `web-${Date.now()}`;
+            const cfg = getDaemonApiConfig();
+            setDaemonFeedback(`Sending ${command}...`, '#38bdf8');
+
+            // 1. Direct VPS API if paired
+            if (cfg.url && cfg.token) {
+                try {
+                    const res = await fetch(`${cfg.url}/command`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${cfg.token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ command, command_id: cmdId })
+                    });
+                    const body = await res.json();
+                    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                    setDaemonFeedback(`Executed ${command} directly on VPS.`, '#4ade80');
+                    setTimeout(() => loadDaemonStatus(true), 700);
+                    return;
+                } catch (err) {
+                    setDaemonFeedback(`Direct VPS API failed (${err.message}); trying Supabase...`, '#fbbf24');
+                }
+            }
+
+            // 2. Supabase Relay (requires signed-in admin user)
+            if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+                try {
+                    const { data: { session } } = await supabaseClient.auth.getSession();
+                    if (!session) {
+                        setDaemonFeedback('Please sign in under Account (or pair Direct VPS API) to send remote commands.', '#fb7185');
+                        return;
+                    }
+                    const { error } = await supabaseClient
+                        .from('daemon_control')
+                        .update({ command, command_id: cmdId, command_status: 'PENDING' })
+                        .eq('id', 'primary');
+                    if (error) throw error;
+                    setDaemonFeedback(`Queued ${command} via Supabase (takes effect within 5-25s).`, '#4ade80');
+                    setTimeout(() => loadDaemonStatus(true), 4000);
+                    return;
+                } catch (err) {
+                    setDaemonFeedback(`Supabase command failed: ${err.message}. Run deploy/supabase_daemon_control.sql once.`, '#fb7185');
+                    return;
+                }
+            }
+
+            setDaemonFeedback('No remote control channel configured. Pair Direct VPS API or run Supabase SQL setup.', '#fb7185');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDaemonStatus(false);
+            setInterval(() => loadDaemonStatus(false), 30000);
+        });
     </script>
 </body>
 </html>

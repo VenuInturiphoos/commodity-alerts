@@ -1,0 +1,21 @@
+[Unit]
+Description=Commodity Daemon Remote Control HTTP API (Internal Port 8765)
+After=network-online.target commodity-trader.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+Group=trader
+WorkingDirectory=/opt/commodity-trader
+Environment=PYTHONUNBUFFERED=1
+Environment=DAEMON_API_HOST=127.0.0.1
+Environment=DAEMON_API_PORT=8765
+ExecStart=/opt/commodity-trader/venv/bin/python /opt/commodity-trader/daemon_api.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/opt/commodity-trader/logs/daemon_api.log
+StandardError=append:/opt/commodity-trader/logs/daemon_api.error.log
+
+[Install]
+WantedBy=multi-user.target

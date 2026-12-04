@@ -1,0 +1,24 @@
+[Unit]
+Description=Commodity & Equity Autopilot Trading Daemon (Cloud VPS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+Group=trader
+WorkingDirectory=/opt/commodity-trader
+Environment=PYTHONUNBUFFERED=1
+Environment=DAEMON_MODE=cloud
+ExecStart=/opt/commodity-trader/venv/bin/python /opt/commodity-trader/local_trader_daemon.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/opt/commodity-trader/logs/daemon.log
+StandardError=append:/opt/commodity-trader/logs/daemon.error.log
+
+# Graceful shutdown window for atomic tracker/git saves
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

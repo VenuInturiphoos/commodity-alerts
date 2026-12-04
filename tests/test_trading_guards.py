@@ -217,6 +217,73 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("${isBuy ? slLabelHtml : tgtLabelHtml}", ui_src)
         self.assertIn("${isBuy ? slDistHtml : tgtDistHtml}", ui_src)
 
+    def test_daemon_control_overrides_scrubbing_and_cloud_lease_guard(self):
+        import tempfile
+        import daemon_control as dc
+        import daemon_api
+
+        # 1. Fail-closed Bearer token verification
+        self.assertFalse(daemon_api._is_authorized("Bearer abc", ""))
+        self.assertFalse(daemon_api._is_authorized(None, "secret123"))
+        self.assertFalse(daemon_api._is_authorized("Bearer wrong", "secret123"))
+        self.assertTrue(daemon_api._is_authorized("Bearer secret123", "secret123"))
+
+        # 2. Log scrubbing redacts tokens & JWTs
+        raw = "Authorization: Bearer super_secret_token DHAN_ACCESS_TOKEN=eyJabc.def.ghi ok"
+        scrubbed = dc.scrub_log_line(raw)
+        self.assertNotIn("super_secret_token", scrubbed)
+        self.assertNotIn("eyJabc", scrubbed)
+        self.assertIn("***REDACTED***", scrubbed)
+
+        # 3. Runtime override queue & consumption survive env reloads
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ov_path = os.path.join(tmpdir, "overrides.json")
+            orig_fetch = dc.fetch_supabase_control_row
+            dc.fetch_supabase_control_row = lambda *a, **k: None
+            try:
+                dc.queue_local_command("PAUSE", command_id="c1", path=ov_path)
+                res1 = dc.consume_pending_commands(path=ov_path)
+                self.assertEqual(res1["action"], "PAUSE")
+                self.assertTrue(res1["overrides"]["paused"])
+
+                dc.queue_local_command("AUTOPILOT_ON", command_id="c2", path=ov_path)
+                res2 = dc.consume_pending_commands(path=ov_path)
+                self.assertEqual(res2["action"], "AUTOPILOT_ON")
+                self.assertEqual(os.environ.get("DHAN_AUTOPILOT_ENABLED"), "true")
+
+                os.environ["DHAN_AUTOPILOT_ENABLED"] = "false"
+                dc.apply_runtime_overrides(path=ov_path)
+                self.assertEqual(os.environ.get("DHAN_AUTOPILOT_ENABLED"), "true")
+
+                dc.queue_local_command("AUTOPILOT_OFF", command_id="c3", path=ov_path)
+                res3 = dc.consume_pending_commands(path=ov_path)
+                self.assertEqual(res3["action"], "AUTOPILOT_OFF")
+                self.assertEqual(os.environ.get("DHAN_AUTOPILOT_ENABLED"), "false")
+            finally:
+                dc.fetch_supabase_control_row = orig_fetch
+
+        # 4. Local Mac yields automatically when Cloud VPS heartbeat is fresh
+        now_dt = at.datetime.now(dc.timezone.utc)
+        fresh_cloud = {
+            "host_mode": "CLOUD_VPS",
+            "hostname": "mumbai-vps-1",
+            "status": "RUNNING",
+            "last_heartbeat_utc": now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        yielded, reason = dc.should_yield_to_cloud("MAC_LOCAL", fresh_cloud, stale_seconds=90, now_utc=now_dt)
+        self.assertTrue(yielded)
+        self.assertIn("mumbai-vps-1", reason)
+        self.assertFalse(dc.should_yield_to_cloud("CLOUD_VPS", fresh_cloud, now_utc=now_dt)[0])
+
+    def test_web_portal_daemon_control_panel_present(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "web", "index.html")) as f:
+            ui_src = f.read()
+        self.assertIn("id=\"daemon-control-card\"", ui_src)
+        self.assertIn("id=\"daemon-header-pill\"", ui_src)
+        self.assertIn("function sendDaemonCommand(command)", ui_src)
+        self.assertIn("function loadDaemonStatus(", ui_src)
+
 
 if __name__ == "__main__":
     unittest.main()

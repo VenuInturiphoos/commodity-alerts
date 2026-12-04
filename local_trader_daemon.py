@@ -93,6 +93,7 @@ from advisory_tracker import (
     evaluate_realtime_technical_triggers
 )
 from dhan_live_executor import DhanLiveExecutor
+import daemon_control
 
 IST = pytz.timezone("Asia/Kolkata")
 RUNNING = True
@@ -133,15 +134,39 @@ DATA_SYNC_FILES = [
     "web/near_alerts.json",
     "web/nifty_crossover_oversold.json",
     "web/stock_investments_tracker.json",
-    "web/golden_cross_history.json"
+    "web/golden_cross_history.json",
+    "web/daemon_status.json",
 ]
 
-def git_sync_changes():
+CORE_TRADE_SYNC_FILES = [f for f in DATA_SYNC_FILES if f != "web/daemon_status.json"]
+_LAST_STATUS_GIT_SYNC_TS = 0.0
+_LAST_STATUS_GIT_STATE = None
+
+
+def _should_commit_status_file(status_snapshot: dict | None) -> bool:
+    """Commit ``web/daemon_status.json`` only on state transitions or every 10 minutes."""
+    global _LAST_STATUS_GIT_STATE
+    if not status_snapshot:
+        return False
+    state_sig = (
+        status_snapshot.get("host_mode"),
+        status_snapshot.get("status"),
+        status_snapshot.get("paused"),
+        status_snapshot.get("autopilot_enabled"),
+        status_snapshot.get("public_ip"),
+    )
+    if state_sig != _LAST_STATUS_GIT_STATE:
+        return True
+    return (time.time() - _LAST_STATUS_GIT_SYNC_TS) >= 600
+
+
+def git_sync_changes(status_snapshot: dict | None = None):
     """
     Syncs updated web tracker and circuit JSON data files to GitHub origin main.
     Guarded against staging HTML/CSS/JS frontend files to prevent accidental truncation or clobbering.
     Includes non-blocking timeouts (prevents hangs on Mac sleep/network drop) and rebase recovery.
     """
+    global _LAST_STATUS_GIT_SYNC_TS, _LAST_STATUS_GIT_STATE
     git_env = {
         **os.environ,
         "GIT_TERMINAL_PROMPT": "0",
@@ -159,10 +184,15 @@ def git_sync_changes():
         if os.path.exists('.git/rebase-merge') or os.path.exists('.git/rebase-apply'):
             _run_git(["rebase", "--abort"], capture_output=True)
 
-        status = _run_git(["status", "--porcelain"] + DATA_SYNC_FILES, capture_output=True, text=True, check=True)
-        if status.stdout.strip():
+        core_status = _run_git(["status", "--porcelain"] + CORE_TRADE_SYNC_FILES, capture_output=True, text=True, check=True)
+        has_core_changes = bool(core_status.stdout.strip())
+        include_status = has_core_changes or _should_commit_status_file(status_snapshot)
+        files_to_sync = DATA_SYNC_FILES if include_status else CORE_TRADE_SYNC_FILES
+
+        status = _run_git(["status", "--porcelain"] + files_to_sync, capture_output=True, text=True, check=True)
+        if status.stdout.strip() and (has_core_changes or include_status):
             print("[SYNC] Detected changes in data files. Pushing to GitHub...")
-            _run_git(["add"] + DATA_SYNC_FILES, check=True)
+            _run_git(["add"] + files_to_sync, check=True)
             _run_git(["commit", "-m", "Auto-update trades and alerts via Local Daemon [skip ci]"], check=True)
             pull_res = _run_git(["pull", "--rebase", "-X", "theirs", "--autostash", "origin", "main"], capture_output=True, text=True)
             if pull_res.returncode != 0:
@@ -170,6 +200,15 @@ def git_sync_changes():
                 _run_git(["rebase", "--abort"], capture_output=True)
                 _run_git(["pull", "origin", "main", "--no-rebase", "-X", "theirs"], capture_output=True)
             _run_git(["push", "origin", "main"], check=True)
+            if include_status and status_snapshot:
+                _LAST_STATUS_GIT_SYNC_TS = time.time()
+                _LAST_STATUS_GIT_STATE = (
+                    status_snapshot.get("host_mode"),
+                    status_snapshot.get("status"),
+                    status_snapshot.get("paused"),
+                    status_snapshot.get("autopilot_enabled"),
+                    status_snapshot.get("public_ip"),
+                )
             print("[SYNC] Successfully pushed to origin main.")
     except Exception as e:
         print(f"[SYNC ERROR] Git sync failed: {e}")
@@ -178,9 +217,71 @@ def git_sync_changes():
         except Exception:
             pass
 
+def _probe_dhan_health(dhan_exec):
+    """Query Dhan balance/token status safely without raising."""
+    try:
+        funds = dhan_exec.get_fund_limits()
+        if funds.get("status") == "success":
+            return {
+                "connected": True,
+                "available_balance": funds.get("available_balance", 0.0),
+                "token_status": "VALID",
+            }
+        err_txt = str(funds).lower()
+        tok_status = "EXPIRED" if ("token" in err_txt or "auth" in err_txt or "401" in err_txt) else "WARNING"
+        return {"connected": False, "available_balance": None, "token_status": tok_status}
+    except Exception:
+        return {"connected": False, "available_balance": None, "token_status": "ERROR"}
+
+
+def _handle_restart_command(action, iteration, dhan_health, overrides):
+    """Handle RESTART or GIT_PULL_RESTART cleanly by pulling if requested and re-execing."""
+    if action == "GIT_PULL_RESTART":
+        try:
+            print("🔄 [REMOTE CONTROL] Pulling latest origin/main before restart...")
+            res = subprocess.run(
+                ["git", "pull", "--ff-only", "origin", "main"],
+                capture_output=True,
+                text=True,
+                timeout=25,
+            )
+            print(f"[GIT PULL] {(res.stdout or res.stderr or '').strip()}")
+        except Exception as pull_err:
+            print(f"⚠️ Git pull failed before restart: {pull_err}")
+    daemon_control.publish_status_snapshot(
+        status="RESTARTING",
+        iteration=iteration,
+        dhan_info=dhan_health,
+        overrides=overrides,
+    )
+    print("♻️ [REMOTE CONTROL] Re-executing daemon process...")
+    os.execv(sys.executable, [sys.executable] + sys.argv)
+
+
+def _interruptible_sleep(total_secs, stop_on_remote=True):
+    """Sleep in 5s increments, returning early if a remote wake/restart command arrives."""
+    slept = 0
+    while slept < total_secs and RUNNING:
+        step = min(5, total_secs - slept)
+        time.sleep(step)
+        slept += step
+        if stop_on_remote and RUNNING:
+            ov = daemon_control.load_runtime_overrides()
+            if ov.get("pending_command") in ("RUN_NOW", "RESUME", "RESTART", "GIT_PULL_RESTART"):
+                return ov["pending_command"]
+            # Check Supabase every ~15s during waits
+            if slept % 15 == 0:
+                row = daemon_control.fetch_supabase_control_row()
+                if row and row.get("command") in ("RUN_NOW", "RESUME", "RESTART", "GIT_PULL_RESTART") and row.get("command_id") != ov.get("last_command_id"):
+                    return row.get("command")
+    return None
+
+
 def run_daemon():
+    host_mode = daemon_control.detect_host_mode()
+    daemon_control.apply_runtime_overrides()
     print("=" * 65)
-    print("🚀 Local Autopilot Trading Daemon Starting...")
+    print(f"🚀 Autopilot Trading Daemon Starting ({host_mode})...")
     print(f"Time (IST): {datetime.now(IST).strftime('%Y-%m-%d %I:%M:%S %p')}")
     print(f"Dhan Client ID: {os.getenv('DHAN_CLIENT_ID', 'Not Set')[:4]}***")
     autopilot_on = os.getenv('DHAN_AUTOPILOT_ENABLED', 'false').lower() in ['true', '1', 'yes']
@@ -195,26 +296,62 @@ def run_daemon():
     checker = PriceChecker(config)
     dhan_exec = DhanLiveExecutor()
     
-    # Test broker connectivity at startup
-    try:
-        funds = dhan_exec.get_fund_limits()
-        if funds.get("status") == "success":
-            print(f"✅ Dhan Broker Connected. Available Balance: ₹{funds.get('available_balance', 0.0):,.2f}")
-        else:
-            print(f"⚠️ Dhan get_fund_limits warning: {funds}")
-    except Exception as e:
-        print(f"❌ Dhan initialization error: {e}")
+    dhan_health = _probe_dhan_health(dhan_exec)
+    last_dhan_probe_ts = time.time()
+    if dhan_health["connected"]:
+        print(f"✅ Dhan Broker Connected. Available Balance: ₹{dhan_health['available_balance']:,.2f}")
+    else:
+        print(f"⚠️ Dhan Broker Check Status: {dhan_health['token_status']}")
 
     iteration = 0
     while RUNNING:
+        status_snapshot = None
         try:
             now_ist = datetime.now(IST)
             now_str = now_ist.strftime("%I:%M:%S %p")
+            load_dotenv(override=True)
+            import importlib
+            importlib.reload(daemon_control)
+            daemon_control.apply_runtime_overrides()
+
+            cmd_state = daemon_control.consume_pending_commands()
+            action = cmd_state["action"]
+            overrides = cmd_state["overrides"]
+
+            if action in ("RESTART", "GIT_PULL_RESTART"):
+                _handle_restart_command(action, iteration, dhan_health, overrides)
+
+            yielded, yield_reason = daemon_control.should_yield_to_cloud(host_mode, cmd_state.get("remote_row"))
+            if yielded:
+                _set_market_caffeinate(False)
+                print(f"☁️ [CLOUD LEASE GUARD] {yield_reason} — local Mac daemon yielding cleanly.")
+                daemon_control.publish_status_snapshot(
+                    status="YIELDED_TO_CLOUD",
+                    iteration=iteration,
+                    dhan_info=dhan_health,
+                    overrides=overrides,
+                    yield_reason=yield_reason,
+                    sync_supabase=False,
+                )
+                _interruptible_sleep(30, stop_on_remote=False)
+                continue
+
+            force_run_now = (action == "RUN_NOW")
+            if overrides.get("paused") and not force_run_now:
+                _set_market_caffeinate(False)
+                print(f"⏸️ [{now_str}] Daemon is PAUSED via Web Portal control. Waiting for RESUME or RUN_NOW...")
+                status_snapshot = daemon_control.publish_status_snapshot(
+                    status="PAUSED",
+                    iteration=iteration,
+                    dhan_info=dhan_health,
+                    overrides=overrides,
+                )
+                _interruptible_sleep(15)
+                continue
             
-            if not is_market_open():
+            if not is_market_open() and not force_run_now:
                 _set_market_caffeinate(False)
                 try:
-                    import importlib
                     import advisory_tracker
                     importlib.reload(advisory_tracker)
                     today_str = now_ist.strftime("%d %b %Y")
@@ -235,6 +372,13 @@ def run_daemon():
                             git_sync_changes()
                 except Exception as settle_err:
                     print(f"⚠️ Off-hours overdue EOD check error: {settle_err}")
+
+                daemon_control.publish_status_snapshot(
+                    status="MARKET_CLOSED",
+                    iteration=iteration,
+                    dhan_info=dhan_health,
+                    overrides=overrides,
+                )
                 sleep_secs = 300
                 if now_ist.weekday() < 5 and now_ist.hour < 9:
                     open_dt = now_ist.replace(hour=9, minute=0, second=5, microsecond=0)
@@ -242,11 +386,7 @@ def run_daemon():
                     if 0 < until_open < sleep_secs:
                         sleep_secs = until_open
                 print(f"[{now_str}] Market is closed (Mon-Fri 09:00 - 23:55 IST). Sleeping for {sleep_secs}s...")
-                slept = 0
-                while slept < sleep_secs and RUNNING:
-                    step = min(10, sleep_secs - slept)
-                    time.sleep(step)
-                    slept += step
+                _interruptible_sleep(sleep_secs)
                 continue
 
             if now_ist.hour == 9 and now_ist.minute == 0 and now_ist.second < 15:
@@ -258,9 +398,7 @@ def run_daemon():
 
             _set_market_caffeinate(True)
             iteration += 1
-            load_dotenv(override=True)
             try:
-                import importlib
                 import trader_engine_bridge
                 import advisory_tracker
                 import alerter as alerter_mod
@@ -280,7 +418,11 @@ def run_daemon():
                 dhan_exec = dhan_mod.DhanLiveExecutor()
             except Exception as e:
                 pass
-            print(f"\n--- [Cycle #{iteration} | {now_str} IST] Evaluating Trades & Triggers ---")
+            if force_run_now or (time.time() - last_dhan_probe_ts >= 300):
+                dhan_health = _probe_dhan_health(dhan_exec)
+                last_dhan_probe_ts = time.time()
+
+            print(f"\n--- [Cycle #{iteration} ({host_mode}) | {now_str} IST] Evaluating Trades & Triggers ---")
             
             # 1. Manage Active Positions (Targets, Trailing Stops, Structural Exits)
             check_and_execute_intraday_targets_and_stops(checker, alerter)
@@ -318,9 +460,16 @@ def run_daemon():
                         print(f"🧹 Stale limit orders cancelled on Dhan: {stale_cancels}")
                 except Exception as e:
                     print(f"⚠️ Stale order cancel check error: {e}")
+
+            status_snapshot = daemon_control.publish_status_snapshot(
+                status="PAUSED" if overrides.get("paused") else "RUNNING",
+                iteration=iteration,
+                dhan_info=dhan_health,
+                overrides=overrides,
+            )
                 
             # 4. Sync web tracking files to GitHub repository
-            git_sync_changes()
+            git_sync_changes(status_snapshot=status_snapshot)
             
         except Exception as e:
             print(f"❌ [Cycle Error]: {e}")
@@ -329,10 +478,7 @@ def run_daemon():
 
         # Rapid 25-second cycle during market hours for fresh real-time ticks
         print(f"[{datetime.now(IST).strftime('%I:%M:%S %p')}] Cycle finished. Waiting 25s for next scan...")
-        for _ in range(5):
-            if not RUNNING:
-                break
-            time.sleep(5)
+        _interruptible_sleep(25)
 
     _set_market_caffeinate(False)
     print("\n🛑 Local Autopilot Trading Daemon stopped safely.")
