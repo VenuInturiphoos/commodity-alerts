@@ -284,6 +284,12 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("function sendDaemonCommand(command)", ui_src)
         self.assertIn("function loadDaemonStatus(", ui_src)
 
+        # Verify local_trader_daemon module imports cleanly under Python 3.9 without running __main__
+        import importlib
+        ltd = importlib.import_module("local_trader_daemon")
+        self.assertTrue(callable(ltd.git_sync_changes))
+        self.assertIn("web/daemon_status.json", ltd.DATA_SYNC_FILES)
+
 
 if __name__ == "__main__":
     unittest.main()

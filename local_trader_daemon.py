@@ -36,8 +36,6 @@ def acquire_singleton_lock():
         print(f"🛑 [SINGLETON GUARD] Another instance of local_trader_daemon is already active. Terminating duplicate process (PID {os.getpid()}) immediately.")
         sys.exit(0)
 
-acquire_singleton_lock()
-
 # Force IPv4 routing & bounded 20s global socket timeout so hung sockets/yfinance calls never stall cycles
 try:
     urllib_conn.allowed_gai_family = lambda: socket.AF_INET
@@ -143,7 +141,7 @@ _LAST_STATUS_GIT_SYNC_TS = 0.0
 _LAST_STATUS_GIT_STATE = None
 
 
-def _should_commit_status_file(status_snapshot: dict | None) -> bool:
+def _should_commit_status_file(status_snapshot=None):
     """Commit ``web/daemon_status.json`` only on state transitions or every 10 minutes."""
     global _LAST_STATUS_GIT_STATE
     if not status_snapshot:
@@ -160,7 +158,7 @@ def _should_commit_status_file(status_snapshot: dict | None) -> bool:
     return (time.time() - _LAST_STATUS_GIT_SYNC_TS) >= 600
 
 
-def git_sync_changes(status_snapshot: dict | None = None):
+def git_sync_changes(status_snapshot=None):
     """
     Syncs updated web tracker and circuit JSON data files to GitHub origin main.
     Guarded against staging HTML/CSS/JS frontend files to prevent accidental truncation or clobbering.
@@ -484,4 +482,5 @@ def run_daemon():
     print("\n🛑 Local Autopilot Trading Daemon stopped safely.")
 
 if __name__ == "__main__":
+    acquire_singleton_lock()
     run_daemon()
