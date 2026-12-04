@@ -150,6 +150,17 @@ class TestTradingGuards(unittest.TestCase):
             ui_src = f.read()
         self.assertNotIn("outcome.badge?.includes('Stop Loss') || (pt.pnl_inr || 0) < 0", ui_src)
 
+    def test_mcx_0900_wake_and_no_2min_opening_delay(self):
+        trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertNotIn("now_dt.minute < 2", trig_src)
+        self.assertIn("now_dt.minute == 0 and now_dt.second < 15", trig_src)
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "local_trader_daemon.py")) as f:
+            d_src = f.read()
+        self.assertIn("open_dt = now_ist.replace(hour=9, minute=0, second=5", d_src)
+        self.assertIn("now_ist.minute == 0 and now_ist.second < 15", d_src)
+
 
 if __name__ == "__main__":
     unittest.main()

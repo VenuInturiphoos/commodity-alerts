@@ -5504,8 +5504,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 circuits_res = json.load(cf)
         else:
             circuits_res = {}
-    # Wait for MCX opening bell quotes and scanner volume counters to stabilize (09:02 AM IST onward)
-    is_mcx_opening_stabilizing = (now_dt.hour == 9 and now_dt.minute < 2)
+    # Allow 15s after 09:00:00 AM opening bell for initial tick/volume print; per-asset vol<=0 & synthetic guards protect illiquid contracts
+    is_mcx_opening_stabilizing = (now_dt.hour == 9 and now_dt.minute == 0 and now_dt.second < 15)
     commodities = (
         circuits_res.get('commodities', [])
         if (not is_mcx_opening_stabilizing and len(active_commodity_trades) < MAX_CONCURRENT_COMMODITIES)

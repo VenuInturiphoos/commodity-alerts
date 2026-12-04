@@ -235,12 +235,26 @@ def run_daemon():
                             git_sync_changes()
                 except Exception as settle_err:
                     print(f"⚠️ Off-hours overdue EOD check error: {settle_err}")
-                print(f"[{now_str}] Market is closed (Mon-Fri 09:00 - 23:55 IST). Sleeping for 5 minutes...")
-                for _ in range(30):
-                    if not RUNNING:
-                        break
-                    time.sleep(10)
+                sleep_secs = 300
+                if now_ist.weekday() < 5 and now_ist.hour < 9:
+                    open_dt = now_ist.replace(hour=9, minute=0, second=5, microsecond=0)
+                    until_open = int((open_dt - now_ist).total_seconds()) + 1
+                    if 0 < until_open < sleep_secs:
+                        sleep_secs = until_open
+                print(f"[{now_str}] Market is closed (Mon-Fri 09:00 - 23:55 IST). Sleeping for {sleep_secs}s...")
+                slept = 0
+                while slept < sleep_secs and RUNNING:
+                    step = min(10, sleep_secs - slept)
+                    time.sleep(step)
+                    slept += step
                 continue
+
+            if now_ist.hour == 9 and now_ist.minute == 0 and now_ist.second < 15:
+                wait_s = 15 - now_ist.second
+                print(f"[{now_str}] Waiting {wait_s}s for 09:00:15 AM IST MCX opening bell ticks...")
+                time.sleep(wait_s)
+                now_ist = datetime.now(IST)
+                now_str = now_ist.strftime("%I:%M:%S %p")
 
             _set_market_caffeinate(True)
             iteration += 1
