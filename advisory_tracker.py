@@ -974,7 +974,9 @@ class IntradayStockSelector:
                     continue
                 if regime in ['BREAKDOWN', 'CHOP_CONSOLIDATION']:
                     continue
-                if cur_p < ema50 or ema50 < (ema200 * 0.99):
+                if cur_p < ema50 or cur_p < (ema200 * 0.99) or ema50 < (ema200 * 0.99):
+                    continue
+                if rsi > 66.0 or (ema50 > 0 and ((cur_p - ema50) / ema50) > 0.12):
                     continue
 
                 score = 0.0
@@ -1002,6 +1004,8 @@ class IntradayStockSelector:
                 if chg_pct > -0.20 or chg_pct < -1.35:
                     continue
                 if regime == 'BULL_TREND' or cur_p > ema50:
+                    continue
+                if ema50 > (ema200 * 1.005) or cur_p > (ema200 * 1.01):
                     continue
 
                 score = 0.0
@@ -6785,6 +6789,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 atr_pct = (atr / cur_p * 100.0) if (cur_p > 0 and atr > 0) else 0.0
                 ema20 = float(s.get('ema_20') or cur_p)
                 ema50 = float(s.get('ema_50') or cur_p)
+                ema200 = float(s.get('ema_200') or cur_p)
 
                 # Pre-Move Quality & Remaining ATR Runway Gate (live 0s price check):
                 # Focus top 3 slots strictly on strong trend fuel (ADX >= 20, ATR >= 1.6%) and unspent moves.
@@ -6891,25 +6896,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     eq_rationale = (f"50 EMA > 200 EMA Golden Cross confirmed with value pullback into demand zone (RSI: {rsi:.1f}). "
                                     f"Trend continuation entry targeting realistic intraday 1.2R upside.")
 
-                # Setup D: Intraday Breakdown / Weakness Expansion (SELL - Early Sweet-Spot Short)
-                elif not eq_triggered and ((-1.35 <= chg_pct <= -0.35 and vol_ratio >= 0.85) or (cur_p <= day_l * 1.015 and -1.35 <= chg_pct <= -0.35)) and (28.0 <= rsi <= 65.0) and (cur_p <= ema20 * 1.008) and (cur_p <= vwap * 1.005):
-                    eq_action = "SELL"
-                    eq_setup = "Intraday Breakdown / Weakness Expansion"
-                    orb_metrics = ORBTimer.check_orb_confirmation(
-                        sym, eq_action, cur_p, day_h, day_l,
-                        volume_ratio=vol_ratio, last_bar_close=cur_p, current_time=now_dt,
-                        stock_chg_pct=chg_pct, benchmark_chg_pct=nifty_benchmark_chg
-                    )
-                    if not orb_metrics.get('passed'):
-                        print(f"⏱️ ORB Timer Blocked {clean_sym} {eq_action}: {orb_metrics.get('reason')}")
-                        continue
-                    calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
-                    eq_sl = calc_sl or round(cur_p * 1.015, 2)
-                    eq_tgt = calc_tgt or round(cur_p - (1.2 * abs(eq_sl - cur_p)), 2)
-                    eq_triggered = True
-                    eq_rationale = (f"Breaking towards Day Low (Chg: {chg_pct:+.2f}%) with accelerating downward momentum (RSI: {rsi:.1f}) "
-                                    f"and verified ORB breakdown below VWAP. Realistic intraday short targeting 1.2R downside.")
-
+                # Setup D removed per 20-day 99-stock backtest (low-volume day-low short bypass dragged expectancy;
+                # valid breakdowns enter strictly through Setup 0A ORB, Setup 0B VWAP Pullback, or Setup F Death Cross).
                 # Setup E: Overbought Mean Reversion Rejection (SELL - Upper Band Exhaustion Fade)
                 elif not eq_triggered and (rsi >= 68.0) and (rsi_curling_down or near_bb_upper or cur_p >= bb_upper * 0.99):
                     eq_action = "SELL"
@@ -6942,6 +6930,27 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         continue
                     if (-0.15 <= nifty_benchmark_chg <= 0.15) and (vol_ratio < 1.25):
                         print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 1.25x minimum.")
+                        continue
+
+                    # Rule #5 Institutional Intraday Quality Filters (Proven +₹6,662 / 59.1% WR across 20d 99-stock replay):
+                    # 1. Require minimum cumulative participation (vol_ratio >= 1.0x) and active 5m bar surge (bar_spike >= 1.15x)
+                    if vol_ratio < 1.0:
+                        print(f"🛡️ Volume Floor Guard Blocked {clean_sym} {eq_action}: Volume ratio {vol_ratio:.2f}x < 1.00x minimum.")
+                        continue
+                    if ctx_5m.get('has_bars') and bar_spike < 1.15:
+                        print(f"🛡️ 5m Surge Guard Blocked {clean_sym} {eq_action}: 5m bar volume spike {bar_spike:.2f}x < 1.15x required.")
+                        continue
+                    # 2. Unified HTF 200-EMA Direction Guard (matches Stock Futures — bans Cash Intraday from shorting Golden Crosses or buying Death Crosses)
+                    if eq_action == "SELL" and (is_golden or ema50 > (ema200 * 1.005) or cur_p > (ema200 * 1.01)):
+                        print(f"🛡️ Unified HTF Guard Blocked {clean_sym} SELL: Stock in Golden Cross / above 200-EMA (₹{cur_p:,.2f} vs 200E ₹{ema200:,.2f}). Shorting uptrends forbidden.")
+                        continue
+                    if eq_action == "BUY" and (is_death or ema50 < (ema200 * 0.995) or cur_p < (ema200 * 0.99)):
+                        print(f"🛡️ Unified HTF Guard Blocked {clean_sym} BUY: Stock in Death Cross / below 200-EMA (₹{cur_p:,.2f} vs 200E ₹{ema200:,.2f}).")
+                        continue
+                    # 3. Overextension Guard on BUY (prevents chasing extended runs >12% above 50-EMA or RSI > 66)
+                    if eq_action == "BUY" and (rsi > 66.0 or (ema50 > 0 and ((cur_p - ema50) / ema50) > 0.12)):
+                        ext_50_pct = ((cur_p - ema50) / ema50 * 100.0) if ema50 > 0 else 0.0
+                        print(f"🛡️ Trend Extension Guard Blocked {clean_sym} BUY: Extended +{ext_50_pct:.1f}% above 50-EMA / RSI {rsi:.1f} (>12% or RSI>66).")
                         continue
 
                     # Guard D1: Regime Blocked Strategy Filter

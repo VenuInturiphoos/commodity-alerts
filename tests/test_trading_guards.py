@@ -174,6 +174,32 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("Prev SL:", ui_src)
         self.assertIn("mobPrevSlVal", ui_src)
 
+    def test_rule5_intraday_stock_filters_block_htf_and_extended_churn(self):
+        # 1. Ranker rejects Golden Cross SELL (FEDERALBNK pattern) & extended BUY (MCX pattern)
+        fed_sell = {
+            "symbol": "FEDERALBNK.NS", "close": 347.9, "open_price": 349.0, "day_high": 349.5, "day_low": 347.5,
+            "change_pct": -0.32, "volume": 5000000, "avg_volume_10d": 4000000, "atr_14": 9.0,
+            "ema_50": 349.23, "ema_200": 320.02, "adx": 29.1, "rsi": 50.8,
+            "bb_upper": 355.0, "bb_lower": 335.0, "market_regime": {"regime": "VOLATILE_EXPANSION"}
+        }
+        self.assertEqual(at.IntradayStockSelector.rank_candidates([fed_sell], action="SELL"), [])
+
+        mcx_buy = {
+            "symbol": "MCX.NS", "close": 4090.0, "open_price": 4070.0, "day_high": 4095.0, "day_low": 4065.0,
+            "change_pct": 0.49, "volume": 2000000, "avg_volume_10d": 2000000, "atr_14": 120.0,
+            "ema_50": 3520.66, "ema_200": 2998.81, "adx": 33.6, "rsi": 68.3,
+            "bb_upper": 4150.0, "bb_lower": 3850.0, "market_regime": {"regime": "BULL_TREND"}
+        }
+        self.assertEqual(at.IntradayStockSelector.rank_candidates([mcx_buy], action="BUY"), [])
+
+        # 2. Verify live trigger guards in evaluate_realtime_technical_triggers
+        trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertNotIn("Intraday Breakdown / Weakness Expansion", trig_src)
+        self.assertIn("if vol_ratio < 1.0:", trig_src)
+        self.assertIn("if ctx_5m.get('has_bars') and bar_spike < 1.15:", trig_src)
+        self.assertIn("Unified HTF Guard Blocked", trig_src)
+        self.assertIn("Trend Extension Guard Blocked", trig_src)
+
 
 if __name__ == "__main__":
     unittest.main()
