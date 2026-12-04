@@ -8552,8 +8552,11 @@ function renderAdvisoryTradesTable() {
                 outcomeBadge = `<span class="adv-badge-correct" style="background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.45); color:#38bdf8;"><i class="fa-solid fa-sack-dollar"></i> Trailing Profit 💰 (${exitTimeTag})</span>`;
             } else if (pt.exit_trigger === 'TRAILING_BREAKEVEN_HIT' || outcome.badge?.includes('Breakeven') || (pt.trailing_sl_active && Math.abs(pt.pnl_inr || 0) < 1.0)) {
                 outcomeBadge = `<span class="adv-badge-protected"><i class="fa-solid fa-shield-halved"></i> Breakeven Exit 🛡️ (${exitTimeTag})</span>`;
-            } else if (pt.exit_trigger === 'STOP_LOSS_HIT' || outcome.badge?.includes('Stop Loss') || (pt.pnl_inr || 0) < 0) {
+            } else if (pt.exit_trigger === 'STOP_LOSS_HIT' || outcome.badge?.includes('Stop Loss')) {
                 outcomeBadge = `<span class="adv-badge-wrong"><i class="fa-solid fa-xmark"></i> Stop Loss Hit 🛑 (${exitTimeTag})</span>`;
+            } else if ((pt.pnl_inr || 0) < 0 || outcome.outcome === 'WRONG') {
+                const negLabel = (outcome.badge && !outcome.badge.includes('Active')) ? outcome.badge : `EOD Exit ❌ (${exitTimeTag})`;
+                outcomeBadge = `<span class="adv-badge-wrong"><i class="fa-solid fa-xmark"></i> ${negLabel}</span>`;
             } else if ((pt.pnl_inr || 0) > 0) {
                 outcomeBadge = `<span class="adv-badge-correct"><i class="fa-solid fa-check"></i> Correct ✅ (${exitTimeTag})</span>`;
             } else {
@@ -8974,8 +8977,11 @@ function renderAdvisoryTradesTable() {
                     outcomeBadge = `<span class="adv-badge-correct" style="background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.45); color:#38bdf8;"><i class="fa-solid fa-sack-dollar"></i> Trailing Profit 💰 (${exitTimeTag})</span>`;
                 } else if (pt.exit_trigger === 'TRAILING_BREAKEVEN_HIT' || outcome.badge?.includes('Breakeven') || (pt.trailing_sl_active && Math.abs(pt.pnl_inr || 0) < 1.0)) {
                     outcomeBadge = `<span class="adv-badge-protected"><i class="fa-solid fa-shield-halved"></i> Breakeven Exit 🛡️ (${exitTimeTag})</span>`;
-                } else if (pt.exit_trigger === 'STOP_LOSS_HIT' || outcome.badge?.includes('Stop Loss') || (pt.pnl_inr || 0) < 0) {
+                } else if (pt.exit_trigger === 'STOP_LOSS_HIT' || outcome.badge?.includes('Stop Loss')) {
                     outcomeBadge = `<span class="adv-badge-wrong"><i class="fa-solid fa-xmark"></i> Stop Loss Hit 🛑 (${exitTimeTag})</span>`;
+                } else if ((pt.pnl_inr || 0) < 0 || outcome.outcome === 'WRONG') {
+                    const negLabel = (outcome.badge && !outcome.badge.includes('Active')) ? outcome.badge : `EOD Exit ❌ (${exitTimeTag})`;
+                    outcomeBadge = `<span class="adv-badge-wrong"><i class="fa-solid fa-xmark"></i> ${negLabel}</span>`;
                 } else if ((pt.pnl_inr || 0) > 0) {
                     outcomeBadge = `<span class="adv-badge-correct"><i class="fa-solid fa-check"></i> Correct ✅ (${exitTimeTag})</span>`;
                 } else {

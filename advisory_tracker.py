@@ -1442,23 +1442,41 @@ def save_tracker(tracker_data):
                 except Exception:
                     pt['pnl_inr'] = gross_pnl
 
-        # 2. ACTIVE trades past their trading session (past day or current day past session cut-off)
+        # 2. ACTIVE trades overdue past their trading session (safety net if EOD settlement missed them;
+        # wait 5 minutes after MCX cutoff so exit_and_evaluate_eod_trades handles same-day settlement + email first)
         timing_now = get_us_aligned_session_times(now_dt)
         eod_cutoff_h, eod_cutoff_m = timing_now["eod_cutoff"]
+        eod_safety_mins = (eod_cutoff_h * 60 + eod_cutoff_m) + 5
+        cur_now_mins = now_dt.hour * 60 + now_dt.minute
 
         is_past_session = False
         if is_past_day:
             is_past_session = True
         elif is_eq and ((now_dt.hour == 15 and now_dt.minute >= 20) or now_dt.hour >= 16):
             is_past_session = True
-        elif not is_eq and ((now_dt.hour == eod_cutoff_h and now_dt.minute >= eod_cutoff_m) or (now_dt.hour > eod_cutoff_h and now_dt.hour < 24) or now_dt.hour < 9):
+        elif not is_eq and (cur_now_mins >= eod_safety_mins or now_dt.hour < 9):
             is_past_session = True
 
         if pt.get('status') == 'ACTIVE' and is_past_session:
-            entry_p = pt.get('entry_price') or t.get('suggestion_6pm', {}).get('reference_price') or 0.0
+            entry_p = float(pt.get('entry_price') or t.get('suggestion_6pm', {}).get('reference_price') or 0.0)
             exit_p = pt.get('exit_price') or eod.get('session_close')
             if not exit_p:
-                # Use closing / current price or entry fallback
+                live_p = float((t.get('live_price_data') or {}).get('current_price') or 0.0)
+                if live_p > 0:
+                    exit_p = live_p
+            if not exit_p and not is_eq:
+                try:
+                    c_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web', 'circuits_data.json')
+                    if os.path.exists(c_file):
+                        with open(c_file, 'r') as cf:
+                            c_map = {c['symbol']: c for c in json.load(cf).get('commodities', [])}
+                        c_match = resolve_commodity_item(t.get('symbol', ''), c_map)
+                        if c_match and float(c_match.get('current_price') or 0.0) > 0:
+                            exit_p = float(c_match['current_price'])
+                except Exception:
+                    pass
+            if not exit_p:
+                # Last resort fallback if neither live_price_data nor circuits_data has a valid close price
                 exit_p = 326.55 if 'ALUMINI' in t.get('symbol', '') else entry_p
             
             action = pt.get('action') or 'BUY'

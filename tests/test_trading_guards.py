@@ -139,6 +139,17 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("if (clean === 'GOLDTEN') return 'MCX:GOLDM1!';", ui_src)
         self.assertNotIn("if (clean === 'GOLDTEN') return 'MCX:GOLD1!';", ui_src)
 
+    def test_save_tracker_uses_live_price_before_entry_fallback_and_ui_eod_badge(self):
+        src = inspect.getsource(at.save_tracker)
+        self.assertIn("eod_safety_mins = (eod_cutoff_h * 60 + eod_cutoff_m) + 5", src)
+        self.assertIn("live_p = float((t.get('live_price_data') or {}).get('current_price') or 0.0)", src)
+        self.assertIn("resolve_commodity_item(t.get('symbol', ''), c_map)", src)
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "web", "index.html")) as f:
+            ui_src = f.read()
+        self.assertNotIn("outcome.badge?.includes('Stop Loss') || (pt.pnl_inr || 0) < 0", ui_src)
+
 
 if __name__ == "__main__":
     unittest.main()
