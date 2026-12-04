@@ -200,6 +200,14 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("Unified HTF Guard Blocked", trig_src)
         self.assertIn("Trend Extension Guard Blocked", trig_src)
 
+    def test_today_returns_uncapped_in_target_runner_mode(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "web", "index.html")) as f:
+            ui_src = f.read()
+        self.assertIn("const getEffectiveMtmPrice = (t, pt, curPrice) =>", ui_src)
+        self.assertIn("const isRunner = Boolean(pt.target_scrapped || pt.target_runner_active || pt.stage_3_target_approaching);", ui_src)
+        self.assertIn("const basePoolCap = isIntradayActive ? 60000 : 300000;", ui_src)
+
 
 if __name__ == "__main__":
     unittest.main()
