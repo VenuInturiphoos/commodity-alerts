@@ -290,6 +290,145 @@ class TestTradingGuards(unittest.TestCase):
         self.assertTrue(callable(ltd.git_sync_changes))
         self.assertIn("web/daemon_status.json", ltd.DATA_SYNC_FILES)
 
+    def test_stock_futures_use_3stage_runner_and_keep_305pm_eod(self):
+        ist = at.pytz.timezone("Asia/Kolkata")
+        now_1400 = ist.localize(at.datetime(2026, 12, 4, 14, 0))
+        now_1506 = ist.localize(at.datetime(2026, 12, 4, 15, 6))
+
+        sample_trade = {
+            "id": "ADV-04Dec2026-1000-RELIANCEFUT",
+            "date": "04 Dec 2026",
+            "symbol": "RELIANCE-FUT",
+            "name": "Reliance Industries",
+            "asset_type": "FUTURES",
+            "lot_size": 500,
+            "suggestion_6pm": {"stop_loss": 1200.0, "target": 1240.0, "original_target": 1240.0},
+            "paper_trade": {
+                "user": "venu.photos1@gmail.com",
+                "action": "BUY",
+                "quantity": 500,
+                "entry_price": 1220.0,
+                "entry_time": "10:00 AM IST",
+                "status": "ACTIVE",
+                "target": 1240.0,
+                "stop_loss": 1200.0,
+                "initial_stop_loss": 1200.0,
+                "peak_high": 1220.0,
+                "trough_low": 1220.0,
+            },
+            "eod_outcome": {"outcome": "PENDING", "badge": "Active", "summary": "Active"},
+        }
+        sample_eq = {
+            "symbol": "RELIANCE.NS",
+            "close": 1245.0,
+            "open_price": 1218.0,
+            "day_high": 1246.0,
+            "day_low": 1215.0,
+            "atr_14": 16.0,
+        }
+
+        with open(at.NIFTY_JSON_FILE, "r") as nf:
+            orig_nifty = nf.read()
+        orig_load = at.load_tracker
+        orig_save = at.save_tracker
+        orig_auth = at.get_authoritative_contract_price
+        orig_dt = at.datetime
+
+        class _FakeDT(at.datetime):
+            current_now = now_1400
+            @classmethod
+            def now(cls, tz=None):
+                return cls.current_now if tz is None else cls.current_now.astimezone(tz)
+
+        class _DummyAlerter:
+            sent = []
+            def send_alerts(self, items):
+                self.sent.extend(items or [])
+                return True, items or []
+            def send_alert(self, s, b):
+                self.sent.append((s, b))
+                return True
+            def send_advisory_alert(self, s, b):
+                self.sent.append((s, b))
+                return True
+
+        orig_autopilot = at.is_autopilot_enabled
+        try:
+            import copy
+            state = {"trades": [copy.deepcopy(sample_trade)]}
+            dummy_alerter = _DummyAlerter()
+            at.load_tracker = lambda: state
+            at.save_tracker = lambda *a, **k: None
+            at.is_autopilot_enabled = lambda: False
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (1245.0, "NSE:RELIANCE1!")
+            at.datetime = _FakeDT
+
+            # 1. At 14:00 IST with price past target (1245 > 1240), RELIANCE-FUT enters Target Runner Mode
+            at.check_and_execute_intraday_targets_and_stops(checker=None, alerter=dummy_alerter)
+            pt = state["trades"][0]["paper_trade"]
+            self.assertTrue(pt.get("target_runner_active"))
+            self.assertGreater(pt["stop_loss"], 1220.0)
+
+            # 2. At 15:06 IST, NSE 03:05 PM square-off closes the remaining Stock Future cleanly
+            _FakeDT.current_now = now_1506
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (1246.0, "NSE:RELIANCE1!")
+            at.check_and_execute_intraday_targets_and_stops(checker=None, alerter=dummy_alerter)
+            self.assertEqual(pt.get("status"), "CLOSED")
+            self.assertEqual(pt.get("exit_trigger"), "TARGET_RUNNER_EOD")
+        finally:
+            at.load_tracker = orig_load
+            at.save_tracker = orig_save
+            at.is_autopilot_enabled = orig_autopilot
+            at.get_authoritative_contract_price = orig_auth
+            at.datetime = orig_dt
+            with open(at.NIFTY_JSON_FILE, "w") as nf:
+                nf.write(orig_nifty)
+
+    def test_nfp_event_risk_and_macro_reversal_override(self):
+        from trader_engine_bridge import EventRiskGuard, MarketRegimeDetector
+        ist = at.pytz.timezone("Asia/Kolkata")
+
+        # 1. First Friday Winter EST (04 Dec 2026): blackout 18:45-19:05 IST, clear at 19:06 IST
+        dt_blackout = ist.localize(at.datetime(2026, 12, 4, 18, 50))
+        dt_post_nfp = ist.localize(at.datetime(2026, 12, 4, 19, 6))
+        dt_second_fri = ist.localize(at.datetime(2026, 12, 11, 18, 50))
+        # First Friday Summer EDT (03 Jul 2026): 08:30 EDT = 18:00 IST -> blackout at 17:50 IST
+        dt_summer_nfp = ist.localize(at.datetime(2026, 7, 3, 17, 50))
+
+        b1 = EventRiskGuard.check_event_risk("SILVERMIC", dt_blackout)
+        self.assertFalse(b1["passed"])
+        self.assertEqual(b1["event_name"], "US Nonfarm Payrolls (NFP)")
+        self.assertTrue(EventRiskGuard.check_event_risk("SILVERMIC", dt_post_nfp)["passed"])
+        self.assertTrue(EventRiskGuard.check_event_risk("SILVERMIC", dt_second_fri)["passed"])
+        self.assertFalse(EventRiskGuard.check_event_risk("GOLDM", dt_summer_nfp)["passed"])
+
+        # 2. Macro-Reversal Override catches high-volume post-NFP VWAP reclaims even when day chg_pct < 0
+        ok, msg = at.evaluate_macro_reversal_override(
+            "BUY", cur_p=161240.0, day_h=162500.0, day_l=156891.0, session_vwap=160580.0,
+            vol_ratio=2.6, rsi=52.0, dist_uc=3.5, dist_lc=3.0, now_dt=dt_post_nfp, event_clear=True
+        )
+        self.assertTrue(ok, msg)
+        self.assertIn("Macro Reversal BUY", msg)
+
+        # Blocked inside active blackout, morning hours, or weak volume
+        self.assertFalse(at.evaluate_macro_reversal_override(
+            "BUY", 161240.0, 162500.0, 156891.0, 160580.0, 2.6, now_dt=dt_blackout, event_clear=False
+        )[0])
+        self.assertFalse(at.evaluate_macro_reversal_override(
+            "BUY", 161240.0, 162500.0, 156891.0, 160580.0, 1.1, now_dt=dt_post_nfp, event_clear=True
+        )[0])
+        self.assertFalse(at.evaluate_macro_reversal_override(
+            "BUY", 161240.0, 162500.0, 156891.0, 160580.0, 2.6, now_dt=ist.localize(at.datetime(2026, 12, 4, 11, 0)), event_clear=True
+        )[0])
+
+        # 3. MarketRegimeDetector honors validated Macro Reversal setups
+        reg_res = MarketRegimeDetector.validate_signal(
+            {"regime": "BEAR_TREND", "rsi": 48.0, "adx": 18.0, "change_pct": -1.96},
+            "BUY",
+            "Pre-Volatility Coil Macro Reversal Expansion (Buy Futures - Option A)"
+        )
+        self.assertTrue(reg_res["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()

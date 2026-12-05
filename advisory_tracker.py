@@ -4450,6 +4450,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         is_stock_future = ('-FUT' in sym) or (sym in STOCK_FUTURES_CONFIG) or (clean_sym in STOCK_FUTURES_CONFIG)
         is_equity = trade.get('asset_type') in ['EQUITY', 'STOCK_FUTURES', 'INTRADAY_STOCK'] or is_stock_future or (sym and '.NS' in sym) or bool(eq_item and not c_item)
+        is_cash_equity = is_equity and not is_stock_future
 
         recent_low = None
         recent_high = None
@@ -4581,7 +4582,12 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 updated_any = True
                 
                 subject = f"⚡ [LIMIT ORDER FILLED] {trade['name']} {action} @ ₹{entry_p:,.2f} ({now_time_str})"
-                status_desc = "Active intraday stock trade running. Fixed initial Stop-Loss and 03:05 PM IST auto square-off enabled." if is_equity else "Active paper trade running. Auto-trailing SL and 11:30 PM settlement enabled."
+                if is_cash_equity:
+                    status_desc = "Active intraday stock trade running. Fixed initial Stop-Loss and 03:05 PM IST auto square-off enabled."
+                elif is_stock_future:
+                    status_desc = "Active NSE stock future running. 3-stage Target Runner trailing SL and 03:05 PM IST auto square-off enabled."
+                else:
+                    status_desc = "Active paper trade running. Auto-trailing SL and 11:30 PM settlement enabled."
                 body = (
                     f"⚡ <b>LIMIT ORDER FILLED ON RETEST</b>\n"
                     f"📅 <i>{today_str}, {now_time_str}</i>\n"
@@ -4597,9 +4603,8 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             continue
 
         # 2. Check ACTIVE Trades:
-        #    - Intraday Equities & Stock Futures: Fixed initial SL until 50% of target is reached; once >= 50%
-        #      target is reached, lock net profit above Dhan fees and dynamically trail behind the favorable peak.
-        #    - Commodities: Dynamic Approach A Breakeven Shield + Target Runner trailing engine (unchanged).
+        #    - Intraday Cash Equities: Fixed initial SL until 55% of target is reached; then fee-shielded breakeven.
+        #    - Commodity & Stock Futures: 3-Stage Approach A Breakeven Shield + Profit Trail + Target Runner engine.
         just_tightened_sl = False
         calc_target = target if target is not None else original_target
 
@@ -4623,7 +4628,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             return True
 
         if trade_status == 'ACTIVE' and calc_target is not None and stop_loss is not None:
-            if is_equity:
+            if is_cash_equity:
                 target_dist = (calc_target - entry_p) if action == 'BUY' else (entry_p - calc_target)
                 reached_be_milestone = False
                 pct_to_target = 0.0
@@ -4913,7 +4918,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             updated_any = True
 
         # 3. Check Event Risk Guard on Active Positions (Tighten Stop to Breakeven before Inventory Release)
-        if trade_status == 'ACTIVE' and not is_equity:
+        if trade_status == 'ACTIVE' and not is_cash_equity:
             event_check = EventRiskGuard.check_event_risk(sym, now_dt)
             if not event_check.get('passed') and event_check.get('status') == 'EVENT_BLACKOUT':
                 if not pt.get('event_protection_active'):
@@ -4993,8 +4998,8 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         #      c) Technical structure broken (lost session VWAP support).
         entry_time_str = pt.get('entry_time')
         trade_date_str = trade.get('date', today_str)
-        # Intraday equities flow continuously until 03:05 PM IST EOD square-off (exempt from stagnation cutoffs)
-        if not is_equity and trade_status == 'ACTIVE' and entry_time_str:
+        # Intraday cash equities flow continuously until 03:05 PM IST EOD square-off (exempt from stagnation cutoffs)
+        if not is_cash_equity and trade_status == 'ACTIVE' and entry_time_str:
             try:
                 clean_time = entry_time_str.replace(' IST', '').strip()
                 entry_dt_naive = datetime.strptime(f"{trade_date_str} {clean_time}", "%d %b %Y %I:%M %p")
@@ -5051,10 +5056,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         is_trailing = bool(pt.get('stage_2_profit_locked') or pt.get('trailing_sl_active') or pt.get('target_runner_active'))
 
-        # TARGET HIT & UNCAPPED RUNNER MODE ACTIVATION (Commodities Only):
-        # Per user instruction: For intraday stock trades, there is NO target exit.
-        # The stock trade runs continuously with the trend flow until 03:05 PM IST EOD square-off unless stop-loss is hit.
-        if not is_equity and calc_target is not None:
+        # TARGET HIT & UNCAPPED RUNNER MODE ACTIVATION (MCX Commodity & NSE Stock Futures):
+        # For intraday cash stock trades, there is NO target exit (they run to 03:05 PM IST EOD square-off).
+        if not is_cash_equity and calc_target is not None:
             target_reached = False
             if action == 'BUY' and (cur_p >= calc_target or (recent_high and recent_high >= calc_target) or (effective_high and effective_high >= calc_target)):
                 target_reached = True
@@ -5144,7 +5148,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             reason = f"Stop-Loss Triggered 🛑 (Price pierced ₹{effective_low:,.2f} ≤ Stop ₹{stop_loss:,.2f} during interval and bounced to ₹{cur_p:,.2f})"
                         else:
                             reason = f"Stop-Loss Triggered 🛑 (Exit ₹{exit_p:,.2f})"
-                elif is_equity and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
+                elif (is_cash_equity or is_stock_future) and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
                     hit_exit = True
                     hit_eod = True
                     exit_p = cur_p
@@ -5176,7 +5180,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             reason = f"Stop-Loss Triggered 🛑 (Price spiked to ₹{effective_high:,.2f} ≥ Stop ₹{stop_loss:,.2f} during interval and pulled back to ₹{cur_p:,.2f})"
                         else:
                             reason = f"Stop-Loss Triggered 🛑 (Exit ₹{exit_p:,.2f})"
-                elif is_equity and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
+                elif (is_cash_equity or is_stock_future) and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
                     hit_exit = True
                     hit_eod = True
                     exit_p = cur_p
@@ -5389,6 +5393,70 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
         pass
     _INTRADAY_5M_CTX_CACHE[symbol] = {'ts': now_ts, 'ctx': dict(ctx)}
     return ctx
+
+def evaluate_macro_reversal_override(action, cur_p, day_h, day_l, session_vwap, vol_ratio,
+                                   rsi=None, dist_uc=None, dist_lc=None,
+                                   now_dt=None, bar_vol_spike=None, event_clear=True):
+    """Allow US-session (17:30-22:15 IST) high-volume VWAP-reclaiming macro reversals on counter-trend days.
+
+    Designed for sharp macro drops (e.g. post-NFP at 19:05 IST) where price rebounds >= 1.25% off
+    Day Low back above Session VWAP on >= 2.0x volume even though net daily chg_pct is still negative
+    (or symmetrically drops >= 1.25% off Day High below VWAP on an up day).
+    """
+    if now_dt is None or not event_clear or cur_p <= 0:
+        return False, "Missing clock, invalid price, or active macro blackout."
+
+    hm = now_dt.hour * 60 + now_dt.minute
+    if not (17 * 60 + 30 <= hm <= 22 * 60 + 15):
+        return False, "Outside US-session macro window (17:30-22:15 IST)."
+
+    eff_vol = max(float(vol_ratio or 0.0), float(bar_vol_spike or 0.0))
+    if eff_vol < 2.0:
+        return False, f"Volume spike {eff_vol:.2f}x < 2.00x macro reversal threshold."
+
+    act = (action or "").upper()
+    if act == "BUY":
+        bounce_pct = ((cur_p - day_l) / day_l * 100.0) if (day_l and day_l > 0) else 0.0
+        if bounce_pct < 1.25:
+            return False, f"Rebound from Day Low (+{bounce_pct:.2f}%) < +1.25%."
+        if not (session_vwap and session_vwap > 0 and cur_p > session_vwap):
+            return False, f"Price (₹{cur_p:,.2f}) has not reclaimed Session VWAP (₹{session_vwap:,.2f})."
+        if rsi is not None and rsi > 68.0:
+            return False, f"RSI {rsi:.1f} > 68.0 overbought ceiling."
+        if dist_uc is not None and float(dist_uc) < 1.5:
+            return False, f"Upper Circuit runway {float(dist_uc):.2f}% < 1.50%."
+        return True, (
+            f"High-Volume US Macro Reversal BUY (+{bounce_pct:.2f}% off Day Low ₹{day_l:,.2f} "
+            f"| Reclaimed VWAP ₹{session_vwap:,.2f} | Vol {eff_vol:.2f}x >= 2.0x)"
+        )
+
+    if act == "SELL":
+        drop_pct = ((day_h - cur_p) / day_h * 100.0) if (day_h and day_h > 0) else 0.0
+        if drop_pct < 1.25:
+            return False, f"Rejection off Day High (-{drop_pct:.2f}%) < 1.25%."
+        if not (session_vwap and session_vwap > 0 and cur_p < session_vwap):
+            return False, f"Price (₹{cur_p:,.2f}) is still above Session VWAP (₹{session_vwap:,.2f})."
+        if rsi is not None and rsi < 32.0:
+            return False, f"RSI {rsi:.1f} < 32.0 oversold floor."
+        if dist_lc is not None and float(dist_lc) < 1.5:
+            return False, f"Lower Circuit runway {float(dist_lc):.2f}% < 1.50%."
+        return True, (
+            f"High-Volume US Macro Reversal SELL (-{drop_pct:.2f}% off Day High ₹{day_h:,.2f} "
+            f"| Lost VWAP ₹{session_vwap:,.2f} | Vol {eff_vol:.2f}x >= 2.0x)"
+        )
+
+    return False, "Unsupported action."
+
+
+def _build_macro_reversal_bracket(cur_p, atr_val, lot_size, action, atr_mult=0.75, min_floor_pct=0.0):
+    """Compute risk-capped SL and 1.8R target for macro reversal entries."""
+    eff_lot = lot_size if (lot_size and lot_size > 0) else 1
+    raw_risk = max(atr_mult * atr_val, cur_p * min_floor_pct)
+    risk_pts = min(raw_risk, (MAX_LOSS_PER_TRADE_INR * 0.90) / eff_lot)
+    if (action or "").upper() == "BUY":
+        return round(cur_p - risk_pts, 2), round(cur_p + (1.8 * risk_pts), 2)
+    return round(cur_p + risk_pts, 2), round(cur_p - (1.8 * risk_pts), 2)
+
 
 def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     """
@@ -5757,9 +5825,29 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                              f"Archetype: {sig.archetype}. Intraday trade active. "
                              f"Target 1 (1.8R): ₹{target_1:,.2f} | Runner: ₹{sig.target_2:,.2f} | SL (Midpoint): ₹{sl:,.2f}.")
             else:
-                # Elite Confluence Gate: Reject lower quality setups on Gold and Crude to prevent fee churn
-                print(f"🛡️ Elite Institutional Gate: {sym} Confluence score {sig.confluence_score:.0f}/100 < 85. Standing aside to protect capital and eliminate churn.")
-                continue
+                ev_ok = EventRiskGuard.check_event_risk(sym, now_dt).get('passed', True)
+                macro_buy_ok, macro_buy_reason = evaluate_macro_reversal_override(
+                    "BUY", cur_p, day_h, day_l, session_vwap, vol_ratio, rsi=rsi,
+                    dist_uc=dist_uc, dist_lc=dist_lc, now_dt=now_dt, event_clear=ev_ok
+                )
+                macro_sell_ok, macro_sell_reason = evaluate_macro_reversal_override(
+                    "SELL", cur_p, day_h, day_l, session_vwap, vol_ratio, rsi=rsi,
+                    dist_uc=dist_uc, dist_lc=dist_lc, now_dt=now_dt, event_clear=ev_ok
+                )
+                if macro_buy_ok or macro_sell_ok:
+                    triggered = True
+                    action = "BUY" if macro_buy_ok else "SELL"
+                    rev_reason = macro_buy_reason if macro_buy_ok else macro_sell_reason
+                    setup_name = "Macro Reversal Expansion Breakout (Option A)"
+                    sl, tgt = _build_macro_reversal_bracket(cur_p, atr_val, lot_size, action, atr_mult=0.50, min_floor_pct=0.0025)
+                    target_1 = tgt
+                    confluence_score = max(float(getattr(sig, 'confluence_score', 0) or 0), 75.0)
+                    rationale = (f"{rev_reason}. Post-catalyst structural continuation on {sym}: "
+                                 f"Entry ₹{cur_p:,.2f} | SL ₹{sl:,.2f} | Target (1.8R) ₹{tgt:,.2f}.")
+                else:
+                    # Elite Confluence Gate: Reject lower quality setups on Gold and Crude to prevent fee churn
+                    print(f"🛡️ Elite Institutional Gate: {sym} Confluence score {sig.confluence_score:.0f}/100 < 85. Standing aside to protect capital and eliminate churn.")
+                    continue
 
         # -------------------------------------------------------------
         # PERSONALITY B: NATURAL GAS & SILVER -> VOLATILITY BREAKOUT & US-SESSION VWAP RECOVERY ENGINE
@@ -5768,6 +5856,15 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             in_us_recovery_window = (now_dt.hour == 17 and now_dt.minute >= 30) or (18 <= now_dt.hour <= 21) or (now_dt.hour == 22 and now_dt.minute <= 15)
             eff_dist_uc = float(quote_item.get('dist_to_uc_pct') or dist_uc or 99.0)
             eff_dist_lc = float(quote_item.get('dist_to_lc_pct') or dist_lc or 99.0)
+            ev_clear_b = EventRiskGuard.check_event_risk(sym, now_dt).get('passed', True)
+            macro_rev_buy, macro_rev_buy_msg = evaluate_macro_reversal_override(
+                "BUY", cur_p, day_h, day_l, session_vwap, vol_ratio, rsi=rsi,
+                dist_uc=eff_dist_uc, dist_lc=eff_dist_lc, now_dt=now_dt, event_clear=ev_clear_b
+            )
+            macro_rev_sell, macro_rev_sell_msg = evaluate_macro_reversal_override(
+                "SELL", cur_p, day_h, day_l, session_vwap, vol_ratio, rsi=rsi,
+                dist_uc=eff_dist_uc, dist_lc=eff_dist_lc, now_dt=now_dt, event_clear=ev_clear_b
+            )
 
             # 1. Bullish Day-High Breakout (Standard 50-EMA Trend-Aligned)
             if (cur_p >= day_h * 0.996) and (0.30 <= chg_pct <= 1.00) and (adx is not None and adx >= 20.0) and (rsi is None or rsi <= 68.0) and (ema50 is None or cur_p >= ema50):
@@ -5780,25 +5877,33 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     rationale = (f"Breaking Day High ₹{day_h:,.2f} with strong trend momentum (ADX {adx:.1f} >= 20 | "
                                  f"RSI {f'{rsi:.1f}' if rsi else 'N/A'} | Chg: +{chg_pct:.2f}% | Above 50 EMA) on {sym}.")
 
-            # 2. Controlled US-Session Value/VWAP Recovery Breakout (Allows recovery rallies below 50 EMA with US liquidity & circuit runway)
+            # 2. Controlled US-Session Value/VWAP Recovery Breakout OR High-Volume Macro Reversal
             elif (
-                in_us_recovery_window
-                and (cur_p >= day_h * 0.996)
-                and (session_vwap > 0 and cur_p > session_vwap)
-                and (1.00 <= chg_pct <= 2.80)
-                and (vol_ratio is not None and vol_ratio >= 0.40)
-                and (adx is not None and adx >= 20.0)
-                and (rsi is None or 40.0 <= rsi <= 68.0)
-                and (eff_dist_uc >= 2.0)
+                (
+                    in_us_recovery_window
+                    and (cur_p >= day_h * 0.996)
+                    and (session_vwap > 0 and cur_p > session_vwap)
+                    and (1.00 <= chg_pct <= 2.80)
+                    and (vol_ratio is not None and vol_ratio >= 0.40)
+                    and (adx is not None and adx >= 20.0)
+                    and (rsi is None or 40.0 <= rsi <= 68.0)
+                    and (eff_dist_uc >= 2.0)
+                )
+                or macro_rev_buy
             ):
                 triggered = True
                 action = "BUY"
-                setup_name = "US-Session Value/VWAP Recovery Breakout"
-                sl = round(cur_p - (0.75 * atr_val), 2)
-                tgt = round(cur_p + (1.50 * atr_val), 2)
-                rationale = (f"US-Session VWAP Recovery Breakout on {sym}: Holding above Session VWAP (₹{session_vwap:,.2f}) & "
-                             f"breaking Day High ₹{day_h:,.2f} (Chg: +{chg_pct:.2f}% | Vol {vol_ratio:.2f}x | ADX {adx:.1f} | "
-                             f"Upper Circuit Runway: {eff_dist_uc:.2f}% >= 2.0%).")
+                if macro_rev_buy and not (1.00 <= chg_pct <= 2.80):
+                    setup_name = "US-Session Macro Reversal VWAP Breakout"
+                    sl, tgt = _build_macro_reversal_bracket(cur_p, atr_val, lot_size, "BUY", atr_mult=0.75)
+                    rationale = f"{macro_rev_buy_msg} on {sym} (Chg: {chg_pct:+.2f}% | Upper Circuit Runway: {eff_dist_uc:.2f}%)."
+                else:
+                    setup_name = "US-Session Value/VWAP Recovery Breakout"
+                    sl = round(cur_p - (0.75 * atr_val), 2)
+                    tgt = round(cur_p + (1.50 * atr_val), 2)
+                    rationale = (f"US-Session VWAP Recovery Breakout on {sym}: Holding above Session VWAP (₹{session_vwap:,.2f}) & "
+                                 f"breaking Day High ₹{day_h:,.2f} (Chg: +{chg_pct:.2f}% | Vol {vol_ratio:.2f}x | ADX {adx:.1f} | "
+                                 f"Upper Circuit Runway: {eff_dist_uc:.2f}% >= 2.0%).")
 
             # 3. Bearish Day-Low Breakdown (Standard 50-EMA Trend-Aligned)
             elif (cur_p <= day_l * 1.004) and (-1.00 <= chg_pct <= -0.30) and (adx is not None and adx >= 20.0) and (rsi is None or rsi >= 32.0) and (ema50 is None or cur_p <= ema50):
@@ -5811,25 +5916,33 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     rationale = (f"Breaking Day Low ₹{day_l:,.2f} with strong trend breakdown (ADX {adx:.1f} >= 20 | "
                                  f"RSI {f'{rsi:.1f}' if rsi else 'N/A'} | Chg: {chg_pct:.2f}% | Below 50 EMA) on {sym}.")
 
-            # 4. Controlled US-Session Value/VWAP Breakdown (Mirrored breakdown rule with lower circuit runway)
+            # 4. Controlled US-Session Value/VWAP Breakdown OR High-Volume Macro Reversal SELL
             elif (
-                in_us_recovery_window
-                and (cur_p <= day_l * 1.004)
-                and (session_vwap > 0 and cur_p < session_vwap)
-                and (-2.80 <= chg_pct <= -1.00)
-                and (vol_ratio is not None and vol_ratio >= 0.40)
-                and (adx is not None and adx >= 20.0)
-                and (rsi is None or 32.0 <= rsi <= 60.0)
-                and (eff_dist_lc >= 2.0)
+                (
+                    in_us_recovery_window
+                    and (cur_p <= day_l * 1.004)
+                    and (session_vwap > 0 and cur_p < session_vwap)
+                    and (-2.80 <= chg_pct <= -1.00)
+                    and (vol_ratio is not None and vol_ratio >= 0.40)
+                    and (adx is not None and adx >= 20.0)
+                    and (rsi is None or 32.0 <= rsi <= 60.0)
+                    and (eff_dist_lc >= 2.0)
+                )
+                or macro_rev_sell
             ):
                 triggered = True
                 action = "SELL"
-                setup_name = "US-Session Value/VWAP Recovery Breakdown"
-                sl = round(cur_p + (0.75 * atr_val), 2)
-                tgt = round(cur_p - (1.50 * atr_val), 2)
-                rationale = (f"US-Session VWAP Breakdown on {sym}: Holding below Session VWAP (₹{session_vwap:,.2f}) & "
-                             f"breaking Day Low ₹{day_l:,.2f} (Chg: {chg_pct:.2f}% | Vol {vol_ratio:.2f}x | ADX {adx:.1f} | "
-                             f"Lower Circuit Runway: {eff_dist_lc:.2f}% >= 2.0%).")
+                if macro_rev_sell and not (-2.80 <= chg_pct <= -1.00):
+                    setup_name = "US-Session Macro Reversal VWAP Breakdown"
+                    sl, tgt = _build_macro_reversal_bracket(cur_p, atr_val, lot_size, "SELL", atr_mult=0.75)
+                    rationale = f"{macro_rev_sell_msg} on {sym} (Chg: {chg_pct:+.2f}% | Lower Circuit Runway: {eff_dist_lc:.2f}%)."
+                else:
+                    setup_name = "US-Session Value/VWAP Recovery Breakdown"
+                    sl = round(cur_p + (0.75 * atr_val), 2)
+                    tgt = round(cur_p - (1.50 * atr_val), 2)
+                    rationale = (f"US-Session VWAP Breakdown on {sym}: Holding below Session VWAP (₹{session_vwap:,.2f}) & "
+                                 f"breaking Day Low ₹{day_l:,.2f} (Chg: {chg_pct:.2f}% | Vol {vol_ratio:.2f}x | ADX {adx:.1f} | "
+                                 f"Lower Circuit Runway: {eff_dist_lc:.2f}% >= 2.0%).")
 
         # -------------------------------------------------------------
         # PERSONALITY C: ZINC -> PRE-IGNITION VOLATILITY COIL (TREND-ALIGNED)
@@ -5893,14 +6006,23 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
 
                     # 👑 STRICT DAY-TREND MANDATE (Empirical 1-Year Backtest: 77.8% Win Rate on Silver):
                     # In commodity trading, the daily trend dominates. Volatility coils act as continuation rocket fuel.
-                    # When Day is DOWN: ONLY take SELL breakdown / fade setups. Counter-trend BUYs are strictly blocked.
-                    # When Day is UP: ONLY take BUY breakout / pullback setups. Counter-trend SHORTs are strictly blocked.
-                    if pm_sig.action == 'BUY' and is_day_down:
-                        macro_aligned = False
-                        print(f"🛡️ Day-Trend Guard: Blocked BUY for {sym}. Asset is in downward intraday trend (Chg: {chg_pct:.2f}%, below midpoint ₹{session_mid:,.2f}). Counter-trend buying strictly prohibited.")
-                    elif pm_sig.action == 'SELL' and is_day_up:
-                        macro_aligned = False
-                        print(f"🛡️ Day-Trend Guard: Blocked SELL for {sym}. Asset is in upward intraday trend (Chg: +{chg_pct:.2f}%, above midpoint ₹{session_mid:,.2f}). Counter-trend shorting strictly prohibited.")
+                    # When Day is DOWN: ONLY take SELL breakdown / fade setups unless a US-Session High-Volume Macro Reversal triggers.
+                    # When Day is UP: ONLY take BUY breakout / pullback setups unless a US-Session High-Volume Macro Reversal triggers.
+                    macro_rev_used = False
+                    macro_rev_note = None
+                    is_counter_trend = (pm_sig.action == 'BUY' and is_day_down) or (pm_sig.action == 'SELL' and is_day_up)
+                    if is_counter_trend:
+                        ev_ok = EventRiskGuard.check_event_risk(sym, now_dt).get('passed', True)
+                        macro_aligned, macro_rev_note = evaluate_macro_reversal_override(
+                            pm_sig.action, cur_p, day_h, day_l, session_vwap, vol_ratio, rsi=rsi,
+                            dist_uc=dist_uc, dist_lc=dist_lc, now_dt=now_dt,
+                            bar_vol_spike=getattr(pm_sig, 'volume_ratio', None), event_clear=ev_ok
+                        )
+                        if macro_aligned:
+                            macro_rev_used = True
+                            print(f"⚡ [MACRO REVERSAL OVERRIDE] {sym}: {macro_rev_note}")
+                        else:
+                            print(f"🛡️ Day-Trend Guard: Blocked {pm_sig.action} for {sym}. Asset is in counter intraday trend (Chg: {chg_pct:+.2f}% vs midpoint ₹{session_mid:,.2f}).")
                     else:
                         macro_aligned = (pm_sig.action == 'BUY' and (ema50 is None or cur_p >= ema50 * 0.995)) or \
                                         (pm_sig.action == 'SELL' and (ema50 is None or cur_p <= ema50 * 1.005))
@@ -5934,7 +6056,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     if macro_aligned and not triggered:
                         triggered = True
                         action = pm_sig.action
-                        if is_spring_setup:
+                        if macro_rev_used:
+                            setup_name = f"Pre-Volatility Coil Macro Reversal Expansion ({action.title()} Futures - Option A)"
+                        elif is_spring_setup:
                             setup_name = f"Pre-Volatility Coil Wyckoff Spring ({action.title()} Futures - Option A)" if action == 'BUY' else f"Pre-Volatility Coil Wyckoff Upthrust ({action.title()} Futures - Option A)"
                         else:
                             setup_name = f"Pre-Volatility Coil Expansion ({action.title()} Futures - Option A)"

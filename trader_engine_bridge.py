@@ -783,8 +783,14 @@ class EventRiskGuard:
     - EIA Weekly Natural Gas Storage (Thursdays 19:30 - 20:20 IST)
     - EIA Weekly Petroleum Status Report (Wednesdays 19:30 - 20:20 IST)
     - US Fed FOMC Rate Decisions (Wednesdays 23:15 - 23:45 IST)
+    - US Nonfarm Payrolls (NFP) (1st Friday 08:15 - 08:35 AM ET / 18:45 - 19:05 IST winter, 17:45 - 18:05 IST summer)
     - Breaking News Headline Risk Keywords
     """
+
+    US_NFP_AFFECTED_COMMODITIES = [
+        'GOLD', 'GOLDM', 'GOLDTEN', 'SILVER', 'SILVERM', 'SILVERMIC',
+        'COPPER', 'COPPERM', 'CRUDEOIL', 'CRUDEOILM'
+    ]
 
     # High-impact scheduled catalysts (day_of_week: 0=Mon, 1=Tue, 2=Wed, 3=Thu, 4=Fri, 5=Sat, 6=Sun)
     SCHEDULED_EVENTS = [
@@ -841,6 +847,25 @@ class EventRiskGuard:
                         "event_name": event["name"],
                         "blackout_window": window_str,
                         "reason": f"Inventory/Macro Event Blackout: {event['name']} active ({window_str}). Trading paused to prevent slippage & spread expansion."
+                    }
+
+        # 1b. Dynamic First-Friday US Nonfarm Payrolls (08:30 AM US/Eastern, DST-aware)
+        if clean_sym in cls.US_NFP_AFFECTED_COMMODITIES:
+            et_tz = pytz.timezone('US/Eastern')
+            ist_tz = pytz.timezone('Asia/Kolkata')
+            aware_ist = now_ist if now_ist.tzinfo is not None else ist_tz.localize(now_ist)
+            now_et = aware_ist.astimezone(et_tz)
+            if now_et.weekday() == 4 and 1 <= now_et.day <= 7:
+                if (8, 15) <= (now_et.hour, now_et.minute) <= (8, 35):
+                    start_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, 8, 15)).astimezone(ist_tz)
+                    end_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, 8, 35)).astimezone(ist_tz)
+                    window_str = f"{start_ist.strftime('%H:%M')} - {end_ist.strftime('%H:%M')} IST"
+                    return {
+                        "passed": False,
+                        "status": "EVENT_BLACKOUT",
+                        "event_name": "US Nonfarm Payrolls (NFP)",
+                        "blackout_window": window_str,
+                        "reason": f"Inventory/Macro Event Blackout: US Nonfarm Payrolls (NFP) active ({window_str}). Waiting for 08:35 AM ET candle settle before post-macro entries."
                     }
 
         # 2. Breaking News Headline Keyword Risk Check
@@ -1495,8 +1520,16 @@ class MarketRegimeDetector:
         act_upper = (action or "").upper()
         is_reversal = any(term in setup_lower for term in ['reversal', 'mean-reversion', 'mean_reversion', 'rebound', 'oversold bounce', 'overbought fade', 'exhaustion', 'floor bounce', 'ceiling fade', 'top & low', 'top and low', 'spring', 'wyckoff', 'upthrust'])
         is_breakout = any(term in setup_lower for term in ['breakout', 'breakdown', 'expansion', 'impulse', 'momentum'])
+        is_macro_reversal = ('macro reversal' in setup_lower)
         is_coil = any(term in setup_lower for term in ['pre-ignition', 'coil', 'volatility coil', 'pre-move'])
         adx_val = float(regime_info.get('adx') or 0.0) if isinstance(regime_info, dict) else 0.0
+
+        if is_macro_reversal:
+            return {
+                "passed": True,
+                "reason": "High-volume US-session macro reversal reclaiming VWAP with structural extreme impulse validated.",
+                "regime": regime
+            }
 
         if regime in ["CHOP_CONSOLIDATION", "COMPRESSED_RANGE"]:
             # Pre-Ignition Volatility Coils are specifically engineered to identify trades inside compressed ranges before the explosion
