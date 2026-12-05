@@ -231,6 +231,8 @@ class EmailAlerter:
             "CATCH-UP SETTLEMENT",
             "ADVISORY PAPER TRADING SETTLEMENT",
             "POSITION CLOSED",
+            "[11:50 PM EOD DIGEST]",
+            "DAILY EOD TRADING DIGEST",
         ]
         for sig in square_off_signatures:
             if sig in sub_upper or sig in bdy_upper:
@@ -261,7 +263,7 @@ class EmailAlerter:
         Exit notifications receive 60-minute lockout.
         """
         sub_upper = subject.upper()
-        if 'DAILY STOCK SIP' in sub_upper or 'DAILY STOCK SIGNAL' in sub_upper or 'DAILY GOLDEN CROSSOVER' in sub_upper:
+        if 'DAILY STOCK SIP' in sub_upper or 'DAILY STOCK SIGNAL' in sub_upper or 'DAILY GOLDEN CROSSOVER' in sub_upper or '11:50 PM EOD DIGEST' in sub_upper or 'DAILY EOD TRADING DIGEST' in sub_upper:
             return 1440  # 24-hour lockout: strictly once per trading day
         if 'REAL-TIME TECHNICAL TRIGGER' in sub_upper or 'INTRADAY MIS TRIGGER' in sub_upper or 'STOCK FUTURE TRIGGER' in sub_upper or 'PRE-VOLATILITY COIL TRIGGER' in sub_upper:
             return 120

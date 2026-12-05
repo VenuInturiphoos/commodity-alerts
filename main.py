@@ -187,8 +187,9 @@ def main():
         is_eod_sweep_window = cur_hm >= timing["eod_cutoff"] or (now_ist.hour >= 0 and now_ist.hour < 9)
         if is_eod_sweep_window:
             print(f"\n--- Checking EOD Advisory Session Close Exit & Settlement ({timing['eod_str']}) ---")
-            from advisory_tracker import exit_and_evaluate_eod_trades
+            from advisory_tracker import exit_and_evaluate_eod_trades, dispatch_daily_eod_digest
             exit_and_evaluate_eod_trades(checker, alerter)
+            dispatch_daily_eod_digest(alerter=alerter, now_dt=now_ist)
     except Exception as e:
         print(f"Error checking US-aligned evening session advisories: {e}")
         

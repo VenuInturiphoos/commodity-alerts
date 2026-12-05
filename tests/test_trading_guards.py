@@ -429,6 +429,52 @@ class TestTradingGuards(unittest.TestCase):
         )
         self.assertTrue(reg_res["passed"])
 
+    def test_daily_eod_digest_builder_filter_and_dedup(self):
+        from alerter import EmailAlerter
+        ist = at.pytz.timezone("Asia/Kolkata")
+        dt_dec4_2350 = ist.localize(at.datetime(2026, 12, 4, 23, 50))
+        dt_dec4_2100 = ist.localize(at.datetime(2026, 12, 4, 21, 0))
+        dt_sat_2350 = ist.localize(at.datetime(2026, 12, 5, 23, 50))
+
+        # 1. Verify digest formatting & real Dec 4 segment metrics from tracker
+        subject, body, stats = at.build_daily_eod_digest(now_dt=dt_dec4_2350)
+        self.assertIn("[11:50 PM EOD DIGEST]", subject)
+        self.assertEqual(stats["date"], "04 Dec 2026")
+        self.assertEqual(stats["executed_count"], 6)
+        self.assertAlmostEqual(stats["net_pnl"], 31505.28, places=1)
+        self.assertIn("MCX Commodities", body)
+        self.assertIn("SILVERMIC", body)
+        self.assertIn("7 Green", body)
+        self.assertIn("-₹2,896.29", body)
+
+        # 2. Verify EmailAlerter passes digest through trade/admin filter and uses 24h dedup
+        ea = EmailAlerter({})
+        self.assertTrue(ea.is_trade_execution_alert(subject, body))
+        self.assertEqual(ea._get_dedup_window(subject), 1440)
+
+        # 3. Verify dispatch enforces weekday + >=23:50 IST + single-dispatch dedup
+        sent_calls = []
+        class _FakeAlerter:
+            def send_alert(self, s, b):
+                sent_calls.append((s, b))
+                return True, [{'subject': s}]
+
+        self.assertFalse(at.dispatch_daily_eod_digest(alerter=_FakeAlerter(), now_dt=dt_dec4_2100))
+        self.assertFalse(at.dispatch_daily_eod_digest(alerter=_FakeAlerter(), now_dt=dt_sat_2350))
+
+        orig_can = at.can_dispatch_event_alert
+        orig_rec = at.record_event_alert_dispatched
+        seen = set()
+        at.can_dispatch_event_alert = lambda k, cooldown_mins=1440.0: k not in seen
+        at.record_event_alert_dispatched = lambda k: seen.add(k)
+        try:
+            self.assertTrue(at.dispatch_daily_eod_digest(alerter=_FakeAlerter(), now_dt=dt_dec4_2350))
+            self.assertFalse(at.dispatch_daily_eod_digest(alerter=_FakeAlerter(), now_dt=dt_dec4_2350))
+            self.assertEqual(len(sent_calls), 1)
+        finally:
+            at.can_dispatch_event_alert = orig_can
+            at.record_event_alert_dispatched = orig_rec
+
 
 if __name__ == "__main__":
     unittest.main()

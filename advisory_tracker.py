@@ -7884,6 +7884,219 @@ def exit_and_evaluate_eod_trades(checker, alerter):
         
     return True
 
+
+def _classify_digest_segment(trade: dict) -> str:
+    """Classify a trade into MCX Commodities, NSE Stock Futures, or NSE Cash Intraday."""
+    sym = str(trade.get('symbol') or '').upper()
+    a_type = str(trade.get('asset_type') or '').upper()
+    if '-FUT' in sym or a_type in ('FUTURES', 'STOCK_FUTURES'):
+        return 'NSE Stock Futures'
+    if sym.endswith('.NS') or sym.endswith('.BO') or a_type in ('EQUITY', 'INTRADAY_STOCK'):
+        return 'NSE Cash Intraday'
+    return 'MCX Commodities'
+
+
+def build_daily_eod_digest(tracker_data=None, now_dt=None):
+    """Build the 11:50 PM IST daily EOD trading scorecard subject, HTML body, and stats."""
+    import html
+    def _fmt_signed_inr(val):
+        return f"+₹{val:,.2f}" if val >= 0 else f"-₹{abs(val):,.2f}"
+    tz = pytz.timezone('Asia/Kolkata')
+    now_ist = now_dt.astimezone(tz) if (now_dt and now_dt.tzinfo) else (now_dt or datetime.now(tz))
+    today_str = now_ist.strftime('%d %b %Y')
+    data = tracker_data if tracker_data is not None else load_tracker()
+    trades = data.get('trades', [])
+
+    # 1. Partition today's executed trades vs stood-aside traps
+    today_exec = []
+    today_stood_aside = []
+    for t in trades:
+        if t.get('date') != today_str:
+            continue
+        pt = t.get('paper_trade', {})
+        if pt.get('action') in ('BUY', 'SELL') and float(pt.get('quantity') or 0) > 0 and pt.get('status') != 'STAND_ASIDE':
+            today_exec.append(t)
+        else:
+            today_stood_aside.append(t)
+
+    # 2. Aggregate today's P&L, Dhan fees, outcomes, and per-segment breakdown
+    seg_order = ['MCX Commodities', 'NSE Stock Futures', 'NSE Cash Intraday']
+    segments = {s: {'count': 0, 'wins': 0, 'losses': 0, 'gross': 0.0, 'charges': 0.0, 'net': 0.0} for s in seg_order}
+    total_gross = 0.0
+    total_charges = 0.0
+    total_net = 0.0
+    wins = 0
+    losses = 0
+    trade_lines = []
+
+    for t in today_exec:
+        pt = t.get('paper_trade', {})
+        eod = t.get('eod_outcome', {})
+        net = float(pt.get('net_pnl_inr') if pt.get('net_pnl_inr') is not None else (pt.get('pnl_inr') or 0.0))
+        charges_obj = pt.get('charges') or eod.get('charges') or {}
+        chg = float(charges_obj.get('total_charges') or 0.0)
+        gross = float(pt.get('gross_pnl_inr') if pt.get('gross_pnl_inr') is not None else (charges_obj.get('gross_pnl') if charges_obj.get('gross_pnl') is not None else (net + chg)))
+
+        total_gross += gross
+        total_charges += chg
+        total_net += net
+        if net > 0:
+            wins += 1
+        elif net < 0:
+            losses += 1
+
+        seg_key = _classify_digest_segment(t)
+        seg = segments[seg_key]
+        seg['count'] += 1
+        seg['wins'] += 1 if net > 0 else 0
+        seg['losses'] += 1 if net < 0 else 0
+        seg['gross'] += gross
+        seg['charges'] += chg
+        seg['net'] += net
+
+        ep = float(pt.get('entry_price') or 0.0)
+        xp = float(pt.get('exit_price') or ep)
+        badge = html.escape(str(eod.get('badge') or pt.get('exit_trigger') or pt.get('status') or 'Closed'))
+        asset_lbl = html.escape(str(t.get('name') or t.get('symbol')))
+        trade_lines.append(
+            f"• <b>{asset_lbl}</b> ({pt.get('action')}) | "
+            f"₹{ep:,.2f} → ₹{xp:,.2f} | <b>{_fmt_signed_inr(net)}</b> <i>[{badge}]</i>"
+        )
+
+    # 3. Compute cumulative live phase stats & daily win/loss streak (19 Nov 2026 onward)
+    all_exec = [
+        t for t in trades
+        if t.get('paper_trade', {}).get('action') in ('BUY', 'SELL')
+        and float(t.get('paper_trade', {}).get('quantity') or 0) > 0
+        and t.get('paper_trade', {}).get('status') != 'STAND_ASIDE'
+    ]
+    cum_net = 0.0
+    cum_wins = 0
+    by_day = {}
+    for t in all_exec:
+        pt = t.get('paper_trade', {})
+        n_val = float(pt.get('net_pnl_inr') if pt.get('net_pnl_inr') is not None else (pt.get('pnl_inr') or 0.0))
+        cum_net += n_val
+        if n_val > 0:
+            cum_wins += 1
+        d_key = t.get('date') or today_str
+        by_day[d_key] = by_day.get(d_key, 0.0) + n_val
+
+    def _parse_day_key(d_str):
+        try:
+            return datetime.strptime(d_str, '%d %b %Y')
+        except Exception:
+            return datetime.min
+
+    ordered_days = sorted(by_day.keys(), key=_parse_day_key)
+    streak_count = 0
+    streak_dir = None
+    for d_key in reversed(ordered_days):
+        d_net = by_day[d_key]
+        cur_dir = 'GREEN' if d_net >= 0 else 'RED'
+        if streak_dir is None:
+            streak_dir = cur_dir
+        if cur_dir == streak_dir:
+            streak_count += 1
+        else:
+            break
+
+    # 4. Top stand-aside / blocked reasons today
+    trap_snippets = []
+    seen_traps = set()
+    for t in today_stood_aside:
+        msg = (t.get('eod_outcome', {}).get('summary') or t.get('check_615', {}).get('detail') or '').strip()
+        safe_sym = html.escape(str(t.get('symbol') or ''))
+        safe_msg = html.escape(msg[:110])
+        label = f"{safe_sym}: {safe_msg}" if safe_msg else safe_sym
+        if label and label not in seen_traps:
+            seen_traps.add(label)
+            trap_snippets.append(f"• {label}")
+        if len(trap_snippets) >= 4:
+            break
+
+    exec_cnt = len(today_exec)
+    wr_today = round((wins / exec_cnt) * 100.0, 1) if exec_cnt > 0 else 0.0
+    seg_lines = [
+        f"• <b>{s}</b>: {v['count']} trade{'s' if v['count'] != 1 else ''} ({v['wins']}W/{v['losses']}L) | "
+        f"Fees: ₹{v['charges']:,.2f} | Net: <b>{_fmt_signed_inr(v['net'])}</b>"
+        for s, v in segments.items()
+    ]
+    streak_txt = f"{streak_count} {'Green ✅' if streak_dir == 'GREEN' else 'Red 🔴'} day{'s' if streak_count != 1 else ''}" if streak_count else "N/A"
+    net_tag = _fmt_signed_inr(total_net)
+    subject = f"📊 [11:50 PM EOD DIGEST] Daily Trading Digest ({today_str}) | Net: {net_tag} ({wins}W/{losses}L)"
+
+    body = (
+        f"📊 <b>DAILY EOD TRADING DIGEST (11:50 PM IST)</b>\n"
+        f"📅 <i>{today_str}</i> | 👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
+        f"💰 <b>Today's Net P&amp;L</b>: <b>{net_tag}</b>\n"
+        f"• Gross P&amp;L: {_fmt_signed_inr(total_gross)} | Dhan Brokerage &amp; Taxes: -₹{total_charges:,.2f}\n"
+        f"• Executed Trades: <b>{exec_cnt}</b> ({wins} Won / {losses} Lost | Win Rate: <b>{wr_today}%</b>)\n"
+        f"• Protected / Traps Avoided: <b>{len(today_stood_aside)}</b>\n\n"
+        f"<b>📂 Segment Breakdown:</b>\n"
+        + "\n".join(seg_lines) + "\n\n"
+        f"<b>📝 Trade Log:</b>\n"
+        + ("\n".join(trade_lines) if trade_lines else "• No executed trades today — 100% capital preserved in cash.") + "\n\n"
+        f"<b>🛡️ Top Blocked Setups Today:</b>\n"
+        + ("\n".join(trap_snippets) if trap_snippets else "• No traps flagged today.") + "\n\n"
+        f"<b>📈 Running Live Phase:</b>\n"
+        f"• Cumulative Net P&amp;L: <b>{_fmt_signed_inr(cum_net)}</b> ({cum_wins}/{len(all_exec)} trades) | Current Streak: <b>{streak_txt}</b>\n\n"
+        f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+    )
+
+    stats = {
+        'date': today_str,
+        'executed_count': exec_cnt,
+        'wins': wins,
+        'losses': losses,
+        'gross_pnl': round(total_gross, 2),
+        'charges': round(total_charges, 2),
+        'net_pnl': round(total_net, 2),
+        'protected_count': len(today_stood_aside),
+        'cum_net_pnl': round(cum_net, 2),
+        'streak': streak_txt,
+        'segments': segments,
+    }
+    return subject, body, stats
+
+
+def dispatch_daily_eod_digest(alerter=None, now_dt=None, force=False):
+    """Send the 11:50 PM IST daily EOD trading digest once per weekday after MCX close."""
+    tz = pytz.timezone('Asia/Kolkata')
+    now_ist = now_dt.astimezone(tz) if (now_dt and now_dt.tzinfo) else (now_dt or datetime.now(tz))
+    if not force:
+        if now_ist.weekday() >= 5:
+            return False
+        if not (now_ist.hour == 23 and now_ist.minute >= 50):
+            return False
+
+    today_str = now_ist.strftime('%d %b %Y')
+    event_key = f"EOD_DIGEST_{today_str}"
+    if not force and not can_dispatch_event_alert(event_key, cooldown_mins=1440.0):
+        return False
+
+    if alerter is None:
+        try:
+            from alerter import EmailAlerter
+            cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json')
+            if os.path.exists(cfg_path):
+                with open(cfg_path, 'r') as cf:
+                    alerter = EmailAlerter(json.load(cf))
+        except Exception as e:
+            print(f"Warning: Could not initialize EmailAlerter for EOD digest: {e}")
+            return False
+
+    if alerter is None:
+        return False
+
+    subject, body, stats = build_daily_eod_digest(now_dt=now_ist)
+    sent_ok, _ = alerter.send_alert(subject, body)
+    if sent_ok:
+        record_event_alert_dispatched(event_key)
+        print(f"📊 [11:50 PM EOD DIGEST] Dispatched scorecard for {today_str} (Net: ₹{stats['net_pnl']:+,.2f}).")
+        return True
+    return False
+
 def init_clean_live_tracker():
     """
     Initializes a clean forward-tested live tracker starting fresh from today (02 Nov 2026 onwards)

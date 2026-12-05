@@ -444,6 +444,8 @@ def run_daemon():
                 )
                 if has_unsettled:
                     advisory_tracker.exit_and_evaluate_eod_trades(checker, alerter)
+                if now_ist.weekday() < 5 and now_ist.hour == 23 and now_ist.minute >= 50:
+                    advisory_tracker.dispatch_daily_eod_digest(alerter=alerter, now_dt=now_ist)
             except Exception as eod_err:
                 print(f"⚠️ Daemon EOD settlement check error: {eod_err}")
 
