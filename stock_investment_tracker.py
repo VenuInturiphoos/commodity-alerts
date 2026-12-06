@@ -23,6 +23,7 @@ import math
 import pytz
 from datetime import datetime
 from trader_engine_bridge import MonteCarloTimeMachine
+from pnl_engine import compute_investing_performance
 
 try:
     from tradingagents_bridge import TradingAgentsOrchestrator
@@ -146,6 +147,12 @@ def save_stock_investments(data):
     
     unrealized_pct = round((cash_stats['unrealized_pnl_inr'] / cash_stats['active_capital_invested_inr']) * 100, 2) if cash_stats['active_capital_invested_inr'] > 0 else 0.0
 
+    perf = compute_investing_performance(
+        data,
+        initial_capital_inr=cash_stats['starting_cash_inr'],
+        reference_date=datetime.now(pytz.timezone('Asia/Kolkata')).date(),
+    )
+
     data['starting_cash_inr'] = cash_stats['starting_cash_inr']
     data['summary'] = {
         'total_investments_count': len(investments),
@@ -162,7 +169,11 @@ def save_stock_investments(data):
         'total_pnl_inr': cash_stats['total_pnl_inr'],
         'win_rate_pct': win_rate,
         'target_hit_count': tgt_hits,
-        'stop_loss_hit_count': sl_hits
+        'stop_loss_hit_count': sl_hits,
+        'roi_pct_initial_capital': perf['roi_pct_initial_capital'],
+        'last_1y_pnl_inr': perf['last_1y_pnl_inr'],
+        'last_1y_roi_pct': perf['last_1y_roi_pct'],
+        'performance_metrics': perf,
     }
     data['last_updated'] = datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d %b %Y, %I:%M %p IST')
 

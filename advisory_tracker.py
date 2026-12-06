@@ -15,6 +15,7 @@ from datetime import datetime
 from trader_engine_bridge import PreTradeRiskEngine, MonteCarloTimeMachine, ORBTimer, EventRiskGuard, PositionSizer, MarketRegimeDetector, TradingAgentsOrchestrator, InstitutionalDirectionEngine, PullbackRetestGate
 from pre_move_detector import PreMoveDetector, PreMoveSignal
 from dhan_brokerage_calculator import DhanBrokerageCalculator
+from pnl_engine import compute_trading_performance, DEFAULT_INTRADAY_INITIAL_CAPITAL_INR
 try:
     from institutional_engine import InstitutionalConfluenceEngine, InstitutionalSignal
 except ImportError:
@@ -1572,6 +1573,24 @@ def save_tracker(tracker_data):
     active_count = sum(1 for t in trades if t.get('paper_trade', {}).get('status') == 'ACTIVE')
     
     cash_info = get_cash_and_margin(tracker_data)
+    archive_file = os.path.join(os.path.dirname(TRACKER_FILE), 'advisory_trades_history_archive.json')
+    archive_trades = []
+    if os.path.exists(archive_file):
+        try:
+            with open(archive_file, 'r') as af:
+                archive_trades = (json.load(af) or {}).get('trades') or []
+        except Exception:
+            archive_trades = []
+
+    perf = compute_trading_performance(
+        live_trades=trades,
+        archive_trades=archive_trades,
+        futures_initial_capital_inr=cash_info['starting_cash'],
+        intraday_initial_capital_inr=cash_info.get('intraday_pool', {}).get('base_daily_margin', DEFAULT_INTRADAY_INITIAL_CAPITAL_INR),
+        combined_initial_capital_inr=cash_info['starting_cash'],
+        reference_date=now_dt.date(),
+    )
+
     tracker_data['last_updated'] = now_dt.strftime('%d %b %Y, %I:%M %p IST')
     tracker_data['account_email'] = USER_ACCOUNT
     tracker_data['starting_cash_inr'] = cash_info['starting_cash']
@@ -1596,7 +1615,17 @@ def save_tracker(tracker_data):
         'current_cash_inr': cash_info['current_cash'],
         'used_margin_inr': cash_info['used_margin'],
         'available_cash_inr': cash_info['available_cash'],
-        'net_worth_inr': cash_info['net_worth']
+        'net_worth_inr': cash_info['net_worth'],
+        'roi_pct_initial_capital': perf['combined']['roi_pct_initial_capital'],
+        'futures_roi_pct': perf['futures']['roi_pct_initial_capital'],
+        'intraday_roi_pct': perf['intraday']['roi_pct_initial_capital'],
+        'last_1y_pnl_inr': perf['combined']['last_1y_pnl_inr'],
+        'last_1y_roi_pct': perf['combined']['last_1y_roi_pct'],
+        'last_1y_futures_pnl_inr': perf['futures']['last_1y_pnl_inr'],
+        'last_1y_futures_roi_pct': perf['futures']['last_1y_roi_pct'],
+        'last_1y_intraday_pnl_inr': perf['intraday']['last_1y_pnl_inr'],
+        'last_1y_intraday_roi_pct': perf['intraday']['last_1y_roi_pct'],
+        'performance_metrics': perf,
     }
     
     try:
