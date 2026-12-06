@@ -815,22 +815,6 @@
                         </div>
                     </div>
 
-                    <!-- Session Timing & Win Probability Filter Bar -->
-                    <div id="adv-session-filter-container" style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.85rem;">
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                            <span><i class="fa-regular fa-clock" style="color: #818cf8; margin-right: 5px;"></i> Filter by Advisory Entry Session & Win Probability:</span>
-                            <span id="session-stats-summary" style="font-size: 0.78rem; color: #a5b4fc; font-weight: 600; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); padding: 2px 8px; border-radius: 6px;"></span>
-                        </div>
-                        <div class="circuit-filters" id="adv-session-filters" style="gap: 0.45rem;">
-                            <button class="circuit-filter-pill active" id="adv-session-all" onclick="filterAdvisorySession('ALL', this)">All Sessions 🌐 (<span id="sess-badge-all">...</span>)</button>
-                            <button class="circuit-filter-pill" id="adv-session-trigger" onclick="filterAdvisorySession('TRIGGER', this)">⚡ Real-Time Triggers (<span id="sess-badge-trigger">...</span>)</button>
-                            <button class="circuit-filter-pill" id="adv-session-9am" onclick="filterAdvisorySession('9AM', this)">09:01 AM Morning Pulse 🌅 (<span id="sess-badge-9am">...</span>)</button>
-                            <button class="circuit-filter-pill" id="adv-session-1pm" onclick="filterAdvisorySession('1PM', this)">01:30 PM London Breakout 🏛️ (<span id="sess-badge-1pm">...</span>)</button>
-                            <button class="circuit-filter-pill" id="adv-session-6pm" onclick="filterAdvisorySession('6PM', this)">US Pit Open 🔔 (<span id="sess-badge-6pm">...</span>)</button>
-                            <button class="circuit-filter-pill" id="adv-session-8pm" onclick="filterAdvisorySession('8PM', this)">Evening Review 🌙 (<span id="sess-badge-8pm">...</span>)</button>
-                        </div>
-                    </div>
-
                     <!-- Tracker Toolbar Filters -->
                     <div class="circuits-toolbar" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                         <div class="circuit-filters" style="gap: 0.4rem; flex-wrap: wrap; align-items: center;">
@@ -7183,24 +7167,20 @@ function switchTradingSubTab(subtab) {
     const badgeEl = document.getElementById('trading-subtab-badge');
     const titleEl = document.getElementById('trading-subtab-title');
     const descEl = document.getElementById('trading-subtab-desc');
-    const sessionFilterContainer = document.getElementById('adv-session-filter-container');
 
     if (subtab === 'all') {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-layer-group"></i> Full Portfolio: All Active Futures & Intraday Stocks';
         if (titleEl) titleEl.innerHTML = '🌐 Complete Trading Portfolio (Futures & Intraday Stocks)';
         if (descEl) descEl.innerHTML = 'Unified live tracking across all asset classes: MCX Commodity Minis, NSE Stock Futures, and Intraday Stocks with autonomous execution and risk guards.';
-        if (sessionFilterContainer) sessionFilterContainer.style.display = 'block';
     } else if (subtab === 'futures') {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-chart-line"></i> Dedicated Futures Pool: ₹3,00,000 (Commodity Minis & Stock Futures)';
         if (titleEl) titleEl.innerHTML = '🎯 Futures Trading Tracker (Commodities & Stock Futures)';
         const isDstNow = typeof isUSDaylightSaving === 'function' ? isUSDaylightSaving() : false;
         if (descEl) descEl.innerHTML = `Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹1,000 max risk per trade, max 2 concurrent positions, and ₹3,000 daily circuit breaker. Evening sessions active till ${isDstNow ? '11:20 PM IST (Summer EDT)' : '11:45 PM IST (Winter EST)'}.`;
-        if (sessionFilterContainer) sessionFilterContainer.style.display = 'block';
     } else {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> Intraday MIS Allocation: Base ₹60,000 Margin (3 × ₹20,000) | 5x Buying Power';
         if (titleEl) titleEl.innerHTML = '⚡ Intraday Stock Trading Tracker (MIS Margin Benefit)';
         if (descEl) descEl.innerHTML = 'Autonomous top-3 highest-conviction Nifty intraday stock day-trades (₹20,000 MIS margin / ₹1L buying power each, Base ₹60,000 pool + booked profits). Mandatory 03:05 PM IST EOD square-off.';
-        if (sessionFilterContainer) sessionFilterContainer.style.display = 'none';
     }
 
     if (typeof applyAdvisoryMonthFilter === 'function') {
@@ -7302,78 +7282,6 @@ function getTradeExitCutoff(t) {
         }
     }
     return isUSDaylightSaving() ? { hour: 23, min: 20 } : { hour: 23, min: 45 };
-}
-
-function updateSessionStatsBadges(trades) {
-    const sessions = ['TRIGGER', '9AM', '1PM', '6PM', '8PM'];
-    const isDstNow = isUSDaylightSaving();
-    const sessNames = {
-        'TRIGGER': '⚡ Real-Time Technical Triggers',
-        '9AM': '09:01 AM Morning Pulse',
-        '1PM': '01:30 PM London Breakout',
-        '6PM': `US Pit Open (${isDstNow ? '06:00 PM Summer EDT' : '07:00 PM Winter EST'})`,
-        '8PM': `Evening Review (${isDstNow ? '08:00 PM Summer EDT' : '09:00 PM Winter EST'})`
-    };
-
-    function isTrulyExecuted(t) {
-        if (!t) return false;
-        const pt = t.paper_trade || {};
-        if (pt.action === 'STAND_ASIDE' || !pt.entry_price || Number(pt.entry_price) <= 0 || Number(pt.quantity || 0) <= 0) return false;
-        if (isAvoidedAdvisoryTrade(t) && pt.status !== 'CLOSED') return false;
-        return true;
-    }
-    
-    sessions.forEach(sessKey => {
-        const sessTrades = trades.filter(t => getTradeSessionCategory(t) === sessKey);
-        const executed = sessTrades.filter(t => t.paper_trade?.status === 'CLOSED' && isTrulyExecuted(t));
-        const wins = executed.filter(t => t.eod_outcome?.outcome === 'CORRECT' || (t.paper_trade?.pnl_inr || 0) > 0).length;
-        const losses = executed.filter(t => t.eod_outcome?.outcome === 'WRONG' || t.eod_outcome?.outcome === 'INCORRECT' || (t.paper_trade?.pnl_inr || 0) < 0).length;
-        const decided = wins + losses;
-        const winRate = decided > 0 ? Math.round((wins / decided) * 100) : 0;
-        const pnl = executed.reduce((acc, t) => acc + (t.paper_trade?.pnl_inr || 0), 0);
-        
-        const badgeEl = document.getElementById(`sess-badge-${sessKey.toLowerCase()}`);
-        if (badgeEl) {
-            badgeEl.textContent = decided > 0 ? `${winRate}% Win | ${pnl >= 0 ? '+' : '-'}₹${Math.abs(Math.round(pnl)).toLocaleString('en-IN')}` : `${sessTrades.length} Signals`;
-        }
-    });
-
-    const badgeAllEl = document.getElementById('sess-badge-all');
-    if (badgeAllEl) badgeAllEl.textContent = `${trades.length} Signals`;
-
-    // Update banner summary for active session
-    const summaryBanner = document.getElementById('session-stats-summary');
-    if (summaryBanner) {
-        if (activeAdvSession === 'ALL') {
-            const execAll = trades.filter(t => t.paper_trade?.status === 'CLOSED' && isTrulyExecuted(t));
-            const winsAll = execAll.filter(t => t.eod_outcome?.outcome === 'CORRECT' || (t.paper_trade?.pnl_inr || 0) > 0).length;
-            const lossesAll = execAll.filter(t => t.eod_outcome?.outcome === 'WRONG' || t.eod_outcome?.outcome === 'INCORRECT' || (t.paper_trade?.pnl_inr || 0) < 0).length;
-            const decidedAll = winsAll + lossesAll;
-            const rateAll = decidedAll > 0 ? Math.round((winsAll / decidedAll) * 100) : 0;
-            const pnlAll = execAll.reduce((acc, t) => acc + (t.paper_trade?.pnl_inr || 0), 0);
-            const protectedAll = trades.filter(t => isAvoidedAdvisoryTrade(t) || t.eod_outcome?.outcome === 'PROTECTED').length;
-            summaryBanner.innerHTML = `🌐 All Sessions Combined: <strong>${rateAll}% Win Rate</strong> (${winsAll}W / ${lossesAll}L · ${protectedAll} Protected) · Realized P&L: <span style="color:${pnlAll >= 0 ? '#4ade80' : '#fb7185'}; font-weight:700;">${pnlAll >= 0 ? '+₹' : '-₹'}${Math.abs(Math.round(pnlAll)).toLocaleString('en-IN')}</span>`;
-        } else {
-            const sessTrades = trades.filter(t => getTradeSessionCategory(t) === activeAdvSession);
-            const executed = sessTrades.filter(t => t.paper_trade?.status === 'CLOSED' && isTrulyExecuted(t));
-            const wins = executed.filter(t => t.eod_outcome?.outcome === 'CORRECT' || (t.paper_trade?.pnl_inr || 0) > 0).length;
-            const losses = executed.filter(t => t.eod_outcome?.outcome === 'WRONG' || t.eod_outcome?.outcome === 'INCORRECT' || (t.paper_trade?.pnl_inr || 0) < 0).length;
-            const decided = wins + losses;
-            const protectedCount = sessTrades.filter(t => isAvoidedAdvisoryTrade(t) || t.eod_outcome?.outcome === 'PROTECTED').length;
-            const winRate = decided > 0 ? Math.round((wins / decided) * 100) : 0;
-            const pnl = executed.reduce((acc, t) => acc + (t.paper_trade?.pnl_inr || 0), 0);
-            const sessTitle = sessNames[activeAdvSession] || activeAdvSession;
-            summaryBanner.innerHTML = `⏱️ ${sessTitle}: <strong>${winRate}% Win Rate</strong> (${wins} Won, ${losses} Lost, ${protectedCount} Protected) · Realized P&L: <span style="color:${pnl >= 0 ? '#4ade80' : '#fb7185'}; font-weight:700;">${pnl >= 0 ? '+₹' : '-₹'}${Math.abs(Math.round(pnl)).toLocaleString('en-IN')}</span>`;
-        }
-    }
-}
-
-function filterAdvisorySession(sessionType, btnEl) {
-    activeAdvSession = sessionType;
-    document.querySelectorAll('#adv-session-filters button').forEach(b => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    if (advisoryTrackerData?.trades) updateSessionStatsBadges(advisoryTrackerData.trades);
-    renderAdvisoryTradesTable();
 }
 
 function isAvoidedAdvisoryTrade(t) {
@@ -8191,11 +8099,6 @@ function renderAdvisorySummaryCards() {
     if (countProtectedEl) countProtectedEl.textContent = countProtected;
     if (countActiveEl) countActiveEl.textContent = countActive;
     if (subnavBadgeEl) subnavBadgeEl.textContent = `${countCalled} Called Trades`;
-
-    // Update session win probability badges and banner
-    if (typeof updateSessionStatsBadges === 'function') {
-        updateSessionStatsBadges(trades);
-    }
 }
 window.renderAdvisorySummaryCards = renderAdvisorySummaryCards;
 
@@ -8503,12 +8406,6 @@ function renderAdvisoryTradesTable() {
             if (!isIntradayStockTrade(t)) return false;
         } else if (currentTradingSubTab === 'futures' || currentTradingSubTab === 'commodities') {
             if (!isFuturesTrade(t)) return false;
-        }
-
-        // Filter by Session Timing
-        if (activeAdvSession !== 'ALL') {
-            const sessCat = getTradeSessionCategory(t);
-            if (sessCat !== activeAdvSession) return false;
         }
 
         // Filter by pill: by default CALLED shows all called signals (active today, wins, losses, or breakeven exits)
