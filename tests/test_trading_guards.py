@@ -283,6 +283,10 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("id=\"daemon-header-pill\"", ui_src)
         self.assertIn("function sendDaemonCommand(command)", ui_src)
         self.assertIn("function loadDaemonStatus(", ui_src)
+        self.assertNotIn("id=\"hub-section-circuits\"", ui_src)
+        self.assertNotIn("id=\"btn-hub-circuits\"", ui_src)
+        self.assertIn("if (!tid && !h) tid = 'trading-tab';", ui_src)
+        self.assertIn("async function fetchCircuitsData(", ui_src)
 
         # Verify local_trader_daemon module imports cleanly under Python 3.9 without running __main__
         import importlib

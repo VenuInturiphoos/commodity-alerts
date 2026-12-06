@@ -39,7 +39,7 @@
             </div>
             <nav class="tabs">
                 <button class="tab-btn" id="subscribe-tab-btn" onclick="switchTab(this, 'subscribe-tab')">Subscribe</button>
-                <button class="tab-btn" id="market-hub-tab-btn" onclick="switchTab(this, 'market-hub-tab')" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.15)); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-weight: 700;"><i class="fa-solid fa-bolt" style="margin-right: 5px; color: #fbbf24;"></i> Live Market & Circuits</button>
+                <button class="tab-btn" id="market-hub-tab-btn" onclick="switchTab(this, 'market-hub-tab')" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.15)); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-weight: 700;"><i class="fa-solid fa-bolt" style="margin-right: 5px; color: #fbbf24;"></i> Live Market & Levels</button>
                 <button class="tab-btn" id="nifty-tab-btn" onclick="switchTab(this, 'nifty-tab')" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(99, 102, 241, 0.15)); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-weight: 700;"><i class="fa-solid fa-gem" style="margin-right: 5px; color: #f59e0b;"></i> Golden Cross & Value</button>
                 <button class="tab-btn" id="investing-tab-btn" onclick="switchTab(this, 'investing-tab')" style="background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.4); color: #4ade80; font-weight: 700;"><i class="fa-solid fa-seedling" style="margin-right: 5px;"></i> 💼 Stock Investing (₹3L)</button>
                 <button class="tab-btn" id="trading-tab-btn" onclick="switchTab(this, 'trading-tab')" style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.4); color: #a5b4fc; font-weight: 700;"><i class="fa-solid fa-crosshairs" style="margin-right: 5px;"></i> 🎯 Trading (₹3L)</button>
@@ -87,12 +87,12 @@
             </section>
 
             <!-- Dashboard Tab -->
-                        <!-- ⚡ Market Hub Tab (Unified Circuits, Live Prices & Alerts) -->
+                        <!-- ⚡ Market Hub Tab (Live Prices & Alerts) -->
             <section id="market-hub-tab" class="tab-content">
                 <div class="circuits-header-card full-width" style="margin-bottom: 1.5rem;">
                     <div class="circuits-title-area">
-                        <h2>⚡ Live Market & Circuit Limits Hub</h2>
-                        <p>Real-time MCX Daily Circuit Limits (DPL), intraday spot & futures quotes, support/resistance levels, and active alert zone.</p>
+                        <h2>⚡ Live Market Prices & Levels</h2>
+                        <p>Real-time intraday spot & futures quotes, support/resistance levels, and active alert zone.</p>
                     </div>
                     <div class="circuits-controls-right">
                         <div class="pulse-pill">
@@ -107,13 +107,9 @@
                     </div>
                 </div>
 
-                <!-- Sub-Navigation View Switcher: Circuits, Live Prices, Alerts, All-in-One -->
+                <!-- Sub-Navigation View Switcher: Live Prices, Alerts, All-in-One -->
                 <div class="circuit-subnav-container" style="margin-bottom: 2rem;">
-                    <button class="circuit-subnav-btn active" id="btn-hub-circuits" onclick="switchMarketHubSubView('circuits')">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>⚡ MCX Circuit Limits (DPL)</span>
-                    </button>
-                    <button class="circuit-subnav-btn" id="btn-hub-prices" onclick="switchMarketHubSubView('prices')">
+                    <button class="circuit-subnav-btn active" id="btn-hub-prices" onclick="switchMarketHubSubView('prices')">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>📈 Live Market Prices & Levels</span>
                     </button>
@@ -127,347 +123,8 @@
                     </button>
                 </div>
 
-                <!-- 1. Circuit Limits Section -->
-                <div id="hub-section-circuits">
-<div class="circuits-header-card full-width">
-                    <div class="circuits-title-area">
-                        <h2>⚡ MCX Daily Circuit Limits (DPL)</h2>
-                        <p>Live floor and ceiling prices computed daily from exchange settlement anchors & SEBI slabs.</p>
-                    </div>
-                    <div class="circuits-controls-right">
-                        <div class="pulse-pill">
-                            <span class="pulse-dot"></span>
-                            <span>Live MCX Feed</span>
-                        </div>
-                        <span id="circuits-updated-time" style="font-size: 0.8rem; color: var(--text-secondary);">Syncing...</span>
-                        <button class="refresh-circuit-btn" id="circuit-refresh-btn" onclick="refreshCircuitsData()">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                            <span>Refresh</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Sub-Navigation View Switcher: Live Limits vs 30-Day Reversal History -->
-                <div class="circuit-subnav-container">
-                    <button class="circuit-subnav-btn active" id="btn-subnav-live" onclick="switchCircuitsSubView('live')">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>Today's Live Circuit Limits</span>
-                    </button>
-                    <button class="circuit-subnav-btn" id="btn-subnav-history" onclick="switchCircuitsSubView('history')">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        <span id="subnav-history-title">Past 30 Days Reversal History</span>
-                        <span class="subnav-badge" id="history-badge-count">23 Events</span>
-                    </button>
-                </div>
-
-                <!-- 1. Live Exchange Limits View -->
-                <div id="circuits-view-live">
-                    <!-- Top Metrics KPI Cards -->
-                    <div class="circuits-kpi-grid">
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Tracked MCX Contracts</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">
-                                    <i class="fa-solid fa-cubes-stacked"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-circuit-count">8</div>
-                            <div class="circuit-kpi-sub">Continuous active futures</div>
-                        </div>
-
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Closest to Upper Circuit</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">
-                                    <i class="fa-solid fa-arrow-trend-up"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-closest-uc" style="color: #4ade80;">--</div>
-                            <div class="circuit-kpi-sub" id="kpi-closest-uc-sub">Remaining room to ceiling</div>
-                        </div>
-
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Closest to Lower Circuit</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(251, 113, 133, 0.15); color: #fb7185;">
-                                    <i class="fa-solid fa-arrow-trend-down"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-closest-lc" style="color: #fb7185;">--</div>
-                            <div class="circuit-kpi-sub" id="kpi-closest-lc-sub">Remaining room to floor</div>
-                        </div>
-
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Exchange Limit Status</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
-                                    <i class="fa-solid fa-shield-halved"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-circuit-status" style="font-size: 1.3rem; color: #10b981;">Safe Range 🟢</div>
-                            <div class="circuit-kpi-sub">Zero circuit halts triggered</div>
-                        </div>
-                    </div>
-
-                    <!-- Toolbar (Category Filter & Search) -->
-                    <div class="circuits-toolbar">
-                        <div class="circuit-filters">
-                            <button class="circuit-filter-pill active" onclick="setCircuitCategoryFilter('ALL', this)">All Commodities</button>
-                            <button class="circuit-filter-pill" onclick="setCircuitCategoryFilter('Bullion', this)">Bullion (Gold/Silver)</button>
-                            <button class="circuit-filter-pill" onclick="setCircuitCategoryFilter('Energy', this)">Energy (Crude/Gas)</button>
-                            <button class="circuit-filter-pill" onclick="setCircuitCategoryFilter('Base Metals', this)">Copper</button>
-                        </div>
-                        <div class="circuit-search-box">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="circuit-search-input" placeholder="Search commodity..." onkeyup="filterCircuitsTable()">
-                        </div>
-                    </div>
-
-                    <!-- Live Circuit Table -->
-                    <div class="mobile-scroll-indicator">
-                        <i class="fa-solid fa-arrows-left-right"></i> Swipe table horizontally to view floor/ceiling limits & meter
-                    </div>
-                    <div class="table-container glass-card full-width" style="margin-bottom: 2rem;">
-                        <table class="market-table">
-                            <thead>
-                                <tr>
-                                    <th style="min-width: 160px;">Commodity Contract</th>
-                                    <th>Live Price (₹)</th>
-                                    <th>Day Range</th>
-                                    <th>Prev Close (Anchor)</th>
-                                    <th>Lower Circuit (Floor)</th>
-                                    <th>Upper Circuit (Ceiling)</th>
-                                    <th style="min-width: 140px;">Circuit Range Meter</th>
-                                    <th>Room to Limits</th>
-                                    <th>Trading Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="circuits-data-body">
-                                <tr><td colspan="9" class="loading">Loading daily circuit limits from exchange feed...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 2. Past 30 Days Reversal History View -->
-                <div id="circuits-view-history" style="display: none;">
-                    <!-- Historical Metrics KPI Cards -->
-                    <div class="circuits-kpi-grid">
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span id="kpi-hist-total-title">30-Day Circuit Events</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(99, 102, 241, 0.15); color: #818cf8;">
-                                    <i class="fa-solid fa-calendar-days"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-hist-total">--</div>
-                            <div class="circuit-kpi-sub" id="kpi-hist-total-sub">Touches of limit or near-band (Past 30D)</div>
-                        </div>
-
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Intraday Reversal Win Rate</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">
-                                    <i class="fa-solid fa-arrows-spin"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-hist-winrate" style="color: #4ade80;">--%</div>
-                            <div class="circuit-kpi-sub">Mean-reverted before session close</div>
-                        </div>
-
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Avg. Reaction Move</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
-                                    <i class="fa-solid fa-chart-line"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-hist-reaction" style="color: #fbbf24;">--%</div>
-                            <div class="circuit-kpi-sub">Average bounce/pullback from extreme</div>
-                        </div>
-
-                        <div class="circuit-kpi-card">
-                            <div class="circuit-kpi-header">
-                                <span>Most Volatile Commodity</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">
-                                    <i class="fa-solid fa-fire-flame-curved"></i>
-                                </div>
-                            </div>
-                            <div class="circuit-kpi-value" id="kpi-hist-active" style="font-size: 1.15rem; color: #f87171;">--</div>
-                            <div class="circuit-kpi-sub">Highest frequency of limit tests</div>
-                        </div>
-                    </div>
-
-                    <!-- Lookback Window & View Mode Controls -->
-                    <div class="circuits-control-panel" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; background: rgba(255, 255, 255, 0.03); padding: 0.85rem 1.25rem; border-radius: 12px; border: 1px solid var(--glass-border);">
-                        <!-- Lookback Period Toggle (30 Days vs 60 Days) -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
-                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                                <span style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600;">
-                                    <i class="fa-solid fa-calendar-days" style="color: #818cf8; margin-right: 4px;"></i> Lookback Window:
-                                </span>
-                                <button id="period-btn-30d" class="circuit-filter-pill active" onclick="setHistoryPeriod(30, this)">
-                                    <i class="fa-solid fa-clock"></i> 30 Days
-                                </button>
-                                <button id="period-btn-60d" class="circuit-filter-pill" onclick="setHistoryPeriod(60, this)">
-                                    <i class="fa-solid fa-calendar-week" style="color: #38bdf8;"></i> 60 Days ⚡
-                                </button>
-                            </div>
-                            <div style="font-size: 0.8rem; color: var(--text-secondary);">
-                                <span id="history-period-hint"><i class="fa-solid fa-circle-info" style="color: #818cf8; margin-right: 4px;"></i> Showing last 30 calendar days (23 events)</span>
-                            </div>
-                        </div>
-
-                        <!-- View Mode Toggle (Intraday vs Next-Day Movement) -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                                <span style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600;">
-                                    <i class="fa-solid fa-chart-pie" style="color: #6366f1; margin-right: 4px;"></i> Analysis Mode:
-                                </span>
-                                <button id="view-mode-intraday" class="circuit-filter-pill active" onclick="setHistoryViewMode('intraday', this)">
-                                    <i class="fa-solid fa-clock-rotate-left"></i> Intraday Reaction (Day T)
-                                </button>
-                                <button id="view-mode-nextday" class="circuit-filter-pill" onclick="setHistoryViewMode('nextday', this)">
-                                    <i class="fa-solid fa-calendar-check" style="color: #38bdf8;"></i> Next-Day Movement (Day T+1 End) ⚡
-                                </button>
-                                <button id="view-mode-both" class="circuit-filter-pill" onclick="setHistoryViewMode('both', this)">
-                                    <i class="fa-solid fa-table-columns"></i> Complete Overview
-                                </button>
-                            </div>
-                            <div style="font-size: 0.8rem; color: var(--text-secondary);">
-                                <span id="history-view-hint">Showing intraday price reaction from circuit test to session close</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Toolbar (Filters & Search for History) -->
-                    <div class="circuits-toolbar" style="margin-bottom: 1rem;">
-                        <div class="circuit-filters" style="gap: 0.4rem;">
-                            <button class="circuit-filter-pill active" onclick="setHistoryResultFilter('ALL', this)">All Results</button>
-                            <button class="circuit-filter-pill" onclick="setHistoryResultFilter('REVERSED', this)">Reversals Only 🟢</button>
-                            <button class="circuit-filter-pill" onclick="setHistoryResultFilter('LOCKED', this)">Locked / Extended 🔴</button>
-                            <button class="circuit-filter-pill" onclick="setHistoryResultFilter('UPPER', this)">Upper Limits</button>
-                            <button class="circuit-filter-pill" onclick="setHistoryResultFilter('LOWER', this)">Lower Limits</button>
-                        </div>
-                        <div class="circuit-search-box">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="history-search-input" placeholder="Search date or commodity..." onkeyup="filterHistoryTable()">
-                        </div>
-                    </div>
-
-                    <!-- Secondary Commodity Filter Bar -->
-                    <div class="circuit-filters" style="margin-bottom: 1.5rem; gap: 0.4rem;">
-                        <button class="circuit-filter-pill active" onclick="setHistoryCommodityFilter('ALL', this)">All Commodities</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('CRUDEOIL', this)">Crude Oil</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('NATURALGAS', this)">Natural Gas</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('GOLD', this)">Gold</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('SILVER', this)">Silver</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('COPPER', this)">Copper</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('ZINC', this)">Zinc</button>
-                        <button class="circuit-filter-pill" onclick="setHistoryCommodityFilter('ALUMINIUM', this)">Aluminium</button>
-                    </div>
-
-                    <!-- 30-Day History Table -->
-                    <div class="mobile-scroll-indicator">
-                        <i class="fa-solid fa-arrows-left-right"></i> Swipe table horizontally to view day T reaction & T+1 next-day moves
-                    </div>
-                    <div class="table-container glass-card full-width" style="margin-bottom: 2rem;">
-                        <table class="market-table">
-                            <thead id="circuits-history-thead">
-                                <tr>
-                                    <th>Date & Day</th>
-                                    <th>Commodity</th>
-                                    <th>Limit Event</th>
-                                    <th>Anchor (Prev Close)</th>
-                                    <th>Circuit Limit</th>
-                                    <th>Extreme Hit (% Move)</th>
-                                    <th>Session Close</th>
-                                    <th>Intraday Reaction</th>
-                                    <th>Reversal Outcome</th>
-                                </tr>
-                            </thead>
-                            <tbody id="circuits-history-body">
-                                <tr><td colspan="9" class="loading">Loading 30-day circuit events history...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 6:00 PM IST Historical Trade Playbook & Daily Alert Card -->
-                <div class="circuit-strategy-card full-width">
-                    <div class="strategy-card-header">
-                        <div class="strategy-header-left">
-                            <span class="strategy-pill"><i class="fa-solid fa-bell"></i> Daily 6:00 PM IST Advisory</span>
-                            <h3>🎯 Historical Action Playbook & Live Decision Framework</h3>
-                            <p>Derived from 50 empirical circuit limit tests across the past 60 trading days on MCX.</p>
-                        </div>
-                        <div class="strategy-header-right">
-                            <div class="schedule-badge">
-                                <span class="badge-dot"></span>
-                                <span>Dispatched Daily at 6:00 PM IST (Telegram & Email)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="strategy-grid">
-                        <div class="strategy-box">
-                            <div class="strategy-box-badge" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">
-                                <i class="fa-solid fa-arrows-spin"></i> 100% Historical Reversal
-                            </div>
-                            <h5>Rule 1: Pre-6:00 PM Circuit Touches</h5>
-                            <p><strong>Action: FADE THE MOVE.</strong> Limit tests before 6:00 PM IST consistently fail to break out due to light Asian/European volumes. Place counter-trend orders with a tight 0.4% stop beyond the circuit barrier and target previous settlement.</p>
-                        </div>
-
-                        <div class="strategy-box">
-                            <div class="strategy-box-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
-                                <i class="fa-solid fa-hourglass-half"></i> 15-Minute Rule
-                            </div>
-                            <h5>Rule 2: Post-US Pit Open Hits (7:00 PM Winter / 6:00 PM Summer)</h5>
-                            <p><strong>Action: ENFORCE 15-MIN CONFIRMATION.</strong> 80% of all circuit events occur around the US Pit Open as NYMEX/COMEX opens (7:00 PM IST Winter / 6:00 PM IST Summer). Never knife-catch immediately. Wait for the 15-minute candle close to confirm if the limit barrier holds.</p>
-                        </div>
-
-                        <div class="strategy-box">
-                            <div class="strategy-box-badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">
-                                <i class="fa-solid fa-triangle-exclamation"></i> 66.7% Extension Risk
-                            </div>
-                            <h5>Rule 3: Silver Asymmetric Downside</h5>
-                            <p><strong>Action: NEVER BUY FALLING SILVER WITHOUT CONFIRMATION.</strong> Silver exhibits a 66.7% downward extension rate when testing lower circuits at 6 PM. Ride the breakdown into expanded slabs or wait for a strong rejection candle.</p>
-                        </div>
-
-                        <div class="strategy-box">
-                            <div class="strategy-box-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">
-                                <i class="fa-solid fa-calendar-day"></i> Friday & Exit Rules
-                            </div>
-                            <h5>Rule 4: Friday Volatility & 11:15 PM Exit</h5>
-                            <p><strong>Action: SQUARE OFF BY 11:15 PM IST.</strong> Friday post-6 PM swings average ±1.06% (highest weekly volatility; downsize 25%). Always exit all intraday positions before MCX settlement to avoid overnight risk.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Educational Explainer Guide -->
-                <div class="circuit-explainer-card">
-                    <h4><i class="fa-solid fa-circle-question" style="color: #60a5fa;"></i> How MCX Daily Price Limits (DPL) & Circuit Bands Work</h4>
-                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">MCX contracts are bounded by daily limits designed to curb artificial manipulation and panic flash-crashes. These limits are calculated daily strictly from the contract's <strong>Previous Daily Settlement Price (DSP)</strong>.</p>
-                    
-                    <div class="circuit-explainer-grid">
-                        <div class="explainer-box">
-                            <h5>1. Initial Slab (Base Filter)</h5>
-                            <p>Trading begins each morning bound by an initial price band (typically <strong>3% for Gold</strong>, <strong>4% for Silver, Crude & Copper</strong>, and <strong>6% for Natural Gas</strong>). Orders beyond this band are rejected by the RMS.</p>
-                        </div>
-                        <div class="explainer-box">
-                            <h5>2. 15-Min Cooling-Off Period</h5>
-                            <p>If the market experiences sudden extreme volatility and touches the initial slab, the exchange activates a <strong>15-minute cooling-off period</strong> or automatic relaxation step to absorb news.</p>
-                        </div>
-                        <div class="explainer-box">
-                            <h5>3. Enhanced Slab & International Parity</h5>
-                            <p>Post cooling-off, the limit automatically expands to the enhanced slab (up to <strong>6% - 9%</strong>). For internationally linked energy/metals, additional 3% steps can be relaxed to match COMEX/NYMEX global parity.</p>
-                        </div>
-                    </div>
-                </div>
-                </div>
-
-                <!-- 2. Live Market Prices Section -->
-                <div id="hub-section-prices" style="display: none;">
+                <!-- Live Market Prices Section -->
+                <div id="hub-section-prices" style="display: block;">
 <div class="dashboard-header">
                     <h2>Live Market Prices</h2>
                     <p>Auto-synced every 5 minutes from the cloud.</p>
@@ -1472,14 +1129,16 @@
                 if (!h) h = (localStorage.getItem('active_clean_hash') || '').trim().toLowerCase();
                 let tid = localStorage.getItem('active_tab_id') || '';
                 if (h) {
-                    if (['circuits', 'prices', 'alerts', 'history', 'hub', 'all', 'circuit', 'circuits-tab', 'live-circuits', 'dashboard', 'dashboard-tab', 'alerts-tab'].includes(h)) tid = 'market-hub-tab';
-                    else if (['trade', 'investing', 'advisory', 'signals', 'advisory-signals', 'commodities', 'stocks', 'papertrading', 'paper-trading', 'trade-tab'].includes(h)) tid = 'trade-tab';
+                    if (['prices', 'alerts', 'hub', 'all', 'dashboard', 'dashboard-tab', 'alerts-tab'].includes(h)) tid = 'market-hub-tab';
+                    else if (['circuits', 'history', 'circuits-tab', 'live-circuits', 'circuit', 'trading', 'trading-tab', 'advisory', 'signals', 'advisory-signals', 'commodities'].includes(h)) tid = 'trading-tab';
+                    else if (['trade', 'investing', 'stocks', 'papertrading', 'paper-trading', 'trade-tab'].includes(h)) tid = 'investing-tab';
                     else if (['nifty', 'crossover', 'goldencross', 'oversold', 'nifty-tab'].includes(h)) tid = 'nifty-tab';
                     else if (['copilot', 'chat', 'copilot-tab', 'ai'].includes(h)) tid = 'copilot-tab';
                     else if (['admin', 'account', 'admin-tab'].includes(h)) tid = 'admin-tab';
                     else if (['subscribe', 'subscribe-tab', 'home'].includes(h)) tid = 'subscribe-tab';
                 }
-                if (!tid && !h) tid = 'market-hub-tab';
+                if (tid === 'circuits-tab' || h === 'circuits' || h === 'history') tid = 'trading-tab';
+                if (!tid && !h) tid = 'trading-tab';
                 if (tid) {
                     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                     document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
@@ -1748,63 +1407,49 @@ function syncMarketDataWithCircuits() {
 }
 window.syncMarketDataWithCircuits = syncMarketDataWithCircuits;
 
-let activeMarketHubSubView = 'circuits';
+let activeMarketHubSubView = 'prices';
 
 function switchMarketHubSubView(subview, updateUrl = true) {
+    if (subview === 'circuits') subview = 'prices';
     activeMarketHubSubView = subview;
     try {
         localStorage.setItem('subview_market_hub', subview);
         if (updateUrl) {
-            let h = subview;
-            if (subview === 'circuits') {
-                const cSub = localStorage.getItem('subview_circuits') || 'live';
-                h = (cSub === 'history') ? 'history' : 'circuits';
-            }
-            localStorage.setItem('active_clean_hash', h);
+            localStorage.setItem('active_clean_hash', subview);
             localStorage.setItem('active_tab_id', 'market-hub-tab');
             if (window.history && window.history.replaceState) {
-                window.history.replaceState(null, null, '#' + h);
+                window.history.replaceState(null, null, '#' + subview);
             }
         }
     } catch(e) {}
 
-    const secCircuits = document.getElementById('hub-section-circuits');
     const secPrices = document.getElementById('hub-section-prices');
     const secAlerts = document.getElementById('hub-section-alerts');
 
-    const btnCircuits = document.getElementById('btn-hub-circuits');
     const btnPrices = document.getElementById('btn-hub-prices');
     const btnAlerts = document.getElementById('btn-hub-alerts');
     const btnAll = document.getElementById('btn-hub-all');
 
-    [btnCircuits, btnPrices, btnAlerts, btnAll].forEach(b => { if (b) b.classList.remove('active'); });
+    [btnPrices, btnAlerts, btnAll].forEach(b => { if (b) b.classList.remove('active'); });
 
-    if (subview === 'circuits') {
-        if (secCircuits) secCircuits.style.display = 'block';
-        if (secPrices) secPrices.style.display = 'none';
-        if (secAlerts) secAlerts.style.display = 'none';
-        if (btnCircuits) btnCircuits.classList.add('active');
-        if (typeof fetchCircuitsData === 'function') fetchCircuitsData();
-    } else if (subview === 'prices') {
-        if (secCircuits) secCircuits.style.display = 'none';
-        if (secPrices) secPrices.style.display = 'block';
-        if (secAlerts) secAlerts.style.display = 'none';
-        if (btnPrices) btnPrices.classList.add('active');
-        if (typeof renderMarketTable === 'function') renderMarketTable();
-    } else if (subview === 'alerts') {
-        if (secCircuits) secCircuits.style.display = 'none';
+    if (subview === 'alerts') {
         if (secPrices) secPrices.style.display = 'none';
         if (secAlerts) secAlerts.style.display = 'block';
         if (btnAlerts) btnAlerts.classList.add('active');
         if (typeof renderAlertTable === 'function') renderAlertTable();
     } else if (subview === 'all') {
-        if (secCircuits) secCircuits.style.display = 'block';
         if (secPrices) secPrices.style.display = 'block';
         if (secAlerts) secAlerts.style.display = 'block';
         if (btnAll) btnAll.classList.add('active');
         if (typeof fetchCircuitsData === 'function') fetchCircuitsData();
         if (typeof renderMarketTable === 'function') renderMarketTable();
         if (typeof renderAlertTable === 'function') renderAlertTable();
+    } else {
+        if (secPrices) secPrices.style.display = 'block';
+        if (secAlerts) secAlerts.style.display = 'none';
+        if (btnPrices) btnPrices.classList.add('active');
+        if (typeof fetchCircuitsData === 'function') fetchCircuitsData();
+        if (typeof renderMarketTable === 'function') renderMarketTable();
     }
 }
 window.switchMarketHubSubView = switchMarketHubSubView;
@@ -1837,9 +1482,8 @@ function switchTab(btn, targetId, updateUrl = true) {
     
     // Backward compatibility mapping for merged tabs
     if (targetId === 'circuits-tab') {
-        targetId = 'market-hub-tab';
-        btn = document.getElementById('market-hub-tab-btn') || btn;
-        switchMarketHubSubView('circuits', updateUrl);
+        targetId = 'trading-tab';
+        btn = document.getElementById('trading-tab-btn') || btn;
     } else if (targetId === 'dashboard-tab') {
         targetId = 'market-hub-tab';
         btn = document.getElementById('market-hub-tab-btn') || btn;
@@ -1876,13 +1520,8 @@ function switchTab(btn, targetId, updateUrl = true) {
         if (updateUrl) {
             let cleanHash = '';
             if (targetId === 'market-hub-tab') {
-                const sub = (typeof activeMarketHubSubView !== 'undefined' ? activeMarketHubSubView : localStorage.getItem('subview_market_hub')) || 'circuits';
-                if (sub === 'circuits') {
-                    const cSub = (typeof activeCircuitsSubView !== 'undefined' ? activeCircuitsSubView : localStorage.getItem('subview_circuits')) || 'live';
-                    cleanHash = cSub === 'history' ? 'history' : 'circuits';
-                } else {
-                    cleanHash = sub;
-                }
+                const sub = (typeof activeMarketHubSubView !== 'undefined' ? activeMarketHubSubView : localStorage.getItem('subview_market_hub')) || 'prices';
+                cleanHash = (sub === 'circuits') ? 'prices' : sub;
             } else if (targetId === 'investing-tab' || targetId === 'trade-tab') {
                 cleanHash = 'investing';
             } else if (targetId === 'trading-tab') {
@@ -1963,10 +1602,12 @@ function restoreActiveModule() {
             if (!hash) {
                 const storedTab = localStorage.getItem('active_tab_id');
                 if (storedTab === 'market-hub-tab') {
-                    const mSub = localStorage.getItem('subview_market_hub') || 'circuits';
-                    hash = (mSub === 'circuits' && localStorage.getItem('subview_circuits') === 'history') ? 'history' : mSub;
-                } else if (storedTab === 'trade-tab') {
-                    hash = localStorage.getItem('subview_trade') || 'investing';
+                    const mSub = localStorage.getItem('subview_market_hub') || 'prices';
+                    hash = (mSub === 'circuits') ? 'prices' : mSub;
+                } else if (storedTab === 'trading-tab') {
+                    hash = 'trading';
+                } else if (storedTab === 'trade-tab' || storedTab === 'investing-tab') {
+                    hash = 'investing';
                 } else if (storedTab === 'nifty-tab') {
                     hash = 'nifty';
                 } else if (storedTab === 'copilot-tab') {
@@ -1980,9 +1621,9 @@ function restoreActiveModule() {
         } catch(e) {}
     }
 
-    // Default: If no preference is saved, open Live Market & Circuits
-    if (!hash) {
-        hash = 'circuits';
+    // Default: If no preference is saved (or legacy circuit hash), open Trading Tracker (₹3L)
+    if (!hash || ['history', 'circuits-history', 'reversals', 'circuits', 'circuit', 'circuits-tab', 'live-circuits'].includes(hash)) {
+        hash = 'trading';
     }
 
     const hubBtn = document.getElementById('market-hub-tab-btn');
@@ -1993,15 +1634,7 @@ function restoreActiveModule() {
     const adminBtn = document.getElementById('admin-tab-btn') || document.querySelector('button[onclick*="admin-tab"]');
     const subscribeBtn = document.getElementById('subscribe-tab-btn') || document.querySelector('button[onclick*="subscribe-tab"]');
 
-    if (hash === 'history' || hash === 'circuits-history' || hash === 'reversals') {
-        if (hubBtn) switchTab(hubBtn, 'market-hub-tab', false);
-        switchMarketHubSubView('circuits', false);
-        switchCircuitsSubView('history', false);
-    } else if (hash === 'circuits' || hash === 'circuit' || hash === 'circuits-tab' || hash === 'live-circuits') {
-        if (hubBtn) switchTab(hubBtn, 'market-hub-tab', false);
-        switchMarketHubSubView('circuits', false);
-        switchCircuitsSubView('live', false);
-    } else if (hash === 'prices' || hash === 'price' || hash === 'dashboard' || hash === 'dashboard-tab' || hash === 'market' || hash === 'market-prices') {
+    if (hash === 'prices' || hash === 'price' || hash === 'dashboard' || hash === 'dashboard-tab' || hash === 'market' || hash === 'market-prices') {
         if (hubBtn) switchTab(hubBtn, 'market-hub-tab', false);
         switchMarketHubSubView('prices', false);
     } else if (hash === 'alerts' || hash === 'alert' || hash === 'alerts-tab' || hash === 'alert-zone') {
@@ -2027,8 +1660,7 @@ function restoreActiveModule() {
     } else if (hash === 'subscribe' || hash === 'subscribe-tab' || hash === 'home') {
         if (subscribeBtn) switchTab(subscribeBtn, 'subscribe-tab', false);
     } else {
-        if (hubBtn) switchTab(hubBtn, 'market-hub-tab', false);
-        switchMarketHubSubView('circuits', false);
+        if (tradingBtn) switchTab(tradingBtn, 'trading-tab', false);
     }
 }
 window.restoreActiveModule = restoreActiveModule;
