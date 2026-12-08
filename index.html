@@ -474,8 +474,13 @@
                         <div class="circuit-kpi-card">
                             <div class="circuit-kpi-header">
                                 <span>Available Cash & Margin</span>
-                                <div class="circuit-kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">
-                                    <i class="fa-solid fa-wallet"></i>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <button type="button" onclick="promptTransferTradingToInvesting()" title="Transfer available trading cash to Stock Investing" style="background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.35); color: #4ade80; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; cursor: pointer;">
+                                        <i class="fa-solid fa-arrow-right-arrow-left"></i> Transfer
+                                    </button>
+                                    <div class="circuit-kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">
+                                        <i class="fa-solid fa-wallet"></i>
+                                    </div>
                                 </div>
                             </div>
                             <div class="circuit-kpi-value" id="kpi-adv-cash" style="color: #60a5fa; font-size: 1.35rem;">₹3,00,000.00</div>
@@ -4673,9 +4678,10 @@ function renderPortfolio() {
     
     // Total Active Capital Invested in Stocks (All active holdings: automated SIP + manual purchases)
     const totalStockInvested = totalInvested;
+    const transferredFromTrading = Number(activeStkData?.summary?.transferred_from_trading_inr ?? activeStkData?.transferred_from_trading_inr ?? 0) + (parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0);
     
-    // Available Stock Cash: Starting cash + realized P&L minus total active capital deployed!
-    const availableMargin = Math.max(0, baseCash + totalRealizedPnl - totalStockInvested - pendingMarginLocked);
+    // Available Stock Cash: Starting cash + realized P&L + transfers from Trading minus total active capital deployed!
+    const availableMargin = Math.max(0, baseCash + totalRealizedPnl + transferredFromTrading - totalStockInvested - pendingMarginLocked);
     const usedMargin = totalStockInvested + pendingMarginLocked;
     const netWorth = availableMargin + currentPortfolioValue;
     const totalCombinedPl = totalPl + totalRealizedPnl;
@@ -7942,8 +7948,9 @@ function renderAdvisorySummaryCards() {
     const activeFuturesMarginVal = activeFuturesTrades.reduce((sum, t) => sum + getFuturesTradeMargin(t), 0);
     const futuresStartingCash = Math.max(300000.0, Number(summary.starting_cash_inr || 300000.0));
     const futuresRealizedPnl = allDatasetTrades.filter(t => !isIntradayStockTrade(t) && t.paper_trade?.status === 'CLOSED').reduce((sum, t) => sum + (Number(t.paper_trade?.pnl_inr) || 0), 0);
-    // Overall trade balance reflects starting capital + commodity PnL + intraday booked profits
-    const overallNetCash = futuresStartingCash + futuresRealizedPnl + intradayBookedProfit;
+    const transferredOutInr = Number(summary.transferred_to_investing_inr || 0) + (parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0);
+    // Overall trade balance reflects starting capital + commodity PnL + intraday booked profits - transfers to investing
+    const overallNetCash = futuresStartingCash + futuresRealizedPnl + intradayBookedProfit - transferredOutInr;
     const futuresUsedMargin = activeFuturesMarginVal || summary.used_margin_inr || 0;
     const futuresAvailMargin = Math.max(0, overallNetCash - futuresUsedMargin);
     const liveNetBalance = overallNetCash + unrealizedPnl;
@@ -7967,9 +7974,9 @@ function renderAdvisorySummaryCards() {
                 marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹60,000 (3 × ₹20k) | Slots: <strong>${activeStockTrades.length}/${intradayMaxSlots}</strong> | Flat 03:05 PM`;
             }
         } else {
-            const liveBalForSlots = Number(activeTrackerCache?.summary?.current_cash_inr ?? overallNetCash);
-            const futuresBonusSlots = Math.floor(Math.max(0, liveBalForSlots - futuresStartingCash) / 100000);
-            const dynamicMaxFuturesSlots = 2 + futuresBonusSlots;
+            const liveBalForSlots = Number(activeTrackerCache?.summary?.current_cash_inr ?? overallNetCash) - (parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0);
+            const dynamicMaxFuturesSlots = liveBalForSlots >= 500000 ? 4 : (liveBalForSlots >= 400000 ? 3 : 2);
+            const futuresBonusSlots = Math.max(0, dynamicMaxFuturesSlots - 2);
             const activeFuturesSlotsCount = activeFuturesTrades.length;
             const slotBadge = `Slots: <strong>${activeFuturesSlotsCount}/${dynamicMaxFuturesSlots}</strong>${futuresBonusSlots > 0 ? ` (+${futuresBonusSlots} Bonus)` : ''}`;
             if (intradayBookedProfit > 0) {
@@ -7997,6 +8004,29 @@ function renderAdvisorySummaryCards() {
     if (countActiveEl) countActiveEl.textContent = countActive;
     if (subnavBadgeEl) subnavBadgeEl.textContent = `${countCalled} Called Trades`;
 }
+function promptTransferTradingToInvesting() {
+    const cashEl = document.getElementById('kpi-adv-cash');
+    const rawText = cashEl ? cashEl.textContent.replace(/[₹,\s]/g, '') : '0';
+    const avail = Math.max(0, parseFloat(rawText) || 0);
+    if (avail <= 0) {
+        alert('No available trading cash to transfer right now.');
+        return;
+    }
+    const input = prompt(`Transfer available cash from Trading Margin to Stock Investing Cash:\nAvailable Trading Cash: ₹${avail.toLocaleString('en-IN', {minimumFractionDigits: 2})}\n\nEnter amount (₹):`, Math.floor(avail).toString());
+    if (input === null) return;
+    const amt = parseFloat(input);
+    if (isNaN(amt) || amt <= 0 || amt > avail) {
+        alert(`Please enter a valid amount between ₹1 and ₹${avail.toFixed(2)}.`);
+        return;
+    }
+    const prev = parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0;
+    localStorage.setItem('manual_trading_to_investing_inr', (prev + amt).toFixed(2));
+    if (typeof renderAdvisorySummaryCards === 'function') renderAdvisorySummaryCards();
+    if (typeof renderPortfolio === 'function') renderPortfolio();
+    alert(`Transferred ₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2})} from Trading Margin to Stock Investing Cash.`);
+}
+window.promptTransferTradingToInvesting = promptTransferTradingToInvesting;
+
 window.renderAdvisorySummaryCards = renderAdvisorySummaryCards;
 
 function filterAdvisoryTrades(filterType, btnEl) {
