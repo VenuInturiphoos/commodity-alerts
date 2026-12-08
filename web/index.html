@@ -1595,9 +1595,15 @@ function switchTab(btn, targetId, updateUrl = true) {
         if (typeof renderPortfolio === 'function') renderPortfolio();
         if (typeof loadStockInvestmentsTracker === 'function') loadStockInvestmentsTracker();
         if (typeof renderInvestHistory === 'function') renderInvestHistory();
+        if (typeof fetchPaperTradingData === 'function' && (!lastPaperSyncTime || (now - lastPaperSyncTime > 15000))) {
+            fetchPaperTradingData();
+        }
     }
     
     if (targetId === 'trading-tab') {
+        if (typeof fetchPaperTradingData === 'function' && (!lastPaperSyncTime || (now - lastPaperSyncTime > 15000))) {
+            fetchPaperTradingData();
+        }
         if (typeof fetchCircuitsData === 'function' && (!rawCircuitsData || rawCircuitsData.length === 0)) {
             fetchCircuitsData();
         }
@@ -4011,6 +4017,16 @@ let userBalance = 0;
 let userPortfolio = {};
 let activeTradeAsset = null;
 let pendingOrders = [];
+const CAPITAL_TRANSFER_SYMBOL = '__TRANSFER_TRADING_TO_INVESTING__';
+let cloudTradingToInvestingTransferInr = 0;
+let lastPaperSyncTime = 0;
+
+function getManualTradingToInvestingTransferInr() {
+    if (currentUser) {
+        return Number(cloudTradingToInvestingTransferInr || 0);
+    }
+    return parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0;
+}
 
 function loadGuestPaperTradingData() {
     if (currentUser) return;
@@ -4212,8 +4228,14 @@ async function fetchPaperTradingData(user) {
     }
     
     userPortfolio = {};
+    cloudTradingToInvestingTransferInr = 0;
+    lastPaperSyncTime = Date.now();
     if (txData && Array.isArray(txData)) {
         txData.forEach(tx => {
+            if (tx.symbol === CAPITAL_TRANSFER_SYMBOL) {
+                cloudTradingToInvestingTransferInr += (Number(tx.price || 0) * Number(tx.quantity || 1));
+                return;
+            }
             if (!userPortfolio[tx.symbol]) {
                 userPortfolio[tx.symbol] = { shares: 0, avgPrice: 0 };
             }
@@ -4299,9 +4321,36 @@ async function fetchPaperTradingData(user) {
             }
         });
     }
+    // One-time migration: if an earlier transfer was saved only in localStorage on this browser,
+    // push it to Supabase so all other logged-in devices immediately reflect it.
+    const legacyLocalTransfer = parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0;
+    if (legacyLocalTransfer > 0 && typeof supabaseClient !== 'undefined') {
+        if (cloudTradingToInvestingTransferInr <= 0) {
+            try {
+                const nowIso = new Date().toISOString();
+                const { error: migErr } = await supabaseClient.from('transactions').insert([{
+                    user_id: user.id,
+                    symbol: CAPITAL_TRANSFER_SYMBOL,
+                    transaction_type: 'BUY',
+                    quantity: 1,
+                    price: legacyLocalTransfer,
+                    timestamp: nowIso,
+                    created_at: nowIso
+                }]);
+                if (!migErr) {
+                    cloudTradingToInvestingTransferInr += legacyLocalTransfer;
+                    localStorage.removeItem('manual_trading_to_investing_inr');
+                }
+            } catch (e) {}
+        } else {
+            localStorage.removeItem('manual_trading_to_investing_inr');
+        }
+    }
+
     renderOrderHistory(userSupabaseTransactions);
     renderPendingOrders(pendingOrders);
     renderPortfolio();
+    if (typeof renderAdvisorySummaryCards === 'function') renderAdvisorySummaryCards();
     renderTradeMarket();
     
     // Show the subscriber section
@@ -4678,7 +4727,7 @@ function renderPortfolio() {
     
     // Total Active Capital Invested in Stocks (All active holdings: automated SIP + manual purchases)
     const totalStockInvested = totalInvested;
-    const transferredFromTrading = Number(activeStkData?.summary?.transferred_from_trading_inr ?? activeStkData?.transferred_from_trading_inr ?? 0) + (parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0);
+    const transferredFromTrading = Number(activeStkData?.summary?.transferred_from_trading_inr ?? activeStkData?.transferred_from_trading_inr ?? 0) + getManualTradingToInvestingTransferInr();
     
     // Available Stock Cash: Starting cash + realized P&L + transfers from Trading minus total active capital deployed!
     const availableMargin = Math.max(0, baseCash + totalRealizedPnl + transferredFromTrading - totalStockInvested - pendingMarginLocked);
@@ -5134,7 +5183,10 @@ function getAllTakenOrders(supabaseTxs = []) {
             const marketItem = (typeof marketData !== 'undefined' && Array.isArray(marketData))
                 ? marketData.find(m => m.symbol === tx.symbol)
                 : null;
-            const name = marketItem ? marketItem.name : tx.symbol;
+            const isTransferRow = (tx.symbol === CAPITAL_TRANSFER_SYMBOL);
+            const name = isTransferRow
+                ? 'Cash Transfer (Trading → Investing)'
+                : (marketItem ? marketItem.name : tx.symbol);
             const qty = Number(tx.quantity) || 1;
             const price = Number(tx.price) || 0;
 
@@ -5147,13 +5199,13 @@ function getAllTakenOrders(supabaseTxs = []) {
                 dayDisplay: dateInfo.dayDisplay,
                 monthDisplay: dateInfo.monthDisplay,
                 timeDisplay: dateInfo.timeDisplay,
-                symbol: tx.symbol,
+                symbol: isTransferRow ? 'CASH TRANSFER' : tx.symbol,
                 name: name,
-                type: (tx.transaction_type || 'BUY').toUpperCase(),
+                type: isTransferRow ? 'TRANSFER' : (tx.transaction_type || 'BUY').toUpperCase(),
                 qty: qty,
                 price: price,
                 totalValue: qty * price,
-                source: 'Paper Trading'
+                source: isTransferRow ? 'Capital Transfer' : 'Paper Trading'
             });
         }
     }
@@ -6282,9 +6334,11 @@ window.resetPaperTradingAccount = async function() {
 
     localStorage.removeItem('custom_stock_cash_balance');
     localStorage.removeItem('manual_stock_realized_pnl');
+    localStorage.removeItem('manual_trading_to_investing_inr');
     localStorage.removeItem('guest_stock_transactions');
     localStorage.removeItem('guest_user_portfolio');
     localStorage.removeItem('guest_user_balance');
+    cloudTradingToInvestingTransferInr = 0;
 
     if (currentUser) {
         try {
@@ -7948,7 +8002,7 @@ function renderAdvisorySummaryCards() {
     const activeFuturesMarginVal = activeFuturesTrades.reduce((sum, t) => sum + getFuturesTradeMargin(t), 0);
     const futuresStartingCash = Math.max(300000.0, Number(summary.starting_cash_inr || 300000.0));
     const futuresRealizedPnl = allDatasetTrades.filter(t => !isIntradayStockTrade(t) && t.paper_trade?.status === 'CLOSED').reduce((sum, t) => sum + (Number(t.paper_trade?.pnl_inr) || 0), 0);
-    const transferredOutInr = Number(summary.transferred_to_investing_inr || 0) + (parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0);
+    const transferredOutInr = Number(summary.transferred_to_investing_inr || 0) + getManualTradingToInvestingTransferInr();
     // Overall trade balance reflects starting capital + commodity PnL + intraday booked profits - transfers to investing
     const overallNetCash = futuresStartingCash + futuresRealizedPnl + intradayBookedProfit - transferredOutInr;
     const futuresUsedMargin = activeFuturesMarginVal || summary.used_margin_inr || 0;
@@ -7974,7 +8028,7 @@ function renderAdvisorySummaryCards() {
                 marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹60,000 (3 × ₹20k) | Slots: <strong>${activeStockTrades.length}/${intradayMaxSlots}</strong> | Flat 03:05 PM`;
             }
         } else {
-            const liveBalForSlots = Number(activeTrackerCache?.summary?.current_cash_inr ?? overallNetCash) - (parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0);
+            const liveBalForSlots = Number(activeTrackerCache?.summary?.current_cash_inr ?? overallNetCash) - getManualTradingToInvestingTransferInr();
             const dynamicMaxFuturesSlots = liveBalForSlots >= 500000 ? 4 : (liveBalForSlots >= 400000 ? 3 : 2);
             const futuresBonusSlots = Math.max(0, dynamicMaxFuturesSlots - 2);
             const activeFuturesSlotsCount = activeFuturesTrades.length;
@@ -8004,7 +8058,7 @@ function renderAdvisorySummaryCards() {
     if (countActiveEl) countActiveEl.textContent = countActive;
     if (subnavBadgeEl) subnavBadgeEl.textContent = `${countCalled} Called Trades`;
 }
-function promptTransferTradingToInvesting() {
+async function promptTransferTradingToInvesting() {
     const cashEl = document.getElementById('kpi-adv-cash');
     const rawText = cashEl ? cashEl.textContent.replace(/[₹,\s]/g, '') : '0';
     const avail = Math.max(0, parseFloat(rawText) || 0);
@@ -8019,11 +8073,38 @@ function promptTransferTradingToInvesting() {
         alert(`Please enter a valid amount between ₹1 and ₹${avail.toFixed(2)}.`);
         return;
     }
+
+    if (currentUser && typeof supabaseClient !== 'undefined') {
+        try {
+            const nowIso = new Date().toISOString();
+            const { error } = await supabaseClient.from('transactions').insert([{
+                user_id: currentUser.id,
+                symbol: CAPITAL_TRANSFER_SYMBOL,
+                transaction_type: 'BUY',
+                quantity: 1,
+                price: amt,
+                timestamp: nowIso,
+                created_at: nowIso
+            }]);
+            if (error) {
+                alert(`Failed to sync transfer to your account: ${error.message}`);
+                return;
+            }
+            localStorage.removeItem('manual_trading_to_investing_inr');
+            await fetchPaperTradingData(currentUser);
+            alert(`Transferred ₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2})} from Trading Margin to Stock Investing Cash (synced across all logged-in devices).`);
+            return;
+        } catch (err) {
+            alert(`Transfer sync failed: ${err.message}`);
+            return;
+        }
+    }
+
     const prev = parseFloat(localStorage.getItem('manual_trading_to_investing_inr')) || 0;
     localStorage.setItem('manual_trading_to_investing_inr', (prev + amt).toFixed(2));
     if (typeof renderAdvisorySummaryCards === 'function') renderAdvisorySummaryCards();
     if (typeof renderPortfolio === 'function') renderPortfolio();
-    alert(`Transferred ₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2})} from Trading Margin to Stock Investing Cash.`);
+    alert(`Transferred ₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2})} on this browser. Sign in under Account to sync transfers across devices.`);
 }
 window.promptTransferTradingToInvesting = promptTransferTradingToInvesting;
 
