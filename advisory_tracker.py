@@ -1459,94 +1459,97 @@ def save_tracker(tracker_data):
             eod['pnl_display'] = '₹0.00 (Protected)'
             eod['summary'] = '15-minute confirmation check elapsed without executed entry. 100% capital protected in cash.'
 
-        # Enforce ~₹1.5L Value Parity Whole Contract Lot Sizing for MCX Commodities
-        if t.get('symbol') == 'SILVERMIC' and (t.get('lot_size') == 2 or pt.get('quantity') == 2):
-            t['lot_size'] = 6
-            pt['quantity'] = 6
-            if pt.get('entry_price'):
-                pt['margin_required_inr'] = round(float(pt['entry_price']) * 6 * 0.15, 2)
-            if t.get('check_615', {}).get('action_taken'):
-                t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2 units', '6 units')
-
-        if t.get('symbol') == 'ZINCMINI' and (t.get('lot_size') == 2000 or pt.get('quantity') == 2000):
-            t['lot_size'] = 4000
-            pt['quantity'] = 4000
-            if pt.get('entry_price'):
-                pt['margin_required_inr'] = round(float(pt['entry_price']) * 4000 * 0.0945, 2)
-            if t.get('check_615', {}).get('action_taken'):
-                t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2000 units', '4000 units')
-
-        if t.get('symbol') == 'ALUMINI' and (t.get('lot_size') == 276 or pt.get('quantity') == 276):
-            t['lot_size'] = 1000
-            pt['quantity'] = 1000
-            if pt.get('entry_price') and pt.get('exit_price'):
-                pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
-                pnl = round(pts * 1000, 2)
-                pt['pnl_points'] = round(pts, 2)
-                pt['pnl_inr'] = pnl
-                eod['pnl_display'] = f"{'+' if pnl >= 0 else ''}₹{pnl:,.2f}"
-                eod['summary'] = f"11:30 PM IST session close exit. Entry: ₹{pt['entry_price']:,.2f} -> Exit: ₹{pt['exit_price']:,.2f} ({pts:+.2f} pts | {'+' if pnl >= 0 else ''}₹{pnl:,.2f}). Margin released."
-
-        if t.get('symbol') == 'NATURALGASM' and (t.get('lot_size') == 2000 or pt.get('quantity') == 2000):
-            t['lot_size'] = 3000
-            pt['quantity'] = 3000
-            if pt.get('entry_price') and pt.get('exit_price'):
-                pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
-                pnl = round(pts * 3000, 2)
-                pt['pnl_points'] = round(pts, 2)
-                pt['pnl_inr'] = pnl
-                pt['margin_required_inr'] = round(float(pt['entry_price']) * 3000 * 0.18, 2)
-                eod['pnl_display'] = f"{'+' if pnl >= 0 else ''}₹{pnl:,.2f}"
-                if 'Trailing Profit' in (eod.get('badge') or ''):
-                    eod['summary'] = f"Trailing Profit Stop Triggered 💰 (Exit ₹{pt['exit_price']:,.2f} | +35% Target Gains Secured) at {pt.get('exit_time', '08:32 PM IST')}. Entry: ₹{pt['entry_price']:,.2f} -> Exit: ₹{pt['exit_price']:,.2f} ({'+' if pnl >= 0 else ''}₹{pnl:,.2f})."
+        # Enforce ~₹1.5L Value Parity Whole Contract Lot Sizing strictly on legacy pre-Dec 2026 records
+        # (Never mutate dynamically sized Dec 2026+ positions already sized by check_margin_availability)
+        is_legacy_pre_dec2026 = bool(t_date and ('Nov 2026' in t_date or 'Oct 2026' in t_date))
+        if is_legacy_pre_dec2026:
+            if t.get('symbol') == 'SILVERMIC' and (t.get('lot_size') == 2 or pt.get('quantity') == 2):
+                t['lot_size'] = 6
+                pt['quantity'] = 6
+                if pt.get('entry_price'):
+                    pt['margin_required_inr'] = round(float(pt['entry_price']) * 6 * 0.15, 2)
                 if t.get('check_615', {}).get('action_taken'):
-                    t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2000 units', '3000 units')
+                    t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2 units', '6 units')
 
-        if t.get('symbol') == 'CRUDEOILM' and (t.get('lot_size') == 100 or pt.get('quantity') == 100):
-            t['lot_size'] = 50
-            pt['quantity'] = 50
-            if pt.get('entry_price'):
-                pt['margin_required_inr'] = round(float(pt['entry_price']) * 50 * 0.25, 2)
-            if t.get('check_615', {}).get('action_taken'):
-                t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('100 units', '50 units')
-            if pt.get('entry_price') and pt.get('exit_price'):
-                pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
-                pnl = round(pts * 50, 2)
-                pt['pnl_points'] = round(pts, 2)
-                pt['pnl_inr'] = pnl
+            if t.get('symbol') == 'ZINCMINI' and (t.get('lot_size') == 2000 or pt.get('quantity') == 2000):
+                t['lot_size'] = 4000
+                pt['quantity'] = 4000
+                if pt.get('entry_price'):
+                    pt['margin_required_inr'] = round(float(pt['entry_price']) * 4000 * 0.0945, 2)
+                if t.get('check_615', {}).get('action_taken'):
+                    t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2000 units', '4000 units')
 
-        if t.get('symbol') == 'GOLDM' and (t.get('lot_size') == 20 or pt.get('quantity') == 20):
-            t['lot_size'] = 10
-            pt['quantity'] = 10
-            if pt.get('entry_price'):
-                pt['margin_required_inr'] = round(float(pt['entry_price']) * 10 * 0.10, 2)
-            if t.get('check_615', {}).get('action_taken'):
-                t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('20 units', '10 units')
-            if pt.get('entry_price') and pt.get('exit_price'):
-                pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
-                gross_pnl = round(pts * 10, 2)
-                pt['pnl_points'] = round(pts, 2)
-                pt['gross_pnl_inr'] = gross_pnl
-                try:
-                    calc = DhanBrokerageCalculator()
-                    chg = calc.calculate_trade_charges(
-                        symbol='GOLDM',
-                        asset_type='COMMODITY_FUTURES',
-                        action=pt.get('action', 'SELL'),
-                        entry_price=float(pt['entry_price']),
-                        exit_price=float(pt['exit_price']),
-                        quantity=10
-                    )
-                    pt['charges'] = chg
-                    pt['net_pnl_inr'] = chg.get('net_pnl', gross_pnl)
-                    pt['pnl_inr'] = chg.get('net_pnl', gross_pnl)
-                    eod['gross_pnl_inr'] = gross_pnl
-                    eod['charges'] = chg
-                    eod['net_pnl_inr'] = chg.get('net_pnl', gross_pnl)
-                    eod['pnl_display'] = f"{'+' if chg['net_pnl'] >= 0 else ''}₹{chg['net_pnl']:,.2f}"
-                    eod['summary'] = f"Stop-Loss Triggered 🛑 (Exit ₹{pt['exit_price']:,.2f}) at {pt.get('exit_time', '09:06 PM IST')}. Entry: ₹{pt['entry_price']:,.2f} -> Exit: ₹{pt['exit_price']:,.2f} (Gross: {'+' if gross_pnl >= 0 else ''}₹{gross_pnl:,.2f} | Dhan: -₹{chg['total_charges']:,.2f} | Net: {'+' if chg['net_pnl'] >= 0 else ''}₹{chg['net_pnl']:,.2f})."
-                except Exception:
-                    pt['pnl_inr'] = gross_pnl
+            if t.get('symbol') == 'ALUMINI' and (t.get('lot_size') == 276 or pt.get('quantity') == 276):
+                t['lot_size'] = 1000
+                pt['quantity'] = 1000
+                if pt.get('entry_price') and pt.get('exit_price'):
+                    pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
+                    pnl = round(pts * 1000, 2)
+                    pt['pnl_points'] = round(pts, 2)
+                    pt['pnl_inr'] = pnl
+                    eod['pnl_display'] = f"{'+' if pnl >= 0 else ''}₹{pnl:,.2f}"
+                    eod['summary'] = f"11:30 PM IST session close exit. Entry: ₹{pt['entry_price']:,.2f} -> Exit: ₹{pt['exit_price']:,.2f} ({pts:+.2f} pts | {'+' if pnl >= 0 else ''}₹{pnl:,.2f}). Margin released."
+
+            if t.get('symbol') == 'NATURALGASM' and (t.get('lot_size') == 2000 or pt.get('quantity') == 2000):
+                t['lot_size'] = 3000
+                pt['quantity'] = 3000
+                if pt.get('entry_price') and pt.get('exit_price'):
+                    pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
+                    pnl = round(pts * 3000, 2)
+                    pt['pnl_points'] = round(pts, 2)
+                    pt['pnl_inr'] = pnl
+                    pt['margin_required_inr'] = round(float(pt['entry_price']) * 3000 * 0.18, 2)
+                    eod['pnl_display'] = f"{'+' if pnl >= 0 else ''}₹{pnl:,.2f}"
+                    if 'Trailing Profit' in (eod.get('badge') or ''):
+                        eod['summary'] = f"Trailing Profit Stop Triggered 💰 (Exit ₹{pt['exit_price']:,.2f} | +35% Target Gains Secured) at {pt.get('exit_time', '08:32 PM IST')}. Entry: ₹{pt['entry_price']:,.2f} -> Exit: ₹{pt['exit_price']:,.2f} ({'+' if pnl >= 0 else ''}₹{pnl:,.2f})."
+                    if t.get('check_615', {}).get('action_taken'):
+                        t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('2000 units', '3000 units')
+
+            if t.get('symbol') == 'CRUDEOILM' and (t.get('lot_size') == 100 or pt.get('quantity') == 100):
+                t['lot_size'] = 50
+                pt['quantity'] = 50
+                if pt.get('entry_price'):
+                    pt['margin_required_inr'] = round(float(pt['entry_price']) * 50 * 0.25, 2)
+                if t.get('check_615', {}).get('action_taken'):
+                    t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('100 units', '50 units')
+                if pt.get('entry_price') and pt.get('exit_price'):
+                    pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
+                    pnl = round(pts * 50, 2)
+                    pt['pnl_points'] = round(pts, 2)
+                    pt['pnl_inr'] = pnl
+
+            if t.get('symbol') == 'GOLDM' and (t.get('lot_size') == 20 or pt.get('quantity') == 20):
+                t['lot_size'] = 10
+                pt['quantity'] = 10
+                if pt.get('entry_price'):
+                    pt['margin_required_inr'] = round(float(pt['entry_price']) * 10 * 0.10, 2)
+                if t.get('check_615', {}).get('action_taken'):
+                    t['check_615']['action_taken'] = t['check_615']['action_taken'].replace('20 units', '10 units')
+                if pt.get('entry_price') and pt.get('exit_price'):
+                    pts = (pt['entry_price'] - pt['exit_price']) if pt.get('action') == 'SELL' else (pt['exit_price'] - pt['entry_price'])
+                    gross_pnl = round(pts * 10, 2)
+                    pt['pnl_points'] = round(pts, 2)
+                    pt['gross_pnl_inr'] = gross_pnl
+                    try:
+                        calc = DhanBrokerageCalculator()
+                        chg = calc.calculate_trade_charges(
+                            symbol='GOLDM',
+                            asset_type='COMMODITY_FUTURES',
+                            action=pt.get('action', 'SELL'),
+                            entry_price=float(pt['entry_price']),
+                            exit_price=float(pt['exit_price']),
+                            quantity=10
+                        )
+                        pt['charges'] = chg
+                        pt['net_pnl_inr'] = chg.get('net_pnl', gross_pnl)
+                        pt['pnl_inr'] = chg.get('net_pnl', gross_pnl)
+                        eod['gross_pnl_inr'] = gross_pnl
+                        eod['charges'] = chg
+                        eod['net_pnl_inr'] = chg.get('net_pnl', gross_pnl)
+                        eod['pnl_display'] = f"{'+' if chg['net_pnl'] >= 0 else ''}₹{chg['net_pnl']:,.2f}"
+                        eod['summary'] = f"Stop-Loss Triggered 🛑 (Exit ₹{pt['exit_price']:,.2f}) at {pt.get('exit_time', '09:06 PM IST')}. Entry: ₹{pt['entry_price']:,.2f} -> Exit: ₹{pt['exit_price']:,.2f} (Gross: {'+' if gross_pnl >= 0 else ''}₹{gross_pnl:,.2f} | Dhan: -₹{chg['total_charges']:,.2f} | Net: {'+' if chg['net_pnl'] >= 0 else ''}₹{chg['net_pnl']:,.2f})."
+                    except Exception:
+                        pt['pnl_inr'] = gross_pnl
 
         # 2. ACTIVE trades overdue past their trading session (safety net if EOD settlement missed them;
         # wait 5 minutes after MCX cutoff so exit_and_evaluate_eod_trades handles same-day settlement + email first)
@@ -5557,6 +5560,33 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
     _INTRADAY_5M_CTX_CACHE[symbol] = {'ts': now_ts, 'ctx': dict(ctx)}
     return ctx
 
+def evaluate_coil_day_trend(action, cur_p, day_h, day_l, chg_pct, adx=None, regime=None):
+    """Evaluates intraday day-trend alignment & dead-chop protection for Option A coils.
+
+    Also handles opening prints where day_h == day_l == cur_p so gap-up/down opens
+    (abs(chg_pct) >= 0.15%) are still classified as counter-trend if shorted/bought against.
+    """
+    session_mid = round((day_h + day_l) / 2.0, 2) if (day_h and day_l and day_h > day_l) else cur_p
+    chg = float(chg_pct or 0.0)
+    is_day_down = (cur_p < session_mid and chg < 0) or (cur_p <= session_mid and chg <= -0.15)
+    is_day_up = (cur_p > session_mid and chg > 0) or (cur_p >= session_mid and chg >= 0.15)
+    act = str(action or '').upper()
+    is_counter_trend = (act == 'BUY' and is_day_down) or (act == 'SELL' and is_day_up)
+    is_dead_chop = (
+        str(regime or '') == 'CHOP_CONSOLIDATION'
+        and adx is not None
+        and float(adx) < 18.0
+        and abs(chg) < 1.0
+    )
+    return {
+        'session_mid': session_mid,
+        'is_day_up': is_day_up,
+        'is_day_down': is_day_down,
+        'is_counter_trend': is_counter_trend,
+        'is_dead_chop': is_dead_chop,
+    }
+
+
 def evaluate_macro_reversal_override(action, cur_p, day_h, day_l, session_vwap, vol_ratio,
                                    rsi=None, dist_uc=None, dist_lc=None,
                                    now_dt=None, bar_vol_spike=None, event_clear=True):
@@ -6166,9 +6196,13 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 # ⚡ OPTION A: DIRECTIONAL FUTURES COIL EXPANSION & WYCKOFF SPRING TRIGGER
                 if pm_sig and pm_sig.action in ['BUY', 'SELL'] and pm_sig.status in ['PRE_MOVE_BUY_TRIGGER', 'PRE_MOVE_SELL_TRIGGER', 'PRE_MOVE_SPRING_BUY_TRIGGER', 'PRE_MOVE_UPTHRUST_SELL_TRIGGER']:
                     is_spring_setup = (pm_sig.wyckoff_spring or 'SPRING' in pm_sig.status or 'UPTHRUST' in pm_sig.status)
-                    session_mid = round((day_h + day_l) / 2.0, 2) if day_h > day_l else cur_p
-                    is_day_down = (cur_p < session_mid and chg_pct < 0)
-                    is_day_up = (cur_p > session_mid and chg_pct > 0)
+                    pre_reg = (item.get('market_regime') or {}).get('regime', '')
+                    trend_eval = evaluate_coil_day_trend(
+                        pm_sig.action, cur_p, day_h, day_l, chg_pct, adx=adx, regime=pre_reg
+                    )
+                    session_mid = trend_eval['session_mid']
+                    is_day_down = trend_eval['is_day_down']
+                    is_day_up = trend_eval['is_day_up']
 
                     # 👑 STRICT DAY-TREND MANDATE (Empirical 1-Year Backtest: 77.8% Win Rate on Silver):
                     # In commodity trading, the daily trend dominates. Volatility coils act as continuation rocket fuel.
@@ -6176,8 +6210,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     # When Day is UP: ONLY take BUY breakout / pullback setups unless a US-Session High-Volume Macro Reversal triggers.
                     macro_rev_used = False
                     macro_rev_note = None
-                    is_counter_trend = (pm_sig.action == 'BUY' and is_day_down) or (pm_sig.action == 'SELL' and is_day_up)
-                    if is_counter_trend:
+                    is_counter_trend = trend_eval['is_counter_trend']
+                    if trend_eval['is_dead_chop']:
+                        macro_aligned = False
+                        print(f"🛡️ Chop Guard: Blocked {pm_sig.action} coil for {sym} in dead CHOP_CONSOLIDATION (ADX {adx:.1f} < 18.0, Chg {chg_pct:+.2f}%).")
+                    elif is_counter_trend:
                         ev_ok = EventRiskGuard.check_event_risk(sym, now_dt).get('passed', True)
                         macro_aligned, macro_rev_note = evaluate_macro_reversal_override(
                             pm_sig.action, cur_p, day_h, day_l, session_vwap, vol_ratio, rsi=rsi,
@@ -6617,14 +6654,18 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 continue
 
             # Rigorous Profitability Verification Gate (Commodities):
-            # Must demonstrate statistical edge for pullbacks/reversals; breakouts confirmed by momentum
+            # Pullbacks/reversals require positive expectancy (+0.05R / >=40% WR);
+            # low-ADX (<22) breakouts/coils must at least avoid negative Monte Carlo expectancy (< 0.0R).
+            exp_r = float(sim_metrics.get('expected_r', 0.0) or 0.0)
+            win_rate = float(sim_metrics.get('resolved_win_rate', 0.0) or sim_metrics.get('resolved_win_rate_pct', 0.0) or 0.0)
+            p_tgt = float(sim_metrics.get('p_target_pct', 0.0) or 0.0)
             if not is_breakout:
-                exp_r = float(sim_metrics.get('expected_r', 0.0) or 0.0)
-                win_rate = float(sim_metrics.get('resolved_win_rate', 0.0) or sim_metrics.get('resolved_win_rate_pct', 0.0) or 0.0)
-                p_tgt = float(sim_metrics.get('p_target_pct', 0.0) or 0.0)
                 if exp_r < 0.05 or win_rate < 40.0 or p_tgt < 10.0:
                     print(f"🛡️ Profitability Gate Blocked {sym} {action}: Statistical replay shows low target hit probability (P_tgt: {p_tgt:.1f}%, Exp R: {exp_r:+.2f}R, Win Rate: {win_rate:.1f}%). Standing aside.")
                     continue
+            elif (adx is not None and float(adx) < 22.0) and exp_r < 0.0:
+                print(f"🛡️ Low-ADX Coil Profitability Gate Blocked {sym} {action}: ADX {float(adx):.1f} < 22.0 with negative Monte Carlo expectancy ({exp_r:+.2f}R). Standing aside.")
+                continue
 
             # Check Margin Availability for commodity trigger
             # If available balance < ₹1.5L target margin (e.g. 3rd slot deploying remaining ₹1L+ balance),
