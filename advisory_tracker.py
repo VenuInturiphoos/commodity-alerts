@@ -5563,13 +5563,17 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
 def evaluate_coil_day_trend(action, cur_p, day_h, day_l, chg_pct, adx=None, regime=None):
     """Evaluates intraday day-trend alignment & dead-chop protection for Option A coils.
 
-    Also handles opening prints where day_h == day_l == cur_p so gap-up/down opens
-    (abs(chg_pct) >= 0.15%) are still classified as counter-trend if shorted/bought against.
+    When an intraday range has formed (day_h > day_l), strict midpoint trend alignment
+    applies to all signals. At the exact 09:00 AM opening print (day_h == day_l), low-ADX
+    setups (adx < 22) are still blocked from fighting >= 0.15% gap opens, while strong-ADX
+    structural trends (e.g. ZINCMINI ADX 39.6, SILVERMIC ADX 55.2) are permitted.
     """
-    session_mid = round((day_h + day_l) / 2.0, 2) if (day_h and day_l and day_h > day_l) else cur_p
+    has_range = bool(day_h and day_l and day_h > day_l)
+    session_mid = round((day_h + day_l) / 2.0, 2) if has_range else cur_p
     chg = float(chg_pct or 0.0)
-    is_day_down = (cur_p < session_mid and chg < 0) or (cur_p <= session_mid and chg <= -0.15)
-    is_day_up = (cur_p > session_mid and chg > 0) or (cur_p >= session_mid and chg >= 0.15)
+    low_adx_open = (not has_range) and (adx is None or float(adx) < 22.0)
+    is_day_down = (cur_p < session_mid and chg < 0) or (low_adx_open and cur_p <= session_mid and chg <= -0.15)
+    is_day_up = (cur_p > session_mid and chg > 0) or (low_adx_open and cur_p >= session_mid and chg >= 0.15)
     act = str(action or '').upper()
     is_counter_trend = (act == 'BUY' and is_day_down) or (act == 'SELL' and is_day_up)
     is_dead_chop = (
