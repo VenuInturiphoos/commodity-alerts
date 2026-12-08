@@ -395,7 +395,7 @@
                             </div>
                             <h2 id="trading-subtab-title" style="margin: 0; font-size: 1.35rem; color: #f8fafc;">🎯 Futures Trading Tracker (Commodities & Stock Futures)</h2>
                             <p id="trading-subtab-desc" style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">
-                                Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹1,000 max risk per trade, max 2 concurrent positions, and ₹3,000 daily circuit breaker. Evening sessions synchronized with US market hours (MCX Close: 11:30 PM Summer EDT / 11:55 PM Winter EST).
+                                Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹15,000 max risk per trade, dynamic concurrent slots (+1 slot for every ₹1L capital increase above ₹3L), and ₹30,000 daily circuit breaker. Evening sessions synchronized with US market hours (MCX Close: 11:30 PM Summer EDT / 11:55 PM Winter EST).
                             </p>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
@@ -7967,10 +7967,15 @@ function renderAdvisorySummaryCards() {
                 marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹60,000 (3 × ₹20k) | Slots: <strong>${activeStockTrades.length}/${intradayMaxSlots}</strong> | Flat 03:05 PM`;
             }
         } else {
+            const liveBalForSlots = Number(activeTrackerCache?.summary?.current_cash_inr ?? overallNetCash);
+            const futuresBonusSlots = Math.floor(Math.max(0, liveBalForSlots - futuresStartingCash) / 100000);
+            const dynamicMaxFuturesSlots = 2 + futuresBonusSlots;
+            const activeFuturesSlotsCount = activeFuturesTrades.length;
+            const slotBadge = `Slots: <strong>${activeFuturesSlotsCount}/${dynamicMaxFuturesSlots}</strong>${futuresBonusSlots > 0 ? ` (+${futuresBonusSlots} Bonus)` : ''}`;
             if (intradayBookedProfit > 0) {
-                marginSubEl.innerHTML = `Used Margin: ₹${Number(futuresUsedMargin).toLocaleString('en-IN', {minimumFractionDigits: 0})} | Total Trade Balance: <strong>₹${liveNetBalance.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (incl. +₹${intradayBookedProfit.toFixed(0)} Intraday Profit)`;
+                marginSubEl.innerHTML = `Used: ₹${Number(futuresUsedMargin).toLocaleString('en-IN', {minimumFractionDigits: 0})} · ${slotBadge} | Balance: <strong>₹${liveNetBalance.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (incl. +₹${intradayBookedProfit.toFixed(0)} MIS)`;
             } else {
-                marginSubEl.innerHTML = `Used Margin: ₹${Number(futuresUsedMargin).toLocaleString('en-IN', {minimumFractionDigits: 0})} | Dedicated Pool: ₹${liveNetBalance.toLocaleString('en-IN', {minimumFractionDigits: 0})}`;
+                marginSubEl.innerHTML = `Used: ₹${Number(futuresUsedMargin).toLocaleString('en-IN', {minimumFractionDigits: 0})} · ${slotBadge} | Balance: <strong>₹${liveNetBalance.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong>`;
             }
         }
     }
