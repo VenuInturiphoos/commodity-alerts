@@ -404,6 +404,8 @@ MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit b
 MAX_CONCURRENT_COMMODITIES = 2             # Base 2 concurrent active commodity trades on ₹3.0L starting capital (2 x ~₹1.5L margin)
 MAX_CONCURRENT_STOCK_FUTURES = 2           # Base 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
 FUTURES_CAPITAL_SLOT_STEP_INR = 100000.0   # +1 additional futures slot unlocked for every ₹1,00,000 capital growth above initial ₹3.0L
+MAX_TRADING_CAPITAL_CAP_INR = 500000.0     # Maximum trading margin cap (₹5,00,000); excess auto-sweeps to Stock Investing
+MAX_CONCURRENT_FUTURES_CAP = 4             # Max concurrent futures trades per day at ₹5,00,000 cap (2 base + 2 bonus)
 MAX_CONCURRENT_EQUITIES = 3                # Focused strictly on top 3 best eligible intraday stocks (₹20,000 margin each within ₹60,000 pool)
 INTRADAY_PROFIT_SLOT_STEP_INR = 0.0        # Strictly capped at 3 top-conviction stocks (extra profit scales slot sizing instead of adding extra slots)
 MAX_CONCURRENT_TOTAL = 7                   # Base max concurrent active trades across portfolio (2 commodities + 2 stock futures + 3 intraday equities)
@@ -1217,8 +1219,9 @@ def get_cash_and_margin(tracker_data):
     intraday_pool = get_intraday_margin_pool(tracker_data)
     intraday_booked_profit = intraday_pool['booked_profit']
     
-    # Overall trade balance reflects starting cash + commodity P&L + booked intraday profits
-    current_cash = starting_cash + commodity_pnl + intraday_booked_profit
+    # Overall trade balance reflects starting cash + commodity P&L + booked intraday profits - transfers to investing
+    transferred_out = round(float(tracker_data.get('transferred_to_investing_inr', 0.0) or 0.0), 2)
+    current_cash = starting_cash + commodity_pnl + intraday_booked_profit - transferred_out
     
     # Used margin from all currently active trades (commodities + intraday equities)
     active_trades = [
@@ -1250,28 +1253,51 @@ def get_cash_and_margin(tracker_data):
         'available_cash': round(available_cash, 2),
         'net_worth': round(net_worth, 2),
         'commodity_realized_pnl': round(commodity_pnl, 2),
+        'transferred_to_investing': transferred_out,
         'intraday_pool': intraday_pool
     }
 
+def _slots_for_balance(balance_inr):
+    """Maps trading balance to concurrent futures slots: <4L -> 2, 4L..5L -> 3, >=5L -> 4."""
+    bal = float(balance_inr or 0.0)
+    if bal >= MAX_TRADING_CAPITAL_CAP_INR:
+        return MAX_CONCURRENT_FUTURES_CAP
+    if bal >= 400000.0:
+        return 3
+    return MAX_CONCURRENT_COMMODITIES
+
 def get_futures_margin_pool(tracker_data, extra_trades=None):
     """
-    Computes dynamic concurrent Futures slots from account capital growth:
-      - Base capacity on ₹3,00,000 initial capital: 2 Commodity Futures + 2 Stock Futures.
-      - For every ₹1,00,000 increase in net trading capital above starting_cash_inr
-        (e.g. >= ₹4,00,000 -> +1 slot, >= ₹5,00,000 -> +2 slots), unlocks an additional
-        futures slot so remaining cash/margin can be deployed.
+    Computes dynamic concurrent Futures slots from account capital:
+      - < ₹4,00,000 -> 2 parallel trades
+      - ₹4,00,000 to < ₹5,00,000 -> 3 parallel trades
+      - ₹5,00,000 (cap) -> 4 parallel trades
+    Locks start-of-day tier when >= ₹4L, and immediately reverts to 2 if balance drops < ₹4L.
     """
     eff_tracker = tracker_data
     if extra_trades:
         eff_tracker = {
             'starting_cash_inr': tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH),
+            'transferred_to_investing_inr': tracker_data.get('transferred_to_investing_inr', 0.0),
+            'day_slot_lock': tracker_data.get('day_slot_lock'),
             'trades': list(tracker_data.get('trades', [])) + list(extra_trades),
         }
     cash_info = get_cash_and_margin(eff_tracker)
     starting_cash = cash_info['starting_cash']
     current_cash = cash_info['current_cash']
     profit_above_base = max(0.0, current_cash - starting_cash)
-    bonus_slots = int(profit_above_base // FUTURES_CAPITAL_SLOT_STEP_INR) if FUTURES_CAPITAL_SLOT_STEP_INR > 0 else 0
+
+    today_str = datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d %b %Y')
+    lock = tracker_data.get('day_slot_lock') or {}
+    if current_cash < 400000.0:
+        max_slots = MAX_CONCURRENT_COMMODITIES
+    elif lock.get('date') == today_str and lock.get('max_slots'):
+        max_slots = min(MAX_CONCURRENT_FUTURES_CAP, max(MAX_CONCURRENT_COMMODITIES, int(lock['max_slots'])))
+    else:
+        max_slots = _slots_for_balance(current_cash)
+
+    bonus_slots = max(0, max_slots - MAX_CONCURRENT_COMMODITIES)
+    next_thresh = MAX_TRADING_CAPITAL_CAP_INR if max_slots >= 3 else 400000.0
     return {
         'starting_cash': starting_cash,
         'current_cash': current_cash,
@@ -1280,10 +1306,45 @@ def get_futures_margin_pool(tracker_data, extra_trades=None):
         'profit_above_base': round(profit_above_base, 2),
         'slot_step_inr': FUTURES_CAPITAL_SLOT_STEP_INR,
         'bonus_slots': bonus_slots,
-        'max_concurrent_commodities': MAX_CONCURRENT_COMMODITIES + bonus_slots,
-        'max_concurrent_stock_futures': MAX_CONCURRENT_STOCK_FUTURES + bonus_slots,
-        'next_slot_threshold_inr': round(starting_cash + (bonus_slots + 1) * FUTURES_CAPITAL_SLOT_STEP_INR, 2),
+        'max_concurrent_commodities': max_slots,
+        'max_concurrent_stock_futures': min(MAX_CONCURRENT_FUTURES_CAP, MAX_CONCURRENT_STOCK_FUTURES + bonus_slots),
+        'next_slot_threshold_inr': next_thresh,
+        'trading_capital_cap_inr': MAX_TRADING_CAPITAL_CAP_INR,
     }
+
+
+def transfer_trading_to_investing(amount_inr=None, reason="MANUAL_TRANSFER", tracker_data=None):
+    """
+    Transfers available cash from Trading Margin to Stock Investing cash pool.
+    If amount_inr is None, transfers all excess above ₹5,00,000 cap (if any).
+    """
+    own_save = tracker_data is None
+    if tracker_data is None:
+        tracker_data = load_tracker()
+    cash_info = get_cash_and_margin(tracker_data)
+    avail = cash_info['available_cash']
+    if amount_inr is None:
+        req_amt = max(0.0, round(cash_info['current_cash'] - MAX_TRADING_CAPITAL_CAP_INR, 2))
+    else:
+        req_amt = round(float(amount_inr or 0.0), 2)
+    amt = min(req_amt, avail)
+    if amt <= 0:
+        return False, 0.0, "Insufficient available trading cash to transfer."
+
+    prev_out = float(tracker_data.get('transferred_to_investing_inr', 0.0) or 0.0)
+    tracker_data['transferred_to_investing_inr'] = round(prev_out + amt, 2)
+    transfers = tracker_data.setdefault('capital_transfers', [])
+    transfers.append({
+        'timestamp_ist': datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d %b %Y, %I:%M %p IST'),
+        'amount_inr': amt,
+        'reason': reason,
+    })
+
+    import stock_investment_tracker
+    stock_investment_tracker.receive_capital_transfer(amt, reason=reason)
+    if own_save:
+        save_tracker(tracker_data)
+    return True, amt, f"Transferred ₹{amt:,.2f} from Trading Margin to Stock Investing."
 
 
 def check_margin_availability(tracker_data, sym, cur_p, lot_size, is_equity=False, sl=None, extra_trades=None):
@@ -1613,6 +1674,24 @@ def save_tracker(tracker_data):
     active_count = sum(1 for t in trades if t.get('paper_trade', {}).get('status') == 'ACTIVE')
     
     cash_info = get_cash_and_margin(tracker_data)
+    # Auto-sweep any available trading balance above ₹5,00,000 cap into Stock Investing
+    if cash_info['current_cash'] > MAX_TRADING_CAPITAL_CAP_INR and cash_info['available_cash'] > 0:
+        swept_ok, swept_amt, _ = transfer_trading_to_investing(
+            amount_inr=None, reason="AUTO_SWEEP_ABOVE_5L_CAP", tracker_data=tracker_data
+        )
+        if swept_ok and swept_amt > 0:
+            print(f"💸 [AUTO-SWEEP > ₹5L] Transferred ₹{swept_amt:,.2f} excess trading profit to Stock Investing.")
+            cash_info = get_cash_and_margin(tracker_data)
+
+    # Lock start-of-day futures slot tier (or revert to 2 if balance drops < ₹4L)
+    lock = tracker_data.get('day_slot_lock') or {}
+    if lock.get('date') != today_str:
+        tracker_data['day_slot_lock'] = {
+            'date': today_str,
+            'start_balance_inr': cash_info['current_cash'],
+            'max_slots': _slots_for_balance(cash_info['current_cash']),
+        }
+
     futures_pool_info = get_futures_margin_pool(tracker_data)
     archive_file = os.path.join(os.path.dirname(TRACKER_FILE), 'advisory_trades_history_archive.json')
     archive_trades = []
@@ -1662,6 +1741,8 @@ def save_tracker(tracker_data):
         'max_concurrent_stock_futures': futures_pool_info['max_concurrent_stock_futures'],
         'futures_slot_step_inr': futures_pool_info['slot_step_inr'],
         'next_futures_slot_threshold_inr': futures_pool_info['next_slot_threshold_inr'],
+        'trading_capital_cap_inr': MAX_TRADING_CAPITAL_CAP_INR,
+        'transferred_to_investing_inr': cash_info.get('transferred_to_investing', 0.0),
         'roi_pct_initial_capital': perf['combined']['roi_pct_initial_capital'],
         'futures_roi_pct': perf['futures']['roi_pct_initial_capital'],
         'intraday_roi_pct': perf['intraday']['roi_pct_initial_capital'],

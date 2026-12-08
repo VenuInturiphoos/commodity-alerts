@@ -70,9 +70,10 @@ def get_cash_and_holdings(tracker_data):
     active = [i for i in investments if i.get('status') == 'ACTIVE']
     closed = [i for i in investments if i.get('status') in ['CLOSED', 'TARGET_HIT', 'STOP_LOSS_HIT']]
 
-    # Realized P&L from closed stock trades
+    # Realized P&L from closed stock trades + capital transferred from Trading Margin
     realized_pnl = round(sum(i.get('pnl_inr', 0.0) for i in closed), 2)
-    current_cash = round(starting_cash + realized_pnl, 2)
+    transferred_in = round(float(tracker_data.get('transferred_from_trading_inr', 0.0) or 0.0), 2)
+    current_cash = round(starting_cash + realized_pnl + transferred_in, 2)
 
     # Active capital deployed in open stock holdings
     active_capital_invested = round(sum(i.get('invested_value', 0.0) for i in active), 2)
@@ -97,7 +98,8 @@ def get_cash_and_holdings(tracker_data):
         'net_worth_inr': net_worth,
         'unrealized_pnl_inr': unrealized_pnl,
         'realized_pnl_inr': realized_pnl,
-        'total_pnl_inr': total_pnl
+        'total_pnl_inr': total_pnl,
+        'transferred_from_trading_inr': transferred_in,
     }
 
 def load_stock_investments():
@@ -173,6 +175,7 @@ def save_stock_investments(data):
         'roi_pct_initial_capital': perf['roi_pct_initial_capital'],
         'last_1y_pnl_inr': perf['last_1y_pnl_inr'],
         'last_1y_roi_pct': perf['last_1y_roi_pct'],
+        'transferred_from_trading_inr': cash_stats['transferred_from_trading_inr'],
         'performance_metrics': perf,
     }
     data['last_updated'] = datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d %b %Y, %I:%M %p IST')
@@ -180,6 +183,24 @@ def save_stock_investments(data):
     os.makedirs(os.path.dirname(TRACKER_FILE), exist_ok=True)
     with open(TRACKER_FILE, 'w') as f:
         json.dump(data, f, indent=2)
+
+
+def receive_capital_transfer(amount_inr, reason="TRADING_SWEEP"):
+    """Credits capital transferred from Trading Margin into Stock Investing cash pool."""
+    amt = round(float(amount_inr or 0.0), 2)
+    if amt <= 0:
+        return False, 0.0
+    data = load_stock_investments()
+    prev = float(data.get('transferred_from_trading_inr', 0.0) or 0.0)
+    data['transferred_from_trading_inr'] = round(prev + amt, 2)
+    transfers = data.setdefault('capital_transfers', [])
+    transfers.append({
+        'timestamp_ist': datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d %b %Y, %I:%M %p IST'),
+        'amount_inr': amt,
+        'reason': reason,
+    })
+    save_stock_investments(data)
+    return True, data['transferred_from_trading_inr']
 
 def scan_and_execute_daily_stock_investment(force=False, test_date=None):
     """
