@@ -296,8 +296,29 @@ def scan_and_execute_daily_stock_investment(force=False, test_date=None):
         reverse=True
     )
 
-    # Always pick the #1 highest-upside candidate regardless of whether it is already held in the portfolio
-    chosen_stock = candidates[0]
+    # Pick the highest-upside candidate that also clears Pre-Trade Live News Risk Check
+    chosen_stock = None
+    chosen_news = None
+    try:
+        from trader_engine_bridge import EventRiskGuard
+    except ImportError:
+        EventRiskGuard = None
+
+    for cand in candidates:
+        if EventRiskGuard is not None:
+            chk = EventRiskGuard.check_event_risk(
+                cand.get('symbol', ''), action='BUY', fetch_live_news=True, company_name=cand.get('full_name') or cand.get('name')
+            )
+            if not chk.get('passed', True):
+                print(f"📰 Live News Guard Skipped Stock Delivery Pick {cand.get('name')}: {chk.get('reason')}")
+                continue
+            chosen_news = chk
+        chosen_stock = cand
+        break
+
+    if chosen_stock is None:
+        print("⚠️ All Golden Crossover candidates were flagged by breaking news risk. Skipping today's SIP pick.")
+        return None
     active_symbols = {i.get('symbol') for i in investments if i.get('status') == 'ACTIVE'}
     already_in_portfolio = chosen_stock.get('symbol') in active_symbols
 

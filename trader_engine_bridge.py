@@ -823,11 +823,13 @@ class EventRiskGuard:
     ]
 
     @classmethod
-    def check_event_risk(cls, symbol, current_dt_ist=None, headlines=None):
+    def check_event_risk(cls, symbol, current_dt_ist=None, headlines=None, action=None, fetch_live_news=False, company_name=None):
         """
-        Checks whether the symbol is in a high-impact catalyst blackout window.
+        Checks whether the symbol is in a high-impact catalyst blackout window OR
+        affected by recent breaking news headlines (positive, negative, or critical halt).
         Returns:
-            dict with 'passed', 'status', 'event_name', 'reason', 'blackout_window'
+            dict with 'passed', 'status', 'event_name', 'reason', 'blackout_window',
+            and optional 'news_impact', 'bull_hits', 'bear_hits', 'top_headlines'.
         """
         now_ist = current_dt_ist or datetime.now(pytz.timezone('Asia/Kolkata'))
         weekday = now_ist.weekday()
@@ -868,23 +870,61 @@ class EventRiskGuard:
                         "reason": f"Inventory/Macro Event Blackout: US Nonfarm Payrolls (NFP) active ({window_str}). Waiting for 08:35 AM ET candle settle before post-macro entries."
                     }
 
-        # 2. Breaking News Headline Keyword Risk Check
+        # 2. Breaking News Headline Risk & Directional Catalyst Check
         if headlines and isinstance(headlines, list):
             for item in headlines:
-                text = str(item).lower()
+                text = (item.get('title', '') if isinstance(item, dict) else str(item)).lower()
                 for kw in cls.BREAKING_NEWS_RISK_KEYWORDS:
                     if kw in text:
                         return {
                             "passed": False,
                             "status": "HEADLINE_RISK_HALT",
                             "event_name": "Breaking News Catalyst",
+                            "news_impact": "CRITICAL_HALT",
                             "reason": f"Breaking News Risk: Headline flagged critical catalyst '{kw.upper()}'. Standing aside."
                         }
+
+        if fetch_live_news or (headlines and isinstance(headlines, list)):
+            try:
+                import news_sentinel
+                cat = news_sentinel.evaluate_news_catalyst(
+                    symbol,
+                    action=action,
+                    headlines=headlines,
+                    fetch_live=bool(fetch_live_news),
+                    company_name=company_name,
+                )
+                if not cat.get('passed', True):
+                    return {
+                        "passed": False,
+                        "status": cat.get('status', 'COUNTER_NEWS_BLOCKED'),
+                        "event_name": "Breaking News Catalyst",
+                        "news_impact": cat.get('impact', 'NEGATIVE'),
+                        "bull_hits": cat.get('bull_hits', 0),
+                        "bear_hits": cat.get('bear_hits', 0),
+                        "top_headlines": cat.get('top_headlines', []),
+                        "matched_headlines": cat.get('matched_headlines', []),
+                        "reason": cat.get('reason', 'Negative/conflicting breaking news catalyst.'),
+                    }
+                return {
+                    "passed": True,
+                    "status": cat.get('status', 'CLEAR'),
+                    "event_name": "Live News Catalyst Check" if cat.get('headlines_checked', 0) > 0 else None,
+                    "news_impact": cat.get('impact', 'NEUTRAL'),
+                    "bull_hits": cat.get('bull_hits', 0),
+                    "bear_hits": cat.get('bear_hits', 0),
+                    "top_headlines": cat.get('top_headlines', []),
+                    "matched_headlines": cat.get('matched_headlines', []),
+                    "reason": cat.get('reason', 'No high-impact event risk active.'),
+                }
+            except Exception:
+                pass
 
         return {
             "passed": True,
             "status": "CLEAR",
             "event_name": None,
+            "news_impact": "NEUTRAL",
             "reason": "No high-impact event risk active."
         }
 

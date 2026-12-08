@@ -6671,6 +6671,16 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 print(f"🛡️ Low-ADX Coil Profitability Gate Blocked {sym} {action}: ADX {float(adx):.1f} < 22.0 with negative Monte Carlo expectancy ({exp_r:+.2f}R). Standing aside.")
                 continue
 
+            # Pre-Trade Live News & Catalyst Sentinel (Positive / Negative / Severe Risk Halt)
+            news_metrics = EventRiskGuard.check_event_risk(
+                contract_sym, now_dt, action=action, fetch_live_news=True, company_name=contract_name
+            )
+            if not news_metrics.get('passed'):
+                print(f"📰 Live News Guard Blocked {contract_sym} {action}: {news_metrics.get('reason')}")
+                continue
+            if news_metrics.get('status') == 'SUPPORTIVE_NEWS':
+                print(f"📰 Supportive News Tailwind for {contract_sym} {action}: {news_metrics.get('reason')}")
+
             # Check Margin Availability for commodity trigger
             # If available balance < ₹1.5L target margin (e.g. 3rd slot deploying remaining ₹1L+ balance),
             # downscale to affordable whole lots strictly within remaining available_cash!
@@ -6744,6 +6754,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     f"• <b>Signal</b>: <b>{action} {adaptive_lot} units @ ₹{cur_p:,.2f}</b>\n"
                     f"• <b>Setup</b>: {setup_name}\n"
                     f"• <b>Technical Rationale</b>: {rationale}\n"
+                    f"• <b>📰 Live News Check</b>: {news_metrics.get('reason', 'Clear')}\n"
                     f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                     f"• <b>Stop-Loss</b>: ₹{sl:,.2f} | <b>Target</b>: ₹{tgt:,.2f}\n"
                     f"• <b>Margin Status</b>: ⚠️ <b>Required: ₹{req_margin:,.2f} | Available Pool: ₹{avail_margin:,.2f}</b>\n"
@@ -6779,6 +6790,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 "regime": regime_info,
                 "time_machine": sim_metrics,
                 "risk_check": risk_metrics,
+                "news_check": news_metrics,
                 "suggestion_6pm": {
                     "status": "REALTIME_TRIGGER",
                     "action_text": f"{action} @ ₹{cur_p:,.2f}",
@@ -6850,6 +6862,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     f"• <b>Signal</b>: <b>{action} {adaptive_lot} units @ ₹{cur_p:,.2f}</b>\n"
                     f"• <b>Setup</b>: {setup_name}\n"
                     f"• <b>Technical Rationale</b>: {rationale}\n"
+                    f"• <b>📰 Live News Check</b>: {news_metrics.get('reason', 'Clear')}\n"
                     f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                     f"• <b>Stop-Loss</b>: {f'₹{sl:,.2f}' if sl is not None else 'Dynamic SL'} (Ultra-tight Coil Boundary Invalidation Stop)\n"
                     f"• <b>Target 1 (Breakeven Trail)</b>: {t1_display} (1.5R to 2.0R)\n"
@@ -6868,6 +6881,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     f"• <b>Signal</b>: <b>{action} {adaptive_lot} units @ ₹{cur_p:,.2f}</b>\n"
                     f"• <b>Setup</b>: {setup_name}\n"
                     f"• <b>Technical Rationale</b>: {rationale}\n"
+                    f"• <b>📰 Live News Check</b>: {news_metrics.get('reason', 'Clear')}\n"
                     f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                     f"• <b>Stop-Loss</b>: ₹{sl:,.2f} (Dynamic Volatility Risk Cap)\n"
                     f"• <b>Target</b>: ₹{tgt:,.2f} (Asymmetric Upside)\n"
@@ -7423,6 +7437,17 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                 can_enter_futures = False
                                                 continue
 
+                                        # Pre-Trade Live News & Catalyst Sentinel for Stock Future
+                                        fut_news = EventRiskGuard.check_event_risk(
+                                            clean_sym, now_dt, action=eq_action, fetch_live_news=True, company_name=sfc['name']
+                                        )
+                                        if not fut_news.get('passed'):
+                                            print(f"📰 Live News Guard Blocked Stock Future {fut_sym} {eq_action}: {fut_news.get('reason')}")
+                                            can_enter_futures = False
+                                            continue
+                                        if fut_news.get('status') == 'SUPPORTIVE_NEWS':
+                                            print(f"📰 Supportive News Tailwind for {fut_sym} {eq_action}: {fut_news.get('reason')}")
+
                                         trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{clean_sym}FUT"
                                         if not any(t.get('id') == trade_id for t in (trades + new_trades)):
                                             has_margin, req_margin, avail_margin, fut_lot = check_margin_availability(
@@ -7532,6 +7557,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                 "risk_check": risk_metrics,
                                                 "orb_check": orb_metrics,
                                                 "event_check": event_metrics,
+                                                "news_check": fut_news,
                                                 "pullback_check": pullback_eval,
                                                 "suggestion_6pm": {
                                                     "status": "REALTIME_TRIGGER",
@@ -7589,6 +7615,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                                 f"• <b>Action</b>: <b>{eq_action} 1 Lot ({fut_lot} units) @ ₹{fut_entry_p:,.2f}</b>\n"
                                                 f"• <b>Technical Setup</b>: {eq_setup}\n"
                                                 f"• <b>Technical Rationale</b>: {eq_rationale}\n"
+                                                f"• <b>📰 Live News Check</b>: {fut_news.get('reason', 'Clear')}\n"
                                                 f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                                                 f"• <b>Stop-Loss</b>: <b>₹{fut_sl:,.2f}</b> (Max loss strictly ₹{round(fut_risk_per_share * fut_lot, 2):,.2f} <= ₹{MAX_LOSS_PER_TRADE_INR:,.0f})\n"
                                                 f"• <b>Target (2.0R)</b>: <b>₹{fut_tgt:,.2f}</b>\n"
@@ -7692,6 +7719,16 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                 print(f"🤖 TradingAgents AI Guard Vetoed Intraday Stock {clean_sym} {eq_action}: {ta_check.get('reason')}")
                                 continue
 
+                        # Pre-Trade Live News & Catalyst Sentinel for Intraday Equity
+                        eq_news = EventRiskGuard.check_event_risk(
+                            clean_sym, now_dt, action=eq_action, fetch_live_news=True, company_name=name
+                        )
+                        if not eq_news.get('passed'):
+                            print(f"📰 Live News Guard Blocked Intraday Stock {clean_sym} {eq_action}: {eq_news.get('reason')}")
+                            continue
+                        if eq_news.get('status') == 'SUPPORTIVE_NEWS':
+                            print(f"📰 Supportive News Tailwind for {clean_sym} {eq_action}: {eq_news.get('reason')}")
+
                         entry_obj = {
                             "id": trade_id,
                             "date": today_str,
@@ -7711,6 +7748,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             "risk_check": risk_metrics,
                             "orb_check": orb_metrics,
                             "event_check": event_metrics,
+                            "news_check": eq_news,
                             "pullback_check": pullback_eval,
                             "suggestion_6pm": {
                                 "status": "REALTIME_TRIGGER",
@@ -7769,6 +7807,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             f"• <b>Signal</b>: <b>{eq_action} {eq_shares} shares @ ₹{cur_p:,.2f}</b>\n"
                             f"• <b>Setup</b>: {eq_setup}\n"
                             f"• <b>Technical Rationale</b>: {eq_rationale}\n"
+                            f"• <b>📰 Live News Check</b>: {eq_news.get('reason', 'Clear')}\n"
                             f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                             f"• <b>Stop-Loss</b>: <b>₹{eq_sl:,.2f}</b> (Risk at stop: ₹{round(risk_per_share * eq_shares, 2):,.2f})\n"
                             f"• <b>Target (2.0R)</b>: <b>₹{eq_tgt:,.2f}</b>\n"
