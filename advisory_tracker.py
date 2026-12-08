@@ -5533,16 +5533,16 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
                     orb_l = min(b[3] for b in orb_bars)
                     vol_sum = sum(b[5] for b in bars)
                     vwap = (sum(((b[2] + b[3] + b[4]) / 3.0) * b[5] for b in bars) / vol_sum) if vol_sum > 0 else ctx['vwap']
-                    if bars[-1][5] > 0:
-                        prev_vols = [b[5] for b in bars[:-1] if b[5] > 0]
-                        avg_pv = (sum(prev_vols) / len(prev_vols)) if prev_vols else 0.0
-                        spike = round((bars[-1][5] / avg_pv), 2) if avg_pv > 0 else 1.0
-                    elif len(bars) >= 5:
-                        prev_vols = [b[5] for b in bars[:-2] if b[5] > 0]
-                        avg_pv = (sum(prev_vols) / len(prev_vols)) if prev_vols else 0.0
-                        spike = round((bars[-2][5] / avg_pv), 2) if avg_pv > 0 else 1.0
-                    else:
-                        spike = 1.0
+                    # Avoid false <0.2x spikes early inside an incomplete 5m bar by checking last completed bar too
+                    prev_vols_done = [b[5] for b in bars[:-2] if b[5] > 0] if len(bars) >= 5 else []
+                    avg_pv_done = (sum(prev_vols_done) / len(prev_vols_done)) if prev_vols_done else 0.0
+                    completed_spike = round((bars[-2][5] / avg_pv_done), 2) if (len(bars) >= 5 and avg_pv_done > 0) else 0.0
+
+                    prev_vols = [b[5] for b in bars[:-1] if b[5] > 0]
+                    avg_pv = (sum(prev_vols) / len(prev_vols)) if prev_vols else 0.0
+                    forming_spike = round((bars[-1][5] / avg_pv), 2) if (bars[-1][5] > 0 and avg_pv > 0) else 0.0
+
+                    spike = max(forming_spike, completed_spike) if (forming_spike > 0 or completed_spike > 0) else 1.0
                     ctx.update({
                         'has_bars': True, 'open_p': open_b, 'day_h': day_h, 'day_l': day_l,
                         'orb_h': orb_h, 'orb_l': orb_l,
