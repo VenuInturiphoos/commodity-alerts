@@ -355,7 +355,7 @@ class PreTradeRiskEngine:
         is_target_fut = ('-FUT' in symbol)
         is_target_eq = (symbol.endswith('.NS') or symbol.endswith('.BO')) and not is_target_fut
         if is_target_fut:
-            max_limit = 2
+            max_limit = int(max_active_positions) if (max_active_positions and int(max_active_positions) >= 2) else 2
             active_positions = sum(
                 1 for t in existing_trades
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and '-FUT' in str(t.get('symbol', ''))
@@ -367,7 +367,7 @@ class PreTradeRiskEngine:
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', '')))
             )
         else: # Commodity
-            max_limit = 2
+            max_limit = int(max_active_positions) if (max_active_positions and int(max_active_positions) >= 2) else 2
             active_positions = sum(
                 1 for t in existing_trades
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and t.get('asset_type') not in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', ''))

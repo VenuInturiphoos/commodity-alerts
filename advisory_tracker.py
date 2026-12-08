@@ -401,11 +401,12 @@ MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK
 MAX_EQUITY_POSITION_INR = MAX_INTRADAY_STOCK_POSITION_INR # Backward compatibility alias
 MAX_INTRADAY_STOCK_RISK_INR = 3000.0       # Full portfolio risk ceiling - no arbitrary micro-cap restriction per user instruction
 MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit breaker
-MAX_CONCURRENT_COMMODITIES = 2             # Allows 2 concurrent active commodity trades (2 x ~₹1.5L margin = ₹3.0L total portfolio capacity)
-MAX_CONCURRENT_STOCK_FUTURES = 2           # Allows 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
+MAX_CONCURRENT_COMMODITIES = 2             # Base 2 concurrent active commodity trades on ₹3.0L starting capital (2 x ~₹1.5L margin)
+MAX_CONCURRENT_STOCK_FUTURES = 2           # Base 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
+FUTURES_CAPITAL_SLOT_STEP_INR = 100000.0   # +1 additional futures slot unlocked for every ₹1,00,000 capital growth above initial ₹3.0L
 MAX_CONCURRENT_EQUITIES = 3                # Focused strictly on top 3 best eligible intraday stocks (₹20,000 margin each within ₹60,000 pool)
 INTRADAY_PROFIT_SLOT_STEP_INR = 0.0        # Strictly capped at 3 top-conviction stocks (extra profit scales slot sizing instead of adding extra slots)
-MAX_CONCURRENT_TOTAL = 7                   # Max concurrent active trades across portfolio (2 commodities + 2 stock futures + 3 intraday equities)
+MAX_CONCURRENT_TOTAL = 7                   # Base max concurrent active trades across portfolio (2 commodities + 2 stock futures + 3 intraday equities)
 MAX_TRADES_PER_SYMBOL_DAY = 2              # Max 2 trades per symbol per day to prevent over-trading
 COOLDOWN_MINUTES_BETWEEN_TRADES = 120      # Strict 120-min (2 hours) spacing between trades on the same symbol
 INTRADAY_STAGNATION_MINUTES = 210.0        # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
@@ -1252,7 +1253,40 @@ def get_cash_and_margin(tracker_data):
         'intraday_pool': intraday_pool
     }
 
-def check_margin_availability(tracker_data, sym, cur_p, lot_size, is_equity=False, sl=None):
+def get_futures_margin_pool(tracker_data, extra_trades=None):
+    """
+    Computes dynamic concurrent Futures slots from account capital growth:
+      - Base capacity on ₹3,00,000 initial capital: 2 Commodity Futures + 2 Stock Futures.
+      - For every ₹1,00,000 increase in net trading capital above starting_cash_inr
+        (e.g. >= ₹4,00,000 -> +1 slot, >= ₹5,00,000 -> +2 slots), unlocks an additional
+        futures slot so remaining cash/margin can be deployed.
+    """
+    eff_tracker = tracker_data
+    if extra_trades:
+        eff_tracker = {
+            'starting_cash_inr': tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH),
+            'trades': list(tracker_data.get('trades', [])) + list(extra_trades),
+        }
+    cash_info = get_cash_and_margin(eff_tracker)
+    starting_cash = cash_info['starting_cash']
+    current_cash = cash_info['current_cash']
+    profit_above_base = max(0.0, current_cash - starting_cash)
+    bonus_slots = int(profit_above_base // FUTURES_CAPITAL_SLOT_STEP_INR) if FUTURES_CAPITAL_SLOT_STEP_INR > 0 else 0
+    return {
+        'starting_cash': starting_cash,
+        'current_cash': current_cash,
+        'used_margin': cash_info['used_margin'],
+        'available_cash': cash_info['available_cash'],
+        'profit_above_base': round(profit_above_base, 2),
+        'slot_step_inr': FUTURES_CAPITAL_SLOT_STEP_INR,
+        'bonus_slots': bonus_slots,
+        'max_concurrent_commodities': MAX_CONCURRENT_COMMODITIES + bonus_slots,
+        'max_concurrent_stock_futures': MAX_CONCURRENT_STOCK_FUTURES + bonus_slots,
+        'next_slot_threshold_inr': round(starting_cash + (bonus_slots + 1) * FUTURES_CAPITAL_SLOT_STEP_INR, 2),
+    }
+
+
+def check_margin_availability(tracker_data, sym, cur_p, lot_size, is_equity=False, sl=None, extra_trades=None):
     """
     Checks if there is sufficient margin balance available to execute the trade.
     If the requested lot size requires more margin than available (e.g. ~₹1.5L target),
@@ -1284,7 +1318,13 @@ def check_margin_availability(tracker_data, sym, cur_p, lot_size, is_equity=Fals
             return False, req, stock_avail, 0
 
     else:
-        cash_info = get_cash_and_margin(tracker_data)
+        eff_tracker = tracker_data
+        if extra_trades:
+            eff_tracker = {
+                'starting_cash_inr': tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH),
+                'trades': list(tracker_data.get('trades', [])) + list(extra_trades),
+            }
+        cash_info = get_cash_and_margin(eff_tracker)
         avail = cash_info['available_cash']
         
         base_sym = sym.replace('MIC', '').replace('MINI', '').replace('INI', '').replace('M', '').replace('TEN', '')
@@ -1573,6 +1613,7 @@ def save_tracker(tracker_data):
     active_count = sum(1 for t in trades if t.get('paper_trade', {}).get('status') == 'ACTIVE')
     
     cash_info = get_cash_and_margin(tracker_data)
+    futures_pool_info = get_futures_margin_pool(tracker_data)
     archive_file = os.path.join(os.path.dirname(TRACKER_FILE), 'advisory_trades_history_archive.json')
     archive_trades = []
     if os.path.exists(archive_file):
@@ -1616,6 +1657,11 @@ def save_tracker(tracker_data):
         'used_margin_inr': cash_info['used_margin'],
         'available_cash_inr': cash_info['available_cash'],
         'net_worth_inr': cash_info['net_worth'],
+        'futures_bonus_slots': futures_pool_info['bonus_slots'],
+        'max_concurrent_commodities': futures_pool_info['max_concurrent_commodities'],
+        'max_concurrent_stock_futures': futures_pool_info['max_concurrent_stock_futures'],
+        'futures_slot_step_inr': futures_pool_info['slot_step_inr'],
+        'next_futures_slot_threshold_inr': futures_pool_info['next_slot_threshold_inr'],
         'roi_pct_initial_capital': perf['combined']['roi_pct_initial_capital'],
         'futures_roi_pct': perf['futures']['roi_pct_initial_capital'],
         'intraday_roi_pct': perf['intraday']['roi_pct_initial_capital'],
@@ -5585,11 +5631,14 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
         and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] and not str(t.get('symbol', '')).endswith('-FUT'))
     ]
     intraday_pool_info = get_intraday_margin_pool(tracker)
+    futures_pool_info = get_futures_margin_pool(tracker)
+    dynamic_max_commodities = futures_pool_info['max_concurrent_commodities']
+    dynamic_max_stock_futures = futures_pool_info['max_concurrent_stock_futures']
     dynamic_max_equities = intraday_pool_info['max_concurrent_equities']
-    dynamic_max_total = MAX_CONCURRENT_TOTAL + intraday_pool_info['bonus_slots']
+    dynamic_max_total = MAX_CONCURRENT_TOTAL + intraday_pool_info['bonus_slots'] + (2 * futures_pool_info['bonus_slots'])
     total_active = len(active_commodity_trades) + len(active_stock_futures) + len(active_equity_trades)
-    if (len(active_commodity_trades) >= MAX_CONCURRENT_COMMODITIES and 
-        len(active_stock_futures) >= MAX_CONCURRENT_STOCK_FUTURES and 
+    if (len(active_commodity_trades) >= dynamic_max_commodities and 
+        len(active_stock_futures) >= dynamic_max_stock_futures and 
         len(active_equity_trades) >= dynamic_max_equities):
         return False
     if total_active >= dynamic_max_total:
@@ -5614,7 +5663,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     is_mcx_opening_stabilizing = (now_dt.hour == 9 and now_dt.minute == 0 and now_dt.second < 15)
     commodities = (
         circuits_res.get('commodities', [])
-        if (not is_mcx_opening_stabilizing and len(active_commodity_trades) < MAX_CONCURRENT_COMMODITIES)
+        if (not is_mcx_opening_stabilizing and len(active_commodity_trades) < dynamic_max_commodities)
         else []
     )
     commodities_map = {c.get('symbol'): c for c in commodities if c.get('symbol')}
@@ -5651,8 +5700,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             sector_counts[sec] = sector_counts.get(sec, 0) + 1
 
     for item in commodities:
-        # Check if we already reached max concurrent futures positions during this pass
-        if len(active_commodity_trades) + sum(1 for t in new_trades if (t.get('asset_type') in ['FUTURES', 'COMMODITY'] or t.get('symbol') in LOT_SIZES)) >= MAX_CONCURRENT_COMMODITIES:
+        # Check if we already reached dynamic max concurrent commodity futures slots during this pass
+        if len(active_commodity_trades) + sum(1 for t in new_trades if (t.get('asset_type') in ['FUTURES', 'COMMODITY'] or t.get('symbol') in LOT_SIZES)) >= dynamic_max_commodities:
             break
 
         sym = item.get('symbol')
@@ -6443,7 +6492,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 max_loss_per_trade_inr=MAX_LOSS_PER_TRADE_INR, max_daily_loss_inr=MAX_DAILY_LOSS_INR,
                 day_h=day_h, day_l=day_l, ema20=ema20, atr=atr_val,
                 ema50=ema50, vwap=session_vwap, chg_pct=chg_pct, rsi=rsi,
-                is_reversal=is_reversal, is_breakout=is_breakout
+                is_reversal=is_reversal, is_breakout=is_breakout,
+                max_active_positions=dynamic_max_commodities
             )
             if not risk_metrics.get('passed'):
                 print(f"🛡️ Pre-Trade Risk Engine Blocked {contract_sym} {action}: {risk_metrics.get('reason')}")
@@ -6489,8 +6539,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     continue
 
             # Check Margin Availability for commodity trigger
-            # If available balance < ₹1.5L target margin, downscale to affordable whole lots instead of skipping
-            has_margin, req_margin, avail_margin, adaptive_lot = check_margin_availability(tracker, contract_sym, cur_p, adaptive_lot, is_equity=False, sl=sl)
+            # If available balance < ₹1.5L target margin (e.g. 3rd slot deploying remaining ₹1L+ balance),
+            # downscale to affordable whole lots strictly within remaining available_cash!
+            has_margin, req_margin, avail_margin, adaptive_lot = check_margin_availability(
+                tracker, contract_sym, cur_p, adaptive_lot, is_equity=False, sl=sl, extra_trades=new_trades
+            )
             if not has_margin:
                 entry_obj = {
                     "id": trade_id,
@@ -6668,7 +6721,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     f"• <b>Stop-Loss</b>: {f'₹{sl:,.2f}' if sl is not None else 'Dynamic SL'} (Ultra-tight Coil Boundary Invalidation Stop)\n"
                     f"• <b>Target 1 (Breakeven Trail)</b>: {t1_display} (1.5R to 2.0R)\n"
                     f"• <b>Target 2 (Runner)</b>: {t2_display}\n"
-                    f"• <b>Capital Sizing</b>: ₹1,50,000 Margin Allocated (Split into 2 concurrent trades on ₹3 Lakhs capital)\n"
+                    f"• <b>Capital Sizing</b>: ₹{req_margin:,.0f} Margin Allocated ({adaptive_lot} units | {dynamic_max_commodities} dynamic futures slots on ₹{futures_pool_info['current_cash']:,.0f} balance)\n"
                     f"• <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n"
                     f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                 )
@@ -6706,7 +6759,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     cur_stock_futures_positions = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
 
     can_scan_equities = (cur_equity_positions < dynamic_max_equities)
-    can_scan_futures = (cur_stock_futures_positions < MAX_CONCURRENT_STOCK_FUTURES)
+    can_scan_futures = (cur_stock_futures_positions < dynamic_max_stock_futures)
 
     if ENABLE_EQUITY_DERIVATIVES_SCANNER and is_equity_window and (can_scan_equities or can_scan_futures):
         # Auto-refresh Nifty 100 scanner JSON if missing or older than 90 seconds during live NSE hours
@@ -6827,11 +6880,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 cur_active_stock_futures = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
                 cur_active_equity = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
 
-                can_enter_futures = (cur_active_stock_futures < MAX_CONCURRENT_STOCK_FUTURES)
+                can_enter_futures = (cur_active_stock_futures < dynamic_max_stock_futures)
                 can_enter_equity = (cur_active_equity < dynamic_max_equities)
 
                 if not can_enter_futures and not can_enter_equity:
-                    print(f"🛡️ Intraday Slots Guard: All {dynamic_max_equities} intraday equity slots & {MAX_CONCURRENT_STOCK_FUTURES} futures slots are currently filled ({cur_active_equity} active stocks). Standing aside.")
+                    print(f"🛡️ Intraday Slots Guard: All {dynamic_max_equities} intraday equity slots & {dynamic_max_stock_futures} futures slots are currently filled ({cur_active_equity} active stocks). Standing aside.")
                     break
 
                 sym = s.get('symbol', '')
@@ -7214,7 +7267,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                 risk_metrics = PreTradeRiskEngine.check_risk(
                                     fut_sym, eq_action, fut_entry_p, fut_sl, fut_tgt, fut_lot, all_existing,
                                     max_loss_per_trade_inr=MAX_LOSS_PER_TRADE_INR,
-                                    max_daily_loss_inr=MAX_DAILY_LOSS_INR
+                                    max_daily_loss_inr=MAX_DAILY_LOSS_INR,
+                                    max_active_positions=dynamic_max_stock_futures
                                 )
                                 if risk_metrics.get('passed'):
                                     # Monte Carlo Time Machine simulation (3,000 replays)
@@ -7238,7 +7292,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
 
                                         trade_id = f"ADV-{today_str.replace(' ', '')}-{now_dt.strftime('%H%M')}-{clean_sym}FUT"
                                         if not any(t.get('id') == trade_id for t in (trades + new_trades)):
-                                            has_margin, req_margin, avail_margin, fut_lot = check_margin_availability(tracker, fut_sym, fut_entry_p, fut_lot, is_equity=False, sl=fut_sl)
+                                            has_margin, req_margin, avail_margin, fut_lot = check_margin_availability(
+                                                tracker, fut_sym, fut_entry_p, fut_lot, is_equity=False, sl=fut_sl, extra_trades=new_trades
+                                            )
                                             if not has_margin:
                                                 entry_obj = {
                                                     "id": trade_id,
