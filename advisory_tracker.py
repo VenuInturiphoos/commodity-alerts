@@ -5152,47 +5152,60 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             pt['pnl_inr'] = round(pts_mtm * lot_size, 2)
             updated_any = True
 
-        # 3. Check Event Risk Guard on Active Positions (Tighten Stop to Breakeven before Inventory Release)
-        if trade_status == 'ACTIVE' and not is_cash_equity:
-            event_check = EventRiskGuard.check_event_risk(sym, now_dt)
-            if not event_check.get('passed') and event_check.get('status') == 'EVENT_BLACKOUT':
-                if not pt.get('event_protection_active'):
-                    pt['event_protection_active'] = True
-                    if action == 'BUY' and cur_p > entry_p and (stop_loss is None or stop_loss < entry_p):
+        # 3. Check Event Risk Guard on Active Positions (Tighten Stop to Breakeven or Defensive Cap ahead of US Macro / Inventory Releases)
+        if trade_status == 'ACTIVE' and not is_cash_equity and not pt.get('event_protection_active'):
+            shield_eval = EventRiskGuard.evaluate_active_position_shield(
+                sym, now_dt, fetch_live_news=(not is_equity), company_name=trade.get('name')
+            )
+            if shield_eval.get('shield_active'):
+                pt['event_protection_active'] = True
+                candidate_shield_sl = None
+                shield_action_desc = None
+                in_profit_now = (action == 'BUY' and cur_p > entry_p) or (action == 'SELL' and cur_p < entry_p)
+                if in_profit_now:
+                    candidate_shield_sl = entry_p
+                    shield_action_desc = f"Stop-Loss tightened to <b>Breakeven (₹{entry_p:,.2f})</b>"
+                elif shield_eval.get('status') == 'IMMINENT_MACRO_SHIELD' and stop_loss is not None:
+                    # Ahead of FOMC/CPI/NFP near 18:00 IST, compress remaining adverse stop risk to <=40% of initial SL distance
+                    init_sl_base = float(pt.get('initial_stop_loss') or stop_loss)
+                    init_sl_dist = abs(init_sl_base - entry_p)
+                    min_buf = max(round(cur_p * 0.0012, 2), round(init_sl_dist * 0.10, 2))
+                    if action == 'BUY':
+                        defensive_sl = round(min(cur_p - min_buf, entry_p - (0.40 * init_sl_dist)), 2)
+                        if defensive_sl > float(stop_loss):
+                            candidate_shield_sl = defensive_sl
+                    elif action == 'SELL':
+                        defensive_sl = round(max(cur_p + min_buf, entry_p + (0.40 * init_sl_dist)), 2)
+                        if defensive_sl < float(stop_loss):
+                            candidate_shield_sl = defensive_sl
+                    if candidate_shield_sl is not None:
+                        shield_action_desc = f"Stop-Loss compressed defensively from ₹{float(stop_loss):,.2f} to <b>₹{candidate_shield_sl:,.2f}</b> (40% risk cap)"
+
+                if candidate_shield_sl is not None:
+                    already_better = (action == 'BUY' and stop_loss is not None and float(stop_loss) >= candidate_shield_sl) or \
+                                     (action == 'SELL' and stop_loss is not None and float(stop_loss) <= candidate_shield_sl)
+                    if not already_better:
                         pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
-                        if stop_loss is not None and abs(entry_p - float(stop_loss)) >= 0.01:
+                        if stop_loss is not None and abs(candidate_shield_sl - float(stop_loss)) >= 0.01:
                             pt['previous_sl'] = round(float(stop_loss), 2)
-                        pt['stop_loss'] = entry_p
-                        stop_loss = entry_p
+                        pt['stop_loss'] = candidate_shield_sl
+                        stop_loss = candidate_shield_sl
+                        if in_profit_now:
+                            pt['trailing_sl_active'] = True
+                        pt['sl_updated_epoch'] = now_dt.timestamp()
                         updated_any = True
-                        subject = f"📰 [EVENT RISK PROTECTION] {trade['name']} Stop Tightened to Breakeven Ahead of Inventory Release"
+                        evt_name = shield_eval.get('event_name') or 'Macro Catalyst'
+                        evt_win = shield_eval.get('window') or 'Active Catalyst Window'
+                        hl_note = f"<br>• <b>Headline</b>: <i>{shield_eval.get('headline')}</i>" if shield_eval.get('headline') else ""
+                        subject = f"📰 [EVENT RISK PROTECTION] {trade['name']} Stop Shielded Ahead of {evt_name}"
                         body = (
                             f"📰 <b>EVENT RISK PROTECTION ACTIVATED</b>\n"
                             f"📅 <i>{today_str}, {now_time_str}</i>\n"
                             f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
                             f"• <b>Asset</b>: {trade['name']} ({sym})\n"
-                            f"• <b>Event</b>: <b>{event_check.get('event_name')}</b> ({event_check.get('blackout_window')})\n"
-                            f"• <b>Protective Action</b>: Stop-Loss tightened to <b>Breakeven (₹{entry_p:,.2f})</b>\n\n"
-                            f"Capital is shielded from inventory spread expansion & spikes!\n\n"
-                            f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
-                        )
-                        alerts_to_send.append({'subject': subject, 'body': body})
-                    elif action == 'SELL' and cur_p < entry_p and (stop_loss is None or stop_loss > entry_p):
-                        pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
-                        if stop_loss is not None and abs(entry_p - float(stop_loss)) >= 0.01:
-                            pt['previous_sl'] = round(float(stop_loss), 2)
-                        pt['stop_loss'] = entry_p
-                        stop_loss = entry_p
-                        updated_any = True
-                        subject = f"📰 [EVENT RISK PROTECTION] {trade['name']} Stop Tightened to Breakeven Ahead of Inventory Release"
-                        body = (
-                            f"📰 <b>EVENT RISK PROTECTION ACTIVATED</b>\n"
-                            f"📅 <i>{today_str}, {now_time_str}</i>\n"
-                            f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
-                            f"• <b>Asset</b>: {trade['name']} ({sym})\n"
-                            f"• <b>Event</b>: <b>{event_check.get('event_name')}</b> ({event_check.get('blackout_window')})\n"
-                            f"• <b>Protective Action</b>: Stop-Loss tightened to <b>Breakeven (₹{entry_p:,.2f})</b>\n\n"
-                            f"Capital is shielded from inventory spread expansion & spikes!\n\n"
+                            f"• <b>Event</b>: <b>{evt_name}</b> ({evt_win}){hl_note}\n"
+                            f"• <b>Protective Action</b>: {shield_action_desc}\n\n"
+                            f"Capital is shielded from US macro & inventory spike volatility!\n\n"
                             f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                         )
                         alerts_to_send.append({'subject': subject, 'body': body})

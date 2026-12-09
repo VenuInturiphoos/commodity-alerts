@@ -1,0 +1,180 @@
+import unittest
+from datetime import datetime
+import pytz
+
+import news_sentinel
+from trader_engine_bridge import EventRiskGuard
+
+
+class TestNewsSentinel(unittest.TestCase):
+    def test_commodity_counter_news_blocks_sell_and_supports_buy(self):
+        bullish_headlines = [
+            {"title": "Natural gas futures surge 5% as sudden Arctic freeze boosts heating demand", "age_hours": 1.0},
+            {"title": "US LNG export feedgas hits record high amid tight supply", "age_hours": 2.0},
+        ]
+        # Counter-news SELL should be BLOCKED
+        sell_res = news_sentinel.evaluate_news_catalyst("NATURALGASM", action="SELL", headlines=bullish_headlines)
+        self.assertFalse(sell_res["passed"])
+        self.assertEqual(sell_res["status"], "COUNTER_NEWS_BLOCKED")
+        self.assertEqual(sell_res["impact"], "NEGATIVE")
+        self.assertEqual(sell_res["bull_hits"], 2)
+
+        # Same headlines are POSITIVE tailwind for BUY
+        buy_res = news_sentinel.evaluate_news_catalyst("NATURALGASM", action="BUY", headlines=bullish_headlines)
+        self.assertTrue(buy_res["passed"])
+        self.assertEqual(buy_res["status"], "SUPPORTIVE_NEWS")
+        self.assertEqual(buy_res["impact"], "POSITIVE")
+
+    def test_equity_negative_news_blocks_buy_and_severe_halt_stops_both(self):
+        bearish_eq = [
+            {"title": "XYZ Ltd Q3 profit falls 35% as margin pressure deepens", "age_hours": 1.5},
+            {"title": "Brokerage downgrades XYZ stock and cuts target price by 20%", "age_hours": 3.0},
+        ]
+        res_buy = news_sentinel.evaluate_news_catalyst("RELIANCE.NS", action="BUY", headlines=bearish_eq)
+        self.assertFalse(res_buy["passed"])
+        self.assertEqual(res_buy["status"], "COUNTER_NEWS_BLOCKED")
+
+        # Severe fraud/halt stops BOTH BUY and SELL through EventRiskGuard
+        halt_news = [{"title": "Exchange orders trading halt on ABC following SEBI ban and fraud probe", "age_hours": 0.5}]
+        ist = pytz.timezone("Asia/Kolkata")
+        dt_ok = ist.localize(datetime(2026, 12, 8, 11, 0))
+        g_buy = EventRiskGuard.check_event_risk("RELIANCE-FUT", dt_ok, headlines=halt_news, action="BUY")
+        g_sell = EventRiskGuard.check_event_risk("RELIANCE-FUT", dt_ok, headlines=halt_news, action="SELL")
+        self.assertFalse(g_buy["passed"])
+        self.assertFalse(g_sell["passed"])
+        self.assertEqual(g_buy["status"], "HEADLINE_RISK_HALT")
+
+    def test_event_risk_guard_passes_supportive_news_when_calendar_clear(self):
+        ist = pytz.timezone("Asia/Kolkata")
+        dt_tue = ist.localize(datetime(2026, 12, 8, 10, 0))
+        bear_natgas = [{"title": "Natural gas tumbles on warm weather forecast and storage build", "age_hours": 1.0}]
+        g = EventRiskGuard.check_event_risk("NATURALGASM", dt_tue, headlines=bear_natgas, action="SELL")
+        self.assertTrue(g["passed"])
+        self.assertEqual(g["status"], "SUPPORTIVE_NEWS")
+        self.assertEqual(g["news_impact"], "POSITIVE")
+
+    def test_imminent_fomc_cpi_headline_shields_active_positions_before_1800_ist(self):
+        import copy
+        import advisory_tracker as at
+
+        ist = pytz.timezone("Asia/Kolkata")
+        fomc_hl = [{"title": "Silver Price Forecast: XAG/USD steadies above 21-day SMA ahead of Fed rate verdict", "age_hours": 1.0}]
+        cpi_hl = [{"title": "US CPI inflation data tonight puts gold and metals on edge", "age_hours": 0.5}]
+
+        # 1. Before 17:00 IST (11:00 IST), normal morning price discovery stays un-choked
+        dt_1100 = ist.localize(datetime(2026, 12, 9, 11, 0))
+        res_early = EventRiskGuard.evaluate_active_position_shield("SILVERMIC", dt_1100, headlines=fomc_hl)
+        self.assertFalse(res_early["shield_active"])
+        self.assertEqual(res_early["event_name"], "US Fed FOMC Rate Decision")
+
+        # 2. Between 17:00 and 18:00 IST (17:45 IST), FOMC & CPI headlines activate Pre-US Pit Shield
+        dt_1745 = ist.localize(datetime(2026, 12, 9, 17, 45))
+        res_fomc = EventRiskGuard.evaluate_active_position_shield("SILVERMIC", dt_1745, headlines=fomc_hl)
+        self.assertTrue(res_fomc["shield_active"])
+        self.assertEqual(res_fomc["status"], "IMMINENT_MACRO_SHIELD")
+        self.assertEqual(res_fomc["event_name"], "US Fed FOMC Rate Decision")
+
+        res_cpi = EventRiskGuard.evaluate_active_position_shield("ZINCMINI", dt_1745, headlines=cpi_hl)
+        self.assertTrue(res_cpi["shield_active"])
+        self.assertEqual(res_cpi["event_name"], "US CPI Inflation Release")
+
+        # 3. End-to-end exit monitor shields both a profitable SILVERMIC short (to breakeven)
+        #    and a slightly offside ZINCMINI short (to 40% SL risk cap) before 18:00 IST
+        silver_trade = {
+            "id": "ADV-09Dec2026-0900-SILVERMIC",
+            "date": "09 Dec 2026",
+            "symbol": "SILVERMIC",
+            "name": "Silver Micro",
+            "lot_size": 6,
+            "holding_type": "INTRADAY",
+            "suggestion_6pm": {"reference_price": 159500.0, "stop_loss": 161750.0, "target": 155450.0},
+            "paper_trade": {
+                "action": "SELL", "quantity": 6, "entry_price": 159500.0,
+                "stop_loss": 161750.0, "initial_stop_loss": 161750.0, "target": 155450.0,
+                "peak_high": 161163.0, "trough_low": 159250.0, "status": "ACTIVE",
+            },
+            "eod_outcome": {"outcome": "PENDING", "badge": "Active", "summary": "Active"},
+        }
+        zinc_trade = {
+            "id": "ADV-09Dec2026-0901-ZINCMINI",
+            "date": "09 Dec 2026",
+            "symbol": "ZINCMINI",
+            "name": "Zinc Mini",
+            "lot_size": 4000,
+            "holding_type": "INTRADAY",
+            "suggestion_6pm": {"reference_price": 350.90, "stop_loss": 353.90, "target": 345.36},
+            "paper_trade": {
+                "action": "SELL", "quantity": 4000, "entry_price": 350.90,
+                "stop_loss": 353.90, "initial_stop_loss": 353.90, "target": 345.36,
+                "peak_high": 351.30, "trough_low": 349.50, "status": "ACTIVE",
+            },
+            "eod_outcome": {"outcome": "PENDING", "badge": "Active", "summary": "Active"},
+        }
+        circuits_1745 = {
+            "commodities": [
+                {"symbol": "SILVERMIC", "current_price": 159425.0, "day_high": 161163.0, "day_low": 159250.0, "open_price": 159500.0, "volume": 12000, "quote_source": "TRADINGVIEW_MCX", "is_synthetic_fallback": False},
+                {"symbol": "ZINCMINI", "current_price": 351.25, "day_high": 351.30, "day_low": 349.50, "open_price": 350.75, "volume": 3500, "quote_source": "TRADINGVIEW_MCX", "is_synthetic_fallback": False},
+            ]
+        }
+
+        class _FakeChecker:
+            angel_active = False
+            def generate_circuits_data(self):
+                return circuits_1745
+
+        class _FakeDT(at.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return dt_1745 if tz is None else dt_1745.astimezone(tz)
+
+        class _DummyAlerter:
+            def __init__(self):
+                self.sent = []
+            def send_alerts(self, items):
+                self.sent.extend(items or [])
+                return True, items or []
+            def send_alert(self, s, b):
+                self.sent.append((s, b))
+                return True
+
+        orig_load, orig_save, orig_auth, orig_dt, orig_auto, orig_shield = (
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price,
+            at.datetime, at.is_autopilot_enabled, at.EventRiskGuard.evaluate_active_position_shield
+        )
+        try:
+            state = {"trades": [copy.deepcopy(silver_trade), copy.deepcopy(zinc_trade)]}
+            alerter = _DummyAlerter()
+            at.load_tracker = lambda: state
+            at.save_tracker = lambda *a, **k: None
+            at.is_autopilot_enabled = lambda: False
+            at.datetime = _FakeDT
+            price_map = {"SILVERMIC": (159425.0, "MCX:SILVERMICG2027"), "ZINCMINI": (351.25, "MCX:ZINCMINIZ2026")}
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: price_map.get(sym, (None, None))
+            at.EventRiskGuard.evaluate_active_position_shield = classmethod(
+                lambda cls, sym, current_dt_ist=None, headlines=None, fetch_live_news=False, company_name=None: {
+                    "shield_active": True, "status": "IMMINENT_MACRO_SHIELD",
+                    "event_name": "US Fed FOMC Rate Decision",
+                    "window": "Pre-US Pit Shield (17:00+ IST)",
+                    "headline": fomc_hl[0]["title"],
+                }
+            )
+
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=alerter)
+            pt_silver = state["trades"][0]["paper_trade"]
+            pt_zinc = state["trades"][1]["paper_trade"]
+            self.assertTrue(pt_silver.get("event_protection_active"))
+            self.assertEqual(pt_silver["stop_loss"], 159500.0)
+            self.assertTrue(pt_silver.get("trailing_sl_active"))
+
+            self.assertTrue(pt_zinc.get("event_protection_active"))
+            self.assertEqual(pt_zinc["stop_loss"], 352.10)  # 350.90 + 0.40 * (353.90 - 350.90)
+            self.assertEqual(pt_zinc["previous_sl"], 353.90)
+            self.assertEqual(len(alerter.sent), 2)
+        finally:
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled, at.EventRiskGuard.evaluate_active_position_shield = (
+                orig_load, orig_save, orig_auth, orig_dt, orig_auto, orig_shield
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

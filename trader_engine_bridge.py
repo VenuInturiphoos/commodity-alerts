@@ -909,12 +909,14 @@ class EventRiskGuard:
                 return {
                     "passed": True,
                     "status": cat.get('status', 'CLEAR'),
-                    "event_name": "Live News Catalyst Check" if cat.get('headlines_checked', 0) > 0 else None,
+                    "event_name": cat.get('imminent_macro_event') or ("Live News Catalyst Check" if cat.get('headlines_checked', 0) > 0 else None),
                     "news_impact": cat.get('impact', 'NEUTRAL'),
                     "bull_hits": cat.get('bull_hits', 0),
                     "bear_hits": cat.get('bear_hits', 0),
                     "top_headlines": cat.get('top_headlines', []),
                     "matched_headlines": cat.get('matched_headlines', []),
+                    "imminent_macro_event": cat.get('imminent_macro_event'),
+                    "imminent_macro_headline": cat.get('imminent_macro_headline'),
                     "reason": cat.get('reason', 'No high-impact event risk active.'),
                 }
             except Exception:
@@ -925,7 +927,60 @@ class EventRiskGuard:
             "status": "CLEAR",
             "event_name": None,
             "news_impact": "NEUTRAL",
+            "imminent_macro_event": None,
+            "imminent_macro_headline": None,
             "reason": "No high-impact event risk active."
+        }
+
+    @classmethod
+    def evaluate_active_position_shield(cls, symbol, current_dt_ist=None, headlines=None, fetch_live_news=False, company_name=None, pre_us_shield_hour=17):
+        """Returns whether an active trade should be tightened/shielded ahead of US macro releases.
+
+        Triggers on:
+        - Explicit EVENT_BLACKOUT / HEADLINE_RISK_HALT windows, OR
+        - Imminent macro catalyst headlines (e.g., Fed rate decision / FOMC / CPI / NFP)
+          detected from 17:00 IST onward (ahead of the 18:00 IST US pit transition and evening volatility).
+        """
+        now_ist = current_dt_ist or datetime.now(pytz.timezone('Asia/Kolkata'))
+        chk = cls.check_event_risk(
+            symbol,
+            current_dt_ist=now_ist,
+            headlines=headlines,
+            fetch_live_news=fetch_live_news,
+            company_name=company_name,
+        )
+        status = chk.get('status', 'CLEAR')
+        macro_evt = chk.get('imminent_macro_event')
+        macro_hl = chk.get('imminent_macro_headline')
+
+        if status in ('EVENT_BLACKOUT', 'HEADLINE_RISK_HALT'):
+            return {
+                'shield_active': True,
+                'status': status,
+                'event_name': chk.get('event_name') or status,
+                'window': chk.get('blackout_window') or 'Active Catalyst Window',
+                'headline': macro_hl or chk.get('reason'),
+                'reason': chk.get('reason'),
+            }
+
+        if macro_evt and now_ist.hour >= int(pre_us_shield_hour):
+            win_str = "Pre-US Pit Shield (17:00+ IST)" if now_ist.hour < 18 else "US Session Macro Alert (18:00+ IST)"
+            return {
+                'shield_active': True,
+                'status': 'IMMINENT_MACRO_SHIELD',
+                'event_name': macro_evt,
+                'window': win_str,
+                'headline': macro_hl,
+                'reason': f"Imminent {macro_evt} flagged in live news ({macro_hl or 'macro catalyst'}).",
+            }
+
+        return {
+            'shield_active': False,
+            'status': status,
+            'event_name': macro_evt or chk.get('event_name'),
+            'window': None,
+            'headline': macro_hl,
+            'reason': chk.get('reason', 'No active macro shield required.'),
         }
 
 

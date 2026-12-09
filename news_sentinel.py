@@ -74,6 +74,50 @@ EQUITY_BEARISH_KEYWORDS = (
     'margin pressure', 'slumps', 'plunges', 'tumbles',
 )
 
+MACRO_CALENDAR_QUERY = '"Fed rate decision" OR "Fed rate verdict" OR "FOMC" OR "US CPI" OR "inflation data"'
+
+IMMINENT_MACRO_PATTERNS = (
+    ("US Fed FOMC Rate Decision", (
+        'fed rate decision', 'fed rate verdict', 'fomc', 'ahead of fed',
+        'leading up to the fed', 'ahead of the fed', 'fed policy decision',
+        'fed interest rate', 'powell decision', 'powell press conference',
+    )),
+    ("US CPI Inflation Release", (
+        'us cpi', 'cpi report', 'cpi data', 'cpi inflation',
+        'ahead of cpi', 'consumer price index',
+    )),
+    ("US Nonfarm Payrolls (NFP)", (
+        'nonfarm payrolls', 'non-farm payrolls', 'jobs report', 'ahead of nfp',
+    )),
+)
+
+
+def detect_imminent_macro_event(headlines):
+    """Detects imminent scheduled high-volatility macro releases (FOMC/CPI/NFP) from news headlines."""
+    for it in (headlines or []):
+        title = it.get('title', '') if isinstance(it, dict) else str(it)
+        if not title:
+            continue
+        low = title.lower()
+        for event_label, phrases in IMMINENT_MACRO_PATTERNS:
+            if any(p in low for p in phrases):
+                return event_label, title
+    return None, None
+
+
+def fetch_macro_calendar_news(max_age_hours=18.0, cache_ttl=NEWS_CACHE_TTL_SECS, limit=8):
+    """Fetches & caches recent US macro event headlines (FOMC/CPI/NFP) for cross-commodity shielding."""
+    now_ts = time.time()
+    cached = _NEWS_CACHE.get('__MACRO_US__')
+    if cached and (now_ts - cached['ts']) <= cache_ttl:
+        return list(cached['items'])[:limit]
+
+    g_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(MACRO_CALENDAR_QUERY + ' when:1d')}&hl=en-US&gl=US&ceid=US:en"
+    items = _fetch_rss_items(g_url, 'GoogleMacroRSS', max_age_hours=max_age_hours)
+    items.sort(key=lambda x: x.get('age_hours', 99.0))
+    _NEWS_CACHE['__MACRO_US__'] = {'ts': now_ts, 'items': items}
+    return list(items)[:limit]
+
 
 def _strip_html(text):
     return re.sub(r'<[^>]+>', '', text or '').strip()
@@ -188,6 +232,11 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
     if not items and fetch_live:
         items = fetch_asset_news(symbol, max_age_hours=max_age_hours, company_name=company_name)
 
+    macro_items = list(items)
+    if fetch_live and is_comm:
+        macro_items = macro_items + fetch_macro_calendar_news(max_age_hours=max_age_hours)
+    imminent_macro_event, imminent_macro_headline = detect_imminent_macro_event(macro_items)
+
     if not items:
         return {
             'passed': True,
@@ -198,6 +247,8 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
             'headlines_checked': 0,
             'matched_headlines': [],
             'top_headlines': [],
+            'imminent_macro_event': imminent_macro_event,
+            'imminent_macro_headline': imminent_macro_headline,
             'reason': f"No material breaking headlines in last {int(max_age_hours)}h for {clean}.",
         }
 
@@ -229,6 +280,8 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
                     'headlines_checked': len(items),
                     'matched_headlines': [title],
                     'top_headlines': top_titles,
+                    'imminent_macro_event': imminent_macro_event,
+                    'imminent_macro_headline': imminent_macro_headline,
                     'reason': f"Breaking News Risk Halt: '{skw.upper()}' flagged in headline: \"{title}\"",
                 }
 
@@ -253,6 +306,8 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
                 'headlines_checked': len(items),
                 'matched_headlines': matched[:4],
                 'top_headlines': top_titles,
+                'imminent_macro_event': imminent_macro_event,
+                'imminent_macro_headline': imminent_macro_headline,
                 'reason': f"Counter-News Guard Blocked BUY: {bear_hits} bearish vs {bull_hits} bullish headlines (e.g. {matched[0]}).",
             }
         if bull_hits > bear_hits and bull_hits >= 1:
@@ -265,6 +320,8 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
                 'headlines_checked': len(items),
                 'matched_headlines': matched[:4],
                 'top_headlines': top_titles,
+                'imminent_macro_event': imminent_macro_event,
+                'imminent_macro_headline': imminent_macro_headline,
                 'reason': f"Supportive Bullish News ({bull_hits} positive vs {bear_hits} negative headlines): {top_titles[0]}",
             }
     elif act == 'SELL':
@@ -278,6 +335,8 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
                 'headlines_checked': len(items),
                 'matched_headlines': matched[:4],
                 'top_headlines': top_titles,
+                'imminent_macro_event': imminent_macro_event,
+                'imminent_macro_headline': imminent_macro_headline,
                 'reason': f"Counter-News Guard Blocked SELL: {bull_hits} bullish vs {bear_hits} bearish headlines (e.g. {matched[0]}).",
             }
         if bear_hits > bull_hits and bear_hits >= 1:
@@ -290,6 +349,8 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
                 'headlines_checked': len(items),
                 'matched_headlines': matched[:4],
                 'top_headlines': top_titles,
+                'imminent_macro_event': imminent_macro_event,
+                'imminent_macro_headline': imminent_macro_headline,
                 'reason': f"Supportive Bearish News ({bear_hits} negative vs {bull_hits} positive headlines): {top_titles[0]}",
             }
 
@@ -302,5 +363,7 @@ def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False
         'headlines_checked': len(items),
         'matched_headlines': matched[:4],
         'top_headlines': top_titles,
+        'imminent_macro_event': imminent_macro_event,
+        'imminent_macro_headline': imminent_macro_headline,
         'reason': f"News scan clear ({len(items)} headlines: {bull_hits} bullish / {bear_hits} bearish): {top_titles[0]}",
     }
