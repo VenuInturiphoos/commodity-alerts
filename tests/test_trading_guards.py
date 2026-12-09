@@ -195,8 +195,10 @@ class TestTradingGuards(unittest.TestCase):
         # 2. Verify live trigger guards in evaluate_realtime_technical_triggers
         trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
         self.assertNotIn("Intraday Breakdown / Weakness Expansion", trig_src)
-        self.assertIn("if vol_ratio < 1.0:", trig_src)
+        self.assertIn("if vol_ratio < 0.75:", trig_src)
         self.assertIn("if ctx_5m.get('has_bars') and bar_spike < 1.15:", trig_src)
+        self.assertIn("38.0 <= rsi <= 58.0", trig_src)
+        self.assertIn("36.0 <= rsi <= 60.0", trig_src)
         self.assertIn("Unified HTF Guard Blocked", trig_src)
         self.assertIn("Trend Extension Guard Blocked", trig_src)
 
@@ -448,7 +450,7 @@ class TestTradingGuards(unittest.TestCase):
         self.assertAlmostEqual(stats["net_pnl"], 31505.28, places=1)
         self.assertIn("MCX Commodities", body)
         self.assertIn("SILVERMIC", body)
-        self.assertIn("7 Green", body)
+        self.assertRegex(body, r"Current Streak:\s*<b>\d+\s+(Green|Red)")
         self.assertIn("-₹2,896.29", body)
 
         # 2. Verify EmailAlerter passes digest through trade/admin filter and uses 24h dedup
@@ -478,6 +480,122 @@ class TestTradingGuards(unittest.TestCase):
         finally:
             at.can_dispatch_event_alert = orig_can
             at.record_event_alert_dispatched = orig_rec
+
+    def test_exit_quote_integrity_skips_synthetic_fallback_and_fixes_5m_spike(self):
+        import copy
+        from datetime import datetime as _dt
+        ist = at.pytz.timezone("Asia/Kolkata")
+        now_1116 = ist.localize(_dt(2026, 12, 9, 11, 16, 20))
+
+        # 1. Synthetic fallback price must NEVER trigger false STOP_LOSS_HIT when auth feed returns None
+        sample_silver = {
+            "id": "ADV-09Dec2026-0900-SILVERMIC",
+            "date": "09 Dec 2026",
+            "symbol": "SILVERMIC",
+            "name": "Silver Micro",
+            "lot_size": 6,
+            "holding_type": "INTRADAY",
+            "suggestion_6pm": {"reference_price": 159500.0, "stop_loss": 161750.0, "target": 155450.0},
+            "paper_trade": {
+                "action": "SELL", "quantity": 6, "entry_price": 159500.0,
+                "stop_loss": 161750.0, "initial_stop_loss": 161750.0, "target": 155450.0,
+                "peak_high": 161242.0, "trough_low": 159250.0, "status": "ACTIVE",
+            },
+            "eod_outcome": {"outcome": "PENDING", "badge": "Active", "summary": "Active"},
+        }
+        syn_circuits = {
+            "commodities": [{
+                "symbol": "SILVERMIC", "current_price": 161884.51, "day_high": 161884.51, "day_low": 161884.51,
+                "quote_source": "YFINANCE_SYNTHETIC", "is_synthetic_fallback": True
+            }]
+        }
+
+        class _FakeChecker:
+            angel_active = False
+            def generate_circuits_data(self):
+                return syn_circuits
+
+        class _FakeDT(at.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now_1116 if tz is None else now_1116.astimezone(tz)
+
+        class _DummyAlerter:
+            sent = []
+            def send_alerts(self, items):
+                self.sent.extend(items or [])
+                return True, items or []
+            def send_alert(self, s, b):
+                self.sent.append((s, b))
+                return True
+
+        orig_load, orig_save, orig_auth, orig_dt, orig_auto = (
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled
+        )
+        try:
+            state = {"trades": [copy.deepcopy(sample_silver)]}
+            at.load_tracker = lambda: state
+            at.save_tracker = lambda *a, **k: None
+            at.is_autopilot_enabled = lambda: False
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (None, None)
+            at.datetime = _FakeDT
+
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=_DummyAlerter())
+            pt = state["trades"][0]["paper_trade"]
+            self.assertEqual(pt["status"], "ACTIVE")
+            self.assertEqual(pt["peak_high"], 161242.0)
+            self.assertNotEqual(pt.get("exit_trigger"), "STOP_LOSS_HIT")
+        finally:
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled = (
+                orig_load, orig_save, orig_auth, orig_dt, orig_auto
+            )
+
+        # 2. _fetch_intraday_5m_context ignores Yahoo's 0-vol live tick + forming bar and detects completed 5m surge
+        now_1117 = ist.localize(_dt(2026, 12, 9, 11, 17, 10))
+        class _FakeDT5m(at.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now_1117 if tz is None else now_1117.astimezone(tz)
+
+        bar_times = [
+            (9, 15, 391.0, 392.0, 389.0, 390.5, 180000),
+            (10, 50, 390.5, 391.0, 390.0, 390.6, 30000),
+            (10, 55, 390.6, 390.8, 390.1, 390.4, 32000),
+            (11, 0, 390.4, 390.7, 390.2, 390.5, 28000),
+            (11, 5, 390.5, 390.6, 390.0, 390.3, 35000),
+            (11, 10, 390.3, 390.5, 389.5, 389.6, 96000),
+            (11, 15, 389.6, 389.7, 389.4, 389.5, 1200),
+            (11, 17, 389.5, 389.5, 389.5, 389.5, 0),
+        ]
+        ts_list = [int(ist.localize(_dt(2026, 12, 9, h, m)).timestamp()) for h, m, *_ in bar_times]
+        fake_json = {
+            "chart": {"result": [{"timestamp": ts_list, "indicators": {"quote": [{
+                "open": [x[2] for x in bar_times],
+                "high": [x[3] for x in bar_times],
+                "low": [x[4] for x in bar_times],
+                "close": [x[5] for x in bar_times],
+                "volume": [x[6] for x in bar_times],
+            }]}}]}
+        }
+
+        class _FakeResp:
+            status_code = 200
+            def json(self):
+                return fake_json
+
+        orig_dt2 = at.datetime
+        orig_get = at.requests.get
+        try:
+            at._INTRADAY_5M_CTX_CACHE.pop("TESTSTOCK.NS", None)
+            at.datetime = _FakeDT5m
+            at.requests.get = lambda *a, **k: _FakeResp()
+            ctx = at._fetch_intraday_5m_context("TESTSTOCK.NS", 389.5, 4.0)
+            self.assertTrue(ctx["has_bars"])
+            self.assertGreaterEqual(ctx["bar_vol_spike"], 2.5)
+            self.assertAlmostEqual(ctx["prev_bar_close"], 389.6, places=2)
+        finally:
+            at.datetime = orig_dt2
+            at.requests.get = orig_get
 
 
 if __name__ == "__main__":

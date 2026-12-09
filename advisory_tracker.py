@@ -1444,11 +1444,21 @@ def check_margin_availability(tracker_data, sym, cur_p, lot_size, is_equity=Fals
 
 def load_tracker():
     if os.path.exists(TRACKER_FILE):
+        last_err = None
+        for attempt in range(3):
+            try:
+                with open(TRACKER_FILE, 'r') as f:
+                    return json.load(f)
+            except Exception as e:
+                last_err = e
+                time.sleep(0.05)
+        print(f"Error loading tracker: {last_err}")
+        # Never wipe an existing non-empty tracker file on transient read/parse failure
         try:
-            with open(TRACKER_FILE, 'r') as f:
-                return json.load(f)
-        except Exception as e:
-            print(f"Error loading tracker: {e}")
+            if os.path.getsize(TRACKER_FILE) > 100:
+                return {"account_email": USER_ACCOUNT, "starting_cash_inr": DEFAULT_STARTING_CASH, "trades": []}
+        except Exception:
+            pass
     return init_clean_live_tracker()
 
 def save_tracker(tracker_data):
@@ -1790,11 +1800,23 @@ def save_tracker(tracker_data):
         'performance_metrics': perf,
     }
     
+    tmp_path = None
     try:
-        with open(TRACKER_FILE, 'w') as f:
+        import tempfile
+        tracker_dir = os.path.dirname(os.path.abspath(TRACKER_FILE))
+        fd, tmp_path = tempfile.mkstemp(prefix=".advisory_tracker_", suffix=".tmp", dir=tracker_dir)
+        with os.fdopen(fd, 'w') as f:
             json.dump(tracker_data, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, TRACKER_FILE)
         return True
     except Exception as e:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except Exception:
+                pass
         print(f"Error saving tracker file: {e}")
         return False
 
@@ -7380,7 +7402,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"at a deep {discount_pct:.1f}% discount to 52W high. High probability mean-reversion.")
 
                 # Setup C: EMA 50/200 Golden Cross Trend Pullback (BUY)
-                elif not eq_triggered and is_golden and (38.0 <= rsi <= 60.0) and (cur_p >= vwap * 0.992):
+                elif not eq_triggered and is_golden and (38.0 <= rsi <= 58.0) and (cur_p >= vwap * 0.992):
                     eq_action = "BUY"
                     eq_setup = "EMA 50/200 Golden Cross Trend Pullback"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -7422,15 +7444,14 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     if eq_action == "SELL" and nifty_benchmark_chg > 0.15:
                         print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} SELL: Broad market tide is positive ({nifty_benchmark_chg:+.2f}%). Counter-trend short forbidden.")
                         continue
-                    if (-0.15 <= nifty_benchmark_chg <= 0.15) and (vol_ratio < 1.0 and bar_spike < 1.35):
-                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 1.00x and 5m spike {bar_spike:.2f}x < 1.35x.")
+                    if (-0.15 <= nifty_benchmark_chg <= 0.15) and (vol_ratio < 0.75 or (ctx_5m.get('has_bars') and bar_spike < 1.15)):
+                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 0.75x or 5m spike {bar_spike:.2f}x < 1.15x.")
                         continue
 
                     # Rule #5 Institutional Intraday Quality Filters:
-                    # 1. Require minimum cumulative participation (vol_ratio >= 1.0x, or >= 0.70x when confirmed by a >= 1.50x 5m surge)
-                    #    and active completed 5m bar surge (bar_spike >= 1.15x).
-                    if vol_ratio < 0.70 or (vol_ratio < 1.0 and not (ctx_5m.get('has_bars') and bar_spike >= 1.50)):
-                        print(f"🛡️ Volume Floor Guard Blocked {clean_sym} {eq_action}: Volume ratio {vol_ratio:.2f}x < 1.00x (5m spike {bar_spike:.2f}x).")
+                    # 1. Require minimum cumulative participation (vol_ratio >= 0.75x) and active completed 5m bar surge (bar_spike >= 1.15x).
+                    if vol_ratio < 0.75:
+                        print(f"🛡️ Volume Floor Guard Blocked {clean_sym} {eq_action}: Volume ratio {vol_ratio:.2f}x < 0.75x minimum (5m spike {bar_spike:.2f}x).")
                         continue
                     if ctx_5m.get('has_bars') and bar_spike < 1.15:
                         print(f"🛡️ 5m Surge Guard Blocked {clean_sym} {eq_action}: 5m bar volume spike {bar_spike:.2f}x < 1.15x required.")
