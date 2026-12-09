@@ -737,7 +737,10 @@ def _get_nse_live_future_price(clean_sym, timeout=4):
         print(f"Notice: Could not fetch 0s NSE futures LTP for {clean_sym}: {e}")
     return None, None
 
+_TV_SCAN_BACKOFF_UNTIL = 0.0
+
 def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
+    global _TV_SCAN_BACKOFF_UNTIL
     """
     Fetches the 0-second authoritative real-time execution price for the EXACT contract:
     - Tier 1 (Direct Broker Feed): Queries DhanHQ API (/marketfeed/ltp) directly if active.
@@ -824,12 +827,36 @@ def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
             except Exception:
                 pass
 
+        # Fast-path reuse of fresh (<45s) verified TRADINGVIEW_MCX quote from circuits_data.json
+        # when contract ticker matches, preventing redundant TradingView scanner POSTs per cycle.
+        try:
+            c_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web', 'circuits_data.json')
+            if os.path.exists(c_path) and (time.time() - os.path.getmtime(c_path)) <= 45.0:
+                with open(c_path, 'r') as cf:
+                    c_items = json.load(cf).get('commodities', [])
+                c_map = {c.get('symbol'): c for c in c_items if c.get('symbol')}
+                c_match = resolve_commodity_item(clean, c_map)
+                if c_match and not is_synthetic_commodity_quote(c_match)[0]:
+                    c_tick = str(c_match.get('ticker') or '')
+                    c_p = float(c_match.get('current_price') or 0.0)
+                    expected_tick = f"MCX:{fut_tick}"
+                    if c_p > 0 and (c_tick == expected_tick or clean == 'GOLDTEN'):
+                        return c_p, c_tick or expected_tick
+        except Exception:
+            pass
+
+        if time.time() < _TV_SCAN_BACKOFF_UNTIL:
+            return None, None
+
         payload = {
             'filter': [{'left': 'name', 'operation': 'equal', 'right': fut_tick}],
             'columns': ['name', 'close', 'open', 'high', 'low', 'change']
         }
         try:
             resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            if resp.status_code == 403:
+                _TV_SCAN_BACKOFF_UNTIL = time.time() + 180.0
+                return None, None
             if resp.status_code == 200:
                 data = resp.json().get('data', [])
                 if data:
@@ -843,6 +870,9 @@ def get_authoritative_contract_price(symbol, asset_type='EQUITY', timeout=6):
                     'columns': ['name', 'close', 'open', 'high', 'low', 'change']
                 }
                 fb_resp = requests.post(url, json=fb_payload, headers=headers, timeout=timeout)
+                if fb_resp.status_code == 403:
+                    _TV_SCAN_BACKOFF_UNTIL = time.time() + 180.0
+                    return None, None
                 if fb_resp.status_code == 200:
                     fb_data = fb_resp.json().get('data', [])
                     if fb_data:
@@ -1581,7 +1611,9 @@ def save_tracker(tracker_data):
                             c_map = {c['symbol']: c for c in json.load(cf).get('commodities', [])}
                         c_match = resolve_commodity_item(t.get('symbol', ''), c_map)
                         if c_match and float(c_match.get('current_price') or 0.0) > 0:
-                            exit_p = float(c_match['current_price'])
+                            is_syn_eod, _ = is_synthetic_commodity_quote(c_match)
+                            if not is_syn_eod:
+                                exit_p = float(c_match['current_price'])
                 except Exception:
                     pass
             if not exit_p:
@@ -4613,9 +4645,17 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         recent_low = None
         recent_high = None
+        cur_p = 0.0
+        day_h = 0.0
+        day_l = 0.0
+        has_verified_quote = False
+        syn_exit_reason = ""
 
         if c_item and not is_stock_future:
-            cur_p = float(c_item['current_price'])
+            is_syn_exit, syn_exit_reason = is_synthetic_commodity_quote(c_item)
+            if not is_syn_exit and float(c_item.get('current_price') or 0.0) > 0:
+                cur_p = float(c_item['current_price'])
+                has_verified_quote = True
             if checker and getattr(checker, 'angel_active', False):
                 try:
                     base_c = 'COPPER' if clean_sym in ['COPPER', 'COPPERM'] else ('CRUDEOIL' if clean_sym in ['CRUDEOIL', 'CRUDEOILM'] else ('NATURALGAS' if clean_sym in ['NATURALGAS', 'NATURALGASM'] else ('SILVER' if 'SILVER' in clean_sym else ('GOLD' if 'GOLD' in clean_sym else clean_sym))))
@@ -4624,22 +4664,27 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         live_mcx = checker.get_angel_current_price(sec_id, exchange_segment="MCX")
                         if live_mcx and live_mcx > 0:
                             cur_p = round(float(live_mcx), 2)
+                            has_verified_quote = True
                 except Exception:
                     pass
-            day_h = float(c_item.get('day_high', cur_p))
-            day_l = float(c_item.get('day_low', cur_p))
+            day_h = float(c_item.get('day_high', cur_p)) if has_verified_quote else cur_p
+            day_l = float(c_item.get('day_low', cur_p)) if has_verified_quote else cur_p
             recent_low = cur_p
             recent_high = cur_p
         elif eq_item:
             cur_p = float(eq_item.get('close', 0))
             day_h = float(eq_item.get('day_high', eq_item.get('high', cur_p)))
             day_l = float(eq_item.get('day_low', eq_item.get('low', cur_p)))
+            has_verified_quote = (cur_p > 0)
             recent_low = cur_p
             recent_high = cur_p
         elif c_item:
-            cur_p = float(c_item['current_price'])
-            day_h = float(c_item.get('day_high', cur_p))
-            day_l = float(c_item.get('day_low', cur_p))
+            is_syn_exit, syn_exit_reason = is_synthetic_commodity_quote(c_item)
+            if not is_syn_exit and float(c_item.get('current_price') or 0.0) > 0:
+                cur_p = float(c_item['current_price'])
+                has_verified_quote = True
+            day_h = float(c_item.get('day_high', cur_p)) if has_verified_quote else cur_p
+            day_l = float(c_item.get('day_low', cur_p)) if has_verified_quote else cur_p
             recent_low = cur_p
             recent_high = cur_p
         else:
@@ -4650,6 +4695,15 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         auth_p, auth_tick = get_authoritative_contract_price(sym, asset_type=trade_asset_type)
         if auth_p and auth_p > 0:
             cur_p = auth_p
+            has_verified_quote = True
+            if day_h <= 0:
+                day_h = cur_p
+            if day_l <= 0:
+                day_l = cur_p
+
+        if c_item and not is_equity and not has_verified_quote:
+            print(f"🛡️ Exit Quote Integrity Guard: Skipped {sym} target/SL evaluation — {syn_exit_reason or 'Authoritative live MCX quote unavailable'}.")
+            continue
 
         # Real-time candle fetch strictly for cash equities (never mix cash-spot 1m lows onto -FUT futures positions)
         if (is_equity and not is_stock_future) or (sym and '.NS' in sym):
@@ -5536,16 +5590,35 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
                     orb_l = min(b[3] for b in orb_bars)
                     vol_sum = sum(b[5] for b in bars)
                     vwap = (sum(((b[2] + b[3] + b[4]) / 3.0) * b[5] for b in bars) / vol_sum) if vol_sum > 0 else ctx['vwap']
-                    # Avoid false <0.2x spikes early inside an incomplete 5m bar by checking last completed bar too
-                    prev_vols_done = [b[5] for b in bars[:-2] if b[5] > 0] if len(bars) >= 5 else []
-                    avg_pv_done = (sum(prev_vols_done) / len(prev_vols_done)) if prev_vols_done else 0.0
-                    completed_spike = round((bars[-2][5] / avg_pv_done), 2) if (len(bars) >= 5 and avg_pv_done > 0) else 0.0
+                    # Yahoo appends a 0-volume synthetic live tick bar after the forming 5m candle.
+                    # Isolate truly completed 5m bars (< current 5m bucket, vol > 0) and compare recent
+                    # completed bars against a trailing 12-bar median so opening-bell volume spikes
+                    # never distort midday bar_vol_spike ratios down to 0.02x-0.30x.
+                    now_ist = datetime.now(ist_tz)
+                    cur_bucket_dt = now_ist.replace(minute=(now_ist.minute // 5) * 5, second=0, microsecond=0)
+                    completed_bars = [b for b in bars if b[0] < cur_bucket_dt and b[5] > 0]
+                    if len(completed_bars) < 3:
+                        completed_bars = [b for b in bars[:-1] if b[5] > 0]
 
-                    prev_vols = [b[5] for b in bars[:-1] if b[5] > 0]
-                    avg_pv = (sum(prev_vols) / len(prev_vols)) if prev_vols else 0.0
-                    forming_spike = round((bars[-1][5] / avg_pv), 2) if (bars[-1][5] > 0 and avg_pv > 0) else 0.0
+                    import statistics
+                    completed_spike = 0.0
+                    if len(completed_bars) >= 4:
+                        prior_vols = [b[5] for b in completed_bars[:-2][-12:]] or [b[5] for b in completed_bars[:-1]]
+                        med_pv = statistics.median(prior_vols) if prior_vols else 0.0
+                        if med_pv > 0:
+                            recent_done = completed_bars[-2:]
+                            completed_spike = round(max(b[5] / med_pv for b in recent_done), 2)
+
+                    forming_spike = 0.0
+                    if len(completed_bars) >= 3 and bars[-1][5] > 0:
+                        base_vols = [b[5] for b in completed_bars[-12:]]
+                        med_base = statistics.median(base_vols) if base_vols else 0.0
+                        if med_base > 0:
+                            forming_spike = round((bars[-1][5] / med_base), 2)
 
                     spike = max(forming_spike, completed_spike) if (forming_spike > 0 or completed_spike > 0) else 1.0
+                    prev_completed_close = completed_bars[-1][4] if completed_bars else bars[-2][4]
+                    last_completed_close = bars[-1][4]
                     ctx.update({
                         'has_bars': True, 'open_p': open_b, 'day_h': day_h, 'day_l': day_l,
                         'orb_h': orb_h, 'orb_l': orb_l,
@@ -5553,7 +5626,7 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
                         'range_atr': ((day_h - day_l) / atr) if (atr and atr > 0) else 0.0,
                         'open_atr': (abs(cur_p - open_b) / atr) if (atr and atr > 0 and open_b > 0) else 0.0,
                         'vwap': round(vwap, 2),
-                        'prev_bar_close': bars[-2][4], 'last_bar_close': bars[-1][4], 'bar_vol_spike': spike,
+                        'prev_bar_close': prev_completed_close, 'last_bar_close': last_completed_close, 'bar_vol_spike': spike,
                     })
     except Exception:
         pass
@@ -7307,7 +7380,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"at a deep {discount_pct:.1f}% discount to 52W high. High probability mean-reversion.")
 
                 # Setup C: EMA 50/200 Golden Cross Trend Pullback (BUY)
-                elif not eq_triggered and is_golden and (35.0 <= rsi <= 52.0) and (cur_p >= vwap * 0.995):
+                elif not eq_triggered and is_golden and (38.0 <= rsi <= 60.0) and (cur_p >= vwap * 0.992):
                     eq_action = "BUY"
                     eq_setup = "EMA 50/200 Golden Cross Trend Pullback"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -7331,7 +7404,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     f"High probability mean-reversion fade targeting return to 20 EMA.")
 
                 # Setup F: EMA 50/200 Death Cross Trend Continuation Pullback (SELL - Bear Trend Short)
-                elif not eq_triggered and is_death and (48.0 <= rsi <= 62.0) and (cur_p <= ema50 * 1.008) and (cur_p <= vwap * 1.002):
+                elif not eq_triggered and is_death and (36.0 <= rsi <= 60.0) and (cur_p <= ema50 * 1.008) and (cur_p <= vwap * 1.005):
                     eq_action = "SELL"
                     eq_setup = "EMA 50/200 Death Cross Trend Continuation"
                     calc_sl, calc_tgt = calculate_technical_bracket(eq_action, cur_p, day_h=day_h, day_l=day_l, ema20=ema20, ema50=ema50, atr=atr, min_rrr=1.2, is_intraday=True, symbol=clean_sym)
@@ -7349,14 +7422,15 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     if eq_action == "SELL" and nifty_benchmark_chg > 0.15:
                         print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} SELL: Broad market tide is positive ({nifty_benchmark_chg:+.2f}%). Counter-trend short forbidden.")
                         continue
-                    if (-0.15 <= nifty_benchmark_chg <= 0.15) and (vol_ratio < 1.25):
-                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 1.25x minimum.")
+                    if (-0.15 <= nifty_benchmark_chg <= 0.15) and (vol_ratio < 1.0 and bar_spike < 1.35):
+                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 1.00x and 5m spike {bar_spike:.2f}x < 1.35x.")
                         continue
 
-                    # Rule #5 Institutional Intraday Quality Filters (Proven +₹6,662 / 59.1% WR across 20d 99-stock replay):
-                    # 1. Require minimum cumulative participation (vol_ratio >= 1.0x) and active 5m bar surge (bar_spike >= 1.15x)
-                    if vol_ratio < 1.0:
-                        print(f"🛡️ Volume Floor Guard Blocked {clean_sym} {eq_action}: Volume ratio {vol_ratio:.2f}x < 1.00x minimum.")
+                    # Rule #5 Institutional Intraday Quality Filters:
+                    # 1. Require minimum cumulative participation (vol_ratio >= 1.0x, or >= 0.70x when confirmed by a >= 1.50x 5m surge)
+                    #    and active completed 5m bar surge (bar_spike >= 1.15x).
+                    if vol_ratio < 0.70 or (vol_ratio < 1.0 and not (ctx_5m.get('has_bars') and bar_spike >= 1.50)):
+                        print(f"🛡️ Volume Floor Guard Blocked {clean_sym} {eq_action}: Volume ratio {vol_ratio:.2f}x < 1.00x (5m spike {bar_spike:.2f}x).")
                         continue
                     if ctx_5m.get('has_bars') and bar_spike < 1.15:
                         print(f"🛡️ 5m Surge Guard Blocked {clean_sym} {eq_action}: 5m bar volume spike {bar_spike:.2f}x < 1.15x required.")

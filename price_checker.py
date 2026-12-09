@@ -763,14 +763,24 @@ class PriceChecker:
                 'columns': cols
             }
             
+            now_mono = time.time()
+            tv_backoff_until = getattr(self, '_tv_403_until', 0.0)
+            if now_mono < tv_backoff_until:
+                return None
+
             data_rows = []
             last_err = None
             for attempt, req_timeout in enumerate([(4, 8), (5, 10), (5, 12)], start=1):
                 try:
                     resp = requests.post(url, json=payload, headers=headers, timeout=req_timeout)
+                    if resp.status_code == 403:
+                        self._tv_403_until = time.time() + 180.0
+                        last_err = Exception("TradingView scanner returned HTTP 403 (cooldown 180s)")
+                        break
                     if resp.status_code == 200:
                         data_rows = resp.json().get('data', [])
                         if data_rows:
+                            self._tv_403_until = 0.0
                             break
                 except Exception as req_e:
                     last_err = req_e
@@ -1648,7 +1658,7 @@ class PriceChecker:
         if (not tv_quotes) and os.path.exists(output_path):
             try:
                 file_age = now_ts - os.path.getmtime(output_path)
-                if file_age <= 180:
+                if file_age <= 300:
                     with open(output_path, 'r') as f:
                         disk_data = json.load(f)
                     if disk_data.get('commodities'):
