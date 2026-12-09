@@ -5560,6 +5560,64 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
     _INTRADAY_5M_CTX_CACHE[symbol] = {'ts': now_ts, 'ctx': dict(ctx)}
     return ctx
 
+def _resolve_prior_day_bounds(symbol, trades, today_str, item=None):
+    """Extracts prior session's high/low from live quote metadata, 5m history, or recent trades."""
+    item = item or {}
+    p_low = item.get('prev_day_low')
+    p_high = item.get('prev_day_high')
+    if p_low and p_high:
+        return float(p_high), float(p_low)
+
+    canon = get_canonical_commodity_root(symbol)
+    # Fallback 1: Most recent prior trading day's recorded peak_high / trough_low in tracker
+    best_high, best_low = None, None
+    for t in (trades or []):
+        t_date = t.get('date')
+        if not t_date or t_date == today_str:
+            continue
+        if get_canonical_commodity_root(t.get('symbol')) != canon:
+            continue
+        pt = t.get('paper_trade') or {}
+        if pt.get('action') not in ('BUY', 'SELL'):
+            continue
+        hi = pt.get('peak_high') or pt.get('entry_price')
+        lo = pt.get('trough_low') or pt.get('entry_price')
+        if hi and lo and float(hi) > 0 and float(lo) > 0:
+            best_high = float(hi)
+            best_low = float(lo)
+            break
+    return (float(p_high) if p_high else best_high), (float(p_low) if p_low else best_low)
+
+
+def evaluate_prior_day_level_guard(symbol, action, cur_p, prev_day_high=None, prev_day_low=None, buffer_pct=0.0045):
+    """Blocks blind entries pressed tightly against yesterday's exact support/resistance without breaking it.
+
+    - For SELL: if cur_p sits >= prev_day_low and within 0.45% above it, wait for clean breakdown (< prev_day_low).
+    - For BUY: if cur_p sits <= prev_day_high and within 0.45% below it, wait for clean breakout (> prev_day_high).
+    """
+    act = str(action or '').upper()
+    if cur_p is None or cur_p <= 0:
+        return {'passed': True, 'reason': 'No price constraint'}
+
+    if act == 'SELL' and prev_day_low and float(prev_day_low) > 0:
+        pdl = float(prev_day_low)
+        dist_pct = (cur_p - pdl) / cur_p
+        if 0.0 <= dist_pct <= buffer_pct:
+            return {
+                'passed': False,
+                'reason': f"Prior-Day Support Trap Guard Blocked {symbol} SELL: Price (₹{cur_p:,.2f}) sits only {dist_pct*100:.2f}% above yesterday's low (₹{pdl:,.2f}) without breaking it."
+            }
+    elif act == 'BUY' and prev_day_high and float(prev_day_high) > 0:
+        pdh = float(prev_day_high)
+        dist_pct = (pdh - cur_p) / cur_p
+        if 0.0 <= dist_pct <= buffer_pct:
+            return {
+                'passed': False,
+                'reason': f"Prior-Day Resistance Trap Guard Blocked {symbol} BUY: Price (₹{cur_p:,.2f}) sits only {dist_pct*100:.2f}% below yesterday's high (₹{pdh:,.2f}) without breaking it."
+            }
+    return {'passed': True, 'reason': 'Clear of prior-day boundary trap.'}
+
+
 def evaluate_coil_day_trend(action, cur_p, day_h, day_l, chg_pct, adx=None, regime=None):
     """Evaluates intraday day-trend alignment & dead-chop protection for Option A coils.
 
@@ -6651,6 +6709,13 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 print(f"🛡️ Quote Divergence Guard Blocked {contract_sym} {action}: Trigger price ₹{cur_p:,.2f} diverges {price_div_pct*100:.2f}% from live {auth_tick} ₹{auth_p:,.2f}.")
                 continue
 
+            # Prior-Day Support / Resistance Trap Guard (avoid shorting right above yesterday's bounce floor or buying right under yesterday's ceiling)
+            prev_day_hi, prev_day_lo = _resolve_prior_day_bounds(contract_sym, trades, today_str, item=item)
+            pdl_eval = evaluate_prior_day_level_guard(contract_sym, action, cur_p, prev_day_high=prev_day_hi, prev_day_low=prev_day_lo)
+            if not pdl_eval.get('passed'):
+                print(f"🛡️ {pdl_eval.get('reason')}")
+                continue
+
             # Run Monte Carlo Time Machine simulation (3,000 replays)
             sim_metrics = MonteCarloTimeMachine.run_simulation(sym, cur_p, sl, tgt, action=action.lower(), replays=3000, is_breakout=is_breakout)
             if not sim_metrics.get('passed'):
@@ -6669,6 +6734,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     continue
             elif (adx is not None and float(adx) < 22.0) and exp_r < 0.0:
                 print(f"🛡️ Low-ADX Coil Profitability Gate Blocked {sym} {action}: ADX {float(adx):.1f} < 22.0 with negative Monte Carlo expectancy ({exp_r:+.2f}R). Standing aside.")
+                continue
+            elif p_tgt < 7.0 and exp_r < 0.0:
+                print(f"🛡️ Breakout Probability Floor Blocked {sym} {action}: Target hit odds {p_tgt:.1f}% < 7.0% with negative expectancy ({exp_r:+.2f}R). Standing aside.")
                 continue
 
             # Pre-Trade Live News & Catalyst Sentinel (Positive / Negative / Severe Risk Halt)
