@@ -5152,12 +5152,29 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
             pt['pnl_inr'] = round(pts_mtm * lot_size, 2)
             updated_any = True
 
-        # 3. Check Event Risk Guard on Active Positions (Tighten Stop to Breakeven or Defensive Cap ahead of US Macro / Inventory Releases)
-        if trade_status == 'ACTIVE' and not is_cash_equity and not pt.get('event_protection_active'):
+        # 3. Check Event Risk Guard on Active Positions:
+        #    - Phase 1 (17:00-17:49 IST): Tighten stop to Breakeven / 40% risk cap.
+        #    - Phase 2 (17:50+ IST or <=10m before release): Exit cleanly BEFORE US macro impact starts.
+        pre_event_exit_triggered = False
+        pre_event_exit_reason = ""
+        if trade_status == 'ACTIVE' and not is_cash_equity:
             shield_eval = EventRiskGuard.evaluate_active_position_shield(
                 sym, now_dt, fetch_live_news=(not is_equity), company_name=trade.get('name')
             )
-            if shield_eval.get('shield_active'):
+            if shield_eval.get('should_exit_before_event'):
+                # Only flatten trades opened ahead of the macro transition (pre-17:50 IST for FOMC/CPI/NFP,
+                # or any trade under explicit HEADLINE_RISK_HALT / <=10m PRE_EVENT_EXIT).
+                should_exit_now = (shield_eval.get('status') in ('HEADLINE_RISK_HALT', 'PRE_EVENT_EXIT'))
+                if not should_exit_now:
+                    entry_ts_raw = pt.get('entry_time') or trade.get('time_trigger') or ''
+                    parsed_entry = parse_ist_timestamp(entry_ts_raw, trade.get('date', today_str)) if entry_ts_raw else None
+                    if parsed_entry is None or parsed_entry.date() < now_dt.date() or (parsed_entry.hour, parsed_entry.minute) < (17, 50):
+                        should_exit_now = True
+                if should_exit_now:
+                    pre_event_exit_triggered = True
+                    pre_event_exit_reason = f"Pre-Event Macro Exit 🛡️ ({shield_eval.get('event_name')} — {shield_eval.get('reason')})"
+
+            if not pre_event_exit_triggered and shield_eval.get('shield_active') and not pt.get('event_protection_active'):
                 pt['event_protection_active'] = True
                 candidate_shield_sl = None
                 shield_action_desc = None
@@ -5210,8 +5227,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         )
                         alerts_to_send.append({'subject': subject, 'body': body})
 
-        # 4. Check Exit Triggers: TARGET HIT, Trailing Stop-Loss, Stagnation & EOD Square-off
-        hit_exit = False
+        # 4. Check Exit Triggers: Pre-Event Macro Exit, TARGET HIT, Trailing Stop-Loss, Stagnation & EOD Square-off
+        hit_exit = pre_event_exit_triggered
+        hit_pre_event = pre_event_exit_triggered
         hit_target = False
         hit_target_runner_exit = False
         hit_trailing_profit = False
@@ -5220,7 +5238,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         hit_eod = False
         hit_stagnation = False
         exit_p = cur_p
-        reason = ""
+        reason = pre_event_exit_reason if pre_event_exit_triggered else ""
 
         # ⏱️ Smart Dynamic Stagnation Engine (Movement-First & Session Aware):
         # 1. Extended Holding Windows:
@@ -5247,7 +5265,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         entry_time_str = pt.get('entry_time')
         trade_date_str = trade.get('date', today_str)
         # Intraday cash equities flow continuously until 03:05 PM IST EOD square-off (exempt from stagnation cutoffs)
-        if not is_cash_equity and trade_status == 'ACTIVE' and entry_time_str:
+        if not hit_pre_event and not is_cash_equity and trade_status == 'ACTIVE' and entry_time_str:
             try:
                 clean_time = entry_time_str.replace(' IST', '').strip()
                 entry_dt_naive = datetime.strptime(f"{trade_date_str} {clean_time}", "%d %b %Y %I:%M %p")
@@ -5306,7 +5324,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         # TARGET HIT & UNCAPPED RUNNER MODE ACTIVATION (MCX Commodity & NSE Stock Futures):
         # For intraday cash stock trades, there is NO target exit (they run to 03:05 PM IST EOD square-off).
-        if not is_cash_equity and calc_target is not None:
+        if not hit_pre_event and not is_cash_equity and calc_target is not None:
             target_reached = False
             if action == 'BUY' and (cur_p >= calc_target or (recent_high and recent_high >= calc_target) or (effective_high and effective_high >= calc_target)):
                 target_reached = True
@@ -5491,6 +5509,10 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 pt['exit_trigger'] = "STAGNATION_EXIT"
                 outcome_val = "CORRECT" if (pnl_inr > 0) else ("WRONG" if pnl_inr < 0 else "PROTECTED")
                 badge_text = f"Stagnation Exit ⏱️ ({now_time_str})"
+            elif hit_pre_event:
+                pt['exit_trigger'] = "PRE_EVENT_MACRO_EXIT"
+                outcome_val = "CORRECT" if gross_pnl_inr > 0 else ("WRONG" if pnl_inr < 0 else "PROTECTED")
+                badge_text = f"Pre-Event Macro Exit 🛡️ ({now_time_str})"
             elif hit_eod:
                 pt['exit_trigger'] = "TARGET_RUNNER_EOD" if pt.get('target_runner_active') else "EOD_SQUAREOFF"
                 outcome_val = "CORRECT" if gross_pnl_inr > 0 else ("WRONG" if gross_pnl_inr < 0 else "PROTECTED")

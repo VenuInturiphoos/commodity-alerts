@@ -934,12 +934,13 @@ class EventRiskGuard:
 
     @classmethod
     def evaluate_active_position_shield(cls, symbol, current_dt_ist=None, headlines=None, fetch_live_news=False, company_name=None, pre_us_shield_hour=17):
-        """Returns whether an active trade should be tightened/shielded ahead of US macro releases.
+        """Returns shield / pre-event exit guidance ahead of US macro & inventory releases.
 
-        Triggers on:
-        - Explicit EVENT_BLACKOUT / HEADLINE_RISK_HALT windows, OR
-        - Imminent macro catalyst headlines (e.g., Fed rate decision / FOMC / CPI / NFP)
-          detected from 17:00 IST onward (ahead of the 18:00 IST US pit transition and evening volatility).
+        Triggers:
+        - EVENT_BLACKOUT / HEADLINE_RISK_HALT windows -> shield_active=True (+ should_exit_before_event=True within 10m of blackout or during halt)
+        - Imminent macro catalyst headlines (Fed FOMC / CPI / NFP) from 17:00 IST onward:
+          * 17:00-17:49 IST -> shield_active=True (tighten SL to breakeven / 40% defensive risk cap)
+          * 17:50+ IST      -> should_exit_before_event=True (flatten open pre-event positions before 18:00 IST US pit impact)
         """
         now_ist = current_dt_ist or datetime.now(pytz.timezone('Asia/Kolkata'))
         chk = cls.check_event_risk(
@@ -952,10 +953,32 @@ class EventRiskGuard:
         status = chk.get('status', 'CLEAR')
         macro_evt = chk.get('imminent_macro_event')
         macro_hl = chk.get('imminent_macro_headline')
+        cur_hm = (now_ist.hour, now_ist.minute)
+
+        # Check 10-minute pre-blackout exit window ahead of scheduled inventory/NFP releases
+        clean_sym = symbol.replace('-FUT', '').upper()
+        for event in cls.SCHEDULED_EVENTS:
+            if clean_sym in event["affected_commodities"] and now_ist.weekday() == event["weekday"]:
+                s_h, s_m = event["start_time"]
+                e_h, e_m = event["end_time"]
+                s_mins = s_h * 60 + s_m
+                cur_mins = now_ist.hour * 60 + now_ist.minute
+                if (s_mins - 10) <= cur_mins < s_mins:
+                    win_str = f"{s_h:02d}:{s_m:02d} - {e_h:02d}:{e_m:02d} IST"
+                    return {
+                        'shield_active': True,
+                        'should_exit_before_event': True,
+                        'status': 'PRE_EVENT_EXIT',
+                        'event_name': event["name"],
+                        'window': win_str,
+                        'headline': None,
+                        'reason': f"Pre-Event Exit: {event['name']} starts in <= 10m ({win_str}). Exiting before release volatility.",
+                    }
 
         if status in ('EVENT_BLACKOUT', 'HEADLINE_RISK_HALT'):
             return {
                 'shield_active': True,
+                'should_exit_before_event': (status == 'HEADLINE_RISK_HALT'),
                 'status': status,
                 'event_name': chk.get('event_name') or status,
                 'window': chk.get('blackout_window') or 'Active Catalyst Window',
@@ -964,9 +987,15 @@ class EventRiskGuard:
             }
 
         if macro_evt and now_ist.hour >= int(pre_us_shield_hour):
-            win_str = "Pre-US Pit Shield (17:00+ IST)" if now_ist.hour < 18 else "US Session Macro Alert (18:00+ IST)"
+            should_flatten = (cur_hm >= (17, 50))
+            win_str = (
+                "Pre-US Pit Exit Cutoff (17:50+ IST)"
+                if should_flatten else
+                "Pre-US Pit Shield (17:00-17:49 IST)"
+            )
             return {
                 'shield_active': True,
+                'should_exit_before_event': should_flatten,
                 'status': 'IMMINENT_MACRO_SHIELD',
                 'event_name': macro_evt,
                 'window': win_str,
@@ -976,6 +1005,7 @@ class EventRiskGuard:
 
         return {
             'shield_active': False,
+            'should_exit_before_event': False,
             'status': status,
             'event_name': macro_evt or chk.get('event_name'),
             'window': None,

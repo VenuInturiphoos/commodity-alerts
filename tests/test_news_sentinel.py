@@ -65,18 +65,33 @@ class TestNewsSentinel(unittest.TestCase):
         dt_1100 = ist.localize(datetime(2026, 12, 9, 11, 0))
         res_early = EventRiskGuard.evaluate_active_position_shield("SILVERMIC", dt_1100, headlines=fomc_hl)
         self.assertFalse(res_early["shield_active"])
+        self.assertFalse(res_early["should_exit_before_event"])
         self.assertEqual(res_early["event_name"], "US Fed FOMC Rate Decision")
 
-        # 2. Between 17:00 and 18:00 IST (17:45 IST), FOMC & CPI headlines activate Pre-US Pit Shield
+        # 2. Between 17:00 and 17:49 IST (17:45 IST), FOMC & CPI headlines activate SL tightening without premature exit
         dt_1745 = ist.localize(datetime(2026, 12, 9, 17, 45))
         res_fomc = EventRiskGuard.evaluate_active_position_shield("SILVERMIC", dt_1745, headlines=fomc_hl)
         self.assertTrue(res_fomc["shield_active"])
+        self.assertFalse(res_fomc["should_exit_before_event"])
         self.assertEqual(res_fomc["status"], "IMMINENT_MACRO_SHIELD")
         self.assertEqual(res_fomc["event_name"], "US Fed FOMC Rate Decision")
 
         res_cpi = EventRiskGuard.evaluate_active_position_shield("ZINCMINI", dt_1745, headlines=cpi_hl)
         self.assertTrue(res_cpi["shield_active"])
+        self.assertFalse(res_cpi["should_exit_before_event"])
         self.assertEqual(res_cpi["event_name"], "US CPI Inflation Release")
+
+        # 2b. At 17:50 IST (10m before 18:00 IST US pit open) on Fed/CPI day, flat exit before impact starts
+        dt_1750 = ist.localize(datetime(2026, 12, 9, 17, 50))
+        res_exit = EventRiskGuard.evaluate_active_position_shield("SILVERMIC", dt_1750, headlines=fomc_hl)
+        self.assertTrue(res_exit["shield_active"])
+        self.assertTrue(res_exit["should_exit_before_event"])
+
+        # 2c. Scheduled EIA Natural Gas release (Thu 19:30 IST) triggers PRE_EVENT_EXIT at 19:22 IST (<= 10m before)
+        dt_thu_1922 = ist.localize(datetime(2026, 12, 10, 19, 22))
+        res_eia = EventRiskGuard.evaluate_active_position_shield("NATURALGASM", dt_thu_1922)
+        self.assertTrue(res_eia["should_exit_before_event"])
+        self.assertEqual(res_eia["status"], "PRE_EVENT_EXIT")
 
         # 3. End-to-end exit monitor shields both a profitable SILVERMIC short (to breakeven)
         #    and a slightly offside ZINCMINI short (to 40% SL risk cap) before 18:00 IST
@@ -152,10 +167,13 @@ class TestNewsSentinel(unittest.TestCase):
             at.get_authoritative_contract_price = lambda sym, asset_type=None: price_map.get(sym, (None, None))
             at.EventRiskGuard.evaluate_active_position_shield = classmethod(
                 lambda cls, sym, current_dt_ist=None, headlines=None, fetch_live_news=False, company_name=None: {
-                    "shield_active": True, "status": "IMMINENT_MACRO_SHIELD",
+                    "shield_active": True,
+                    "should_exit_before_event": ((current_dt_ist.hour, current_dt_ist.minute) >= (17, 50)),
+                    "status": "IMMINENT_MACRO_SHIELD",
                     "event_name": "US Fed FOMC Rate Decision",
-                    "window": "Pre-US Pit Shield (17:00+ IST)",
+                    "window": "Pre-US Pit Shield (17:00-17:49 IST)" if (current_dt_ist.hour, current_dt_ist.minute) < (17, 50) else "Pre-US Pit Exit Cutoff (17:50+ IST)",
                     "headline": fomc_hl[0]["title"],
+                    "reason": "Imminent US Fed FOMC Rate Decision flagged in live news.",
                 }
             )
 
@@ -170,6 +188,21 @@ class TestNewsSentinel(unittest.TestCase):
             self.assertEqual(pt_zinc["stop_loss"], 352.10)  # 350.90 + 0.40 * (353.90 - 350.90)
             self.assertEqual(pt_zinc["previous_sl"], 353.90)
             self.assertEqual(len(alerter.sent), 2)
+
+            # 4. At 17:50 IST on Fed/CPI day, pre-event morning trades exit cleanly via PRE_EVENT_MACRO_EXIT
+            dt_exit_case = ist.localize(datetime(2026, 12, 9, 17, 50))
+            class _FakeDT1750(at.datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return dt_exit_case if tz is None else dt_exit_case.astimezone(tz)
+            at.datetime = _FakeDT1750
+            state["trades"][0]["paper_trade"]["entry_time"] = "09:00 AM IST"
+            state["trades"][1]["paper_trade"]["entry_time"] = "09:01 AM IST"
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=alerter)
+            self.assertEqual(state["trades"][0]["paper_trade"]["status"], "CLOSED")
+            self.assertEqual(state["trades"][0]["paper_trade"]["exit_trigger"], "PRE_EVENT_MACRO_EXIT")
+            self.assertEqual(state["trades"][1]["paper_trade"]["status"], "CLOSED")
+            self.assertEqual(state["trades"][1]["paper_trade"]["exit_trigger"], "PRE_EVENT_MACRO_EXIT")
         finally:
             at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled, at.EventRiskGuard.evaluate_active_position_shield = (
                 orig_load, orig_save, orig_auth, orig_dt, orig_auto, orig_shield
