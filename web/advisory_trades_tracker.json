@@ -3,6 +3,149 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-09Dec2026-0900-SILVERMIC",
+      "date": "09 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
+      "time_trigger": "09:00 AM IST",
+      "time_6pm": "09:00 AM IST",
+      "time_validation": "09:00 AM IST",
+      "time_615": "09:00 AM IST",
+      "time_exit": "11:45 PM IST",
+      "holding_type": "INTRADAY",
+      "is_swing_trade": false,
+      "confluence_score": null,
+      "target_1": 155450.0,
+      "target_2": 155450.0,
+      "symbol": "SILVERMIC",
+      "name": "Silver Micro",
+      "lot_size": 6,
+      "event_context": "Indicator Confluence: Pre-Volatility Coil Expansion (Sell Futures - Option A)",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 54.6, RSI: 38.0). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 54.6,
+        "rsi": 38.0,
+        "change_pct": -0.32,
+        "bb_width_pct": 16.05,
+        "daily_vol_pct": 4.01,
+        "close": 159500.0,
+        "ema50": 186882.61754335905,
+        "ema200": 186882.61754335905
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "BREAKOUT_MOMENTUM_EXPANSION",
+        "verdict_text": "Breakout Momentum Expansion \u26a1 (High-Conviction Breakout)",
+        "p_target_pct": 6.0,
+        "p_stop_pct": 28.7,
+        "p_neither_pct": 65.2,
+        "resolved_win_rate_pct": 17.4,
+        "expected_r": -0.179,
+        "target_r": 1.8,
+        "sample_bars": 2016,
+        "summary": "3,000 Replays: 6.0% Target | 28.7% Stop | Expected: -0.18R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.8,
+        "loss_at_stop_inr": 13500.0,
+        "potential_gain_inr": 24300.0,
+        "broker": "Dhan",
+        "est_charges_inr": 212.35,
+        "net_loss_at_stop_inr": 13712.35
+      },
+      "news_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": "Live News Catalyst Check",
+        "news_impact": "NEUTRAL",
+        "bull_hits": 0,
+        "bear_hits": 0,
+        "top_headlines": [
+          "Gold and silver price today, December 9: Check rates of 24K, 22K gold in Delhi, Mumbai, Kolkata other cities - Moneycontrol.com",
+          "Why Aya Gold & Silver (TSX:AYA) Is Back In The Spotlight",
+          "Silver Rate Today 09 Dec 2026 - Live Silver Prices Per 10gm & kg - Kotak Neo"
+        ],
+        "matched_headlines": [],
+        "reason": "News scan clear (10 headlines: 0 bullish / 0 bearish): Gold and silver price today, December 9: Check rates of 24K, 22K gold in Delhi, Mumbai, Kolkata other cities - Moneycontrol.com"
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9159,500.00",
+        "rationale": "Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 85.0/100. Entry: \u20b9159,500.00 | Stop tucked under structure: \u20b9161,750.00 | Target (1.8R): \u20b9155,450.00. 3,000 Replays: 6.0% Target | 28.7% Stop | Expected: -0.18R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))",
+        "reference_price": 159500.0,
+        "stop_loss": 161750.0,
+        "target": 155450.0,
+        "target_1": 155450.0,
+        "target_2": 155450.0,
+        "original_stop_loss": 161750.0,
+        "original_target": 155450.0
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 159500.0,
+        "action_taken": "Entered SELL 6 units @ \u20b9159,500.00",
+        "detail": "Pre-Volatility Coil Expansion (Sell Futures - Option A): Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 85.0/100. Entry: \u20b9159,500.00 | Stop tucked under structure: \u20b9161,750.00 | Target (1.8R): \u20b9155,450.00. | 3,000 Replays: 6.0% Target | 28.7% Stop | Expected: -0.18R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 6,
+        "entry_price": 159500.0,
+        "entry_time": "09:00 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "margin_required_inr": 143550.0,
+        "holding_type": "INTRADAY",
+        "target": 155450.0,
+        "target_1": 155450.0,
+        "target_2": 155450.0,
+        "breakeven_active": false,
+        "stop_loss": 161750.0,
+        "initial_stop_loss": 161750.0,
+        "original_sl": 161750.0,
+        "peak_high": 159500.0,
+        "trough_low": 159500.0,
+        "entry_day_high": 159500.0,
+        "entry_day_low": 159500.0
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Volatility Coil Expansion (Sell Futures - Option A) active: SELL @ \u20b9159,500.00 (Target: \u20b9155,450.00, SL: \u20b9161,750.00) | 3,000 Replays: 6.0% Target | 28.7% Stop | Expected: -0.18R (Breakout Momentum Expansion \u26a1 (High-Conviction Breakout))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [PRE-VOLATILITY COIL TRIGGER] Silver Micro SELL @ \u20b9159,500.00 (09:00 AM IST)",
+        "body": "\u26a1 <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n\ud83d\udcc5 <i>09 Dec 2026, 09:00 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset</b>: Silver Micro (SILVERMIC)\n\u2022 <b>Signal</b>: <b>SELL 6 units @ \u20b9159,500.00</b>\n\u2022 <b>Setup</b>: Pre-Volatility Coil Expansion (Sell Futures - Option A)\n\u2022 <b>Technical Rationale</b>: Option A Directional Futures: SELL confirmed on SILVERMIC. Pre-Volatility Coil squeeze released with macro trend alignment. PMRI Score: 85.0/100. Entry: \u20b9159,500.00 | Stop tucked under structure: \u20b9161,750.00 | Target (1.8R): \u20b9155,450.00.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (10 headlines: 0 bullish / 0 bearish): Gold and silver price today, December 9: Check rates of 24K, 22K gold in Delhi, Mumbai, Kolkata other cities - Moneycontrol.com\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>6.0% Win Prob | -0.18R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: \u20b9161,750.00 (Ultra-tight Coil Boundary Invalidation Stop)\n\u2022 <b>Target 1 (Breakeven Trail)</b>: \u20b9155,450.00 (1.5R to 2.0R)\n\u2022 <b>Target 2 (Runner)</b>: \u20b9155,450.00 (3.5R Explosive Runner)\n\u2022 <b>Capital Sizing</b>: \u20b9143,550 Margin Allocated (6 units | 3 dynamic futures slots on \u20b9409,216 balance)\n\u2022 <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-08Dec2026-0903-NATURALGASM",
       "date": "08 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Expansion (Sell Futures - Option A))",
@@ -50602,10 +50745,10 @@
       }
     }
   ],
-  "last_updated": "08 Dec 2026, 08:06 PM IST",
+  "last_updated": "09 Dec 2026, 09:00 AM IST",
   "summary": {
-    "total_signals": 504,
-    "executed_count": 65,
+    "total_signals": 505,
+    "executed_count": 66,
     "correct_count": 39,
     "wrong_count": 26,
     "protected_count": 439,
@@ -50618,12 +50761,12 @@
     "intraday_pnl_inr": 4331.7,
     "intraday_booked_profit_inr": 4331.7,
     "intraday_pool_balance_inr": 64331.7,
-    "avg_trade_pnl_inr": 1680.24,
-    "active_trades_count": 0,
+    "avg_trade_pnl_inr": 1654.79,
+    "active_trades_count": 1,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 409215.89,
-    "used_margin_inr": 0,
-    "available_cash_inr": 409215.89,
+    "used_margin_inr": 143550.0,
+    "available_cash_inr": 265665.89,
     "net_worth_inr": 409215.89,
     "futures_bonus_slots": 1,
     "max_concurrent_commodities": 3,
@@ -50642,7 +50785,7 @@
     "last_1y_intraday_pnl_inr": 1894.38,
     "last_1y_intraday_roi_pct": 3.16,
     "performance_metrics": {
-      "as_of_date": "08 Dec 2026",
+      "as_of_date": "09 Dec 2026",
       "lookback_days": 365,
       "futures": {
         "initial_capital_inr": 300000.0,
@@ -50654,9 +50797,9 @@
         "roi_pct_initial_capital": 34.96,
         "realized_roi_pct": 34.96,
         "unrealized_roi_pct": 0.0,
-        "called_count": 35,
+        "called_count": 36,
         "closed_count": 85,
-        "active_count": 0,
+        "active_count": 1,
         "won_count": 20,
         "lost_count": 15,
         "win_rate_pct": 57.1,
@@ -50665,12 +50808,12 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": 55.79,
         "last_1y_closed_count": 372,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 1,
         "last_1y_won_count": 48,
         "last_1y_lost_count": 48,
         "last_1y_win_rate_pct": 50.0,
-        "last_1y_window_start": "08 Dec 2025",
-        "last_1y_window_end": "08 Dec 2026"
+        "last_1y_window_start": "09 Dec 2025",
+        "last_1y_window_end": "09 Dec 2026"
       },
       "intraday": {
         "initial_capital_inr": 60000.0,
@@ -50697,8 +50840,8 @@
         "last_1y_won_count": 28,
         "last_1y_lost_count": 34,
         "last_1y_win_rate_pct": 45.2,
-        "last_1y_window_start": "08 Dec 2025",
-        "last_1y_window_end": "08 Dec 2026"
+        "last_1y_window_start": "09 Dec 2025",
+        "last_1y_window_end": "09 Dec 2026"
       },
       "combined": {
         "initial_capital_inr": 300000.0,
@@ -50710,9 +50853,9 @@
         "roi_pct_initial_capital": 36.41,
         "realized_roi_pct": 36.41,
         "unrealized_roi_pct": 0.0,
-        "called_count": 65,
+        "called_count": 66,
         "closed_count": 115,
-        "active_count": 0,
+        "active_count": 1,
         "won_count": 39,
         "lost_count": 26,
         "win_rate_pct": 60.0,
@@ -50721,19 +50864,19 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": 56.42,
         "last_1y_closed_count": 434,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 1,
         "last_1y_won_count": 76,
         "last_1y_lost_count": 82,
         "last_1y_win_rate_pct": 48.1,
-        "last_1y_window_start": "08 Dec 2025",
-        "last_1y_window_end": "08 Dec 2026"
+        "last_1y_window_start": "09 Dec 2025",
+        "last_1y_window_end": "09 Dec 2026"
       }
     }
   },
   "check_715_sent_date": "30 Nov 2026",
   "day_slot_lock": {
-    "date": "08 Dec 2026",
-    "start_balance_inr": 406920.53,
+    "date": "09 Dec 2026",
+    "start_balance_inr": 409215.89,
     "max_slots": 3
   }
 }
