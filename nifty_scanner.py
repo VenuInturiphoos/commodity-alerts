@@ -263,11 +263,13 @@ def scan_nifty50_opportunities(output_path='web/nifty_crossover_oversold.json'):
         adx_val = float(d.get('ADX') or 20.0)
         ema20_val = float(d.get('EMA20') or close)
         avg_vol_10d = float(d.get('average_volume_10d_calc') or 0.0)
-        # Prorate 10-day average full-day volume by elapsed fraction of the 375-min NSE session (09:15 - 15:30 IST)
+        # Prorate 10-day average volume by elapsed session time; TradingView India scanner volume
+        # carries ~15m exchange reporting lag during market hours, so adjust elapsed window accordingly.
         if avg_vol_10d > 0 and volume > 0:
             if now_ist.weekday() < 5 and (9 * 60 + 15) <= (now_ist.hour * 60 + now_ist.minute) < (15 * 60 + 30):
-                elapsed_mins = max(5.0, (now_ist.hour * 60 + now_ist.minute) - (9 * 60 + 15))
-                expected_vol_so_far = avg_vol_10d * min(1.0, elapsed_mins / 375.0)
+                raw_elapsed = (now_ist.hour * 60 + now_ist.minute) - (9 * 60 + 15)
+                lag_adj_elapsed = max(5.0, raw_elapsed - 15.0) if raw_elapsed > 20.0 else max(5.0, raw_elapsed * 0.65)
+                expected_vol_so_far = avg_vol_10d * min(1.0, lag_adj_elapsed / 375.0)
                 vol_ratio = round(volume / max(expected_vol_so_far, 1.0), 2)
             else:
                 vol_ratio = round(volume / avg_vol_10d, 2)

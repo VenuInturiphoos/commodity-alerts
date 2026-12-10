@@ -593,9 +593,14 @@ class TestTradingGuards(unittest.TestCase):
             self.assertTrue(ctx["has_bars"])
             self.assertGreaterEqual(ctx["bar_vol_spike"], 2.5)
             self.assertAlmostEqual(ctx["prev_bar_close"], 389.6, places=2)
+            self.assertGreater(ctx.get("cum_vol", 0), 400000)
         finally:
             at.datetime = orig_dt2
             at.requests.get = orig_get
+
+        trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertIn("if nifty_benchmark_chg < -0.35:", trig_src)
+        self.assertIn("float(ctx_5m.get('cum_vol') or 0.0) > 0", trig_src)
 
 
 if __name__ == "__main__":

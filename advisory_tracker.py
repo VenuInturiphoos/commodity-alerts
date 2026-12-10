@@ -5682,7 +5682,7 @@ def _fetch_intraday_5m_context(symbol, cur_p, atr, open_fallback=0.0, day_h_fall
                         'orb_atr': ((orb_h - orb_l) / atr) if (atr and atr > 0) else 0.0,
                         'range_atr': ((day_h - day_l) / atr) if (atr and atr > 0) else 0.0,
                         'open_atr': (abs(cur_p - open_b) / atr) if (atr and atr > 0 and open_b > 0) else 0.0,
-                        'vwap': round(vwap, 2),
+                        'vwap': round(vwap, 2), 'cum_vol': round(vol_sum, 0),
                         'prev_bar_close': prev_completed_close, 'last_bar_close': last_completed_close, 'bar_vol_spike': spike,
                     })
     except Exception:
@@ -7170,15 +7170,15 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             nifty_benchmark_chg = live_nifty_chg if live_nifty_chg is not None else stock_breadth_chg
 
             # Institutional Intraday Stock Selection Engine:
-            # When broad market is negative (< -0.15%), block BUY breakouts and prioritize high-velocity shorts.
-            # When broad market is positive (> +0.15%), block SHORT breakdowns and prioritize high-momentum longs.
-            # When neutral (-0.15% to +0.15%), allow both but require robust volume confirmation.
-            if nifty_benchmark_chg < -0.15:
+            # When broad market is clearly negative (< -0.35%), block BUY breakouts and prioritize high-velocity shorts.
+            # When broad market is clearly positive (> +0.35%), block SHORT breakdowns and prioritize high-momentum longs.
+            # When neutral/mixed (-0.35% to +0.35%), allow both so strong RS leaders aren't suppressed on mild drift days.
+            if nifty_benchmark_chg < -0.35:
                 long_candidates = []
                 short_candidates = IntradayStockSelector.rank_candidates(equity_stocks, action="SELL")
                 curated_intraday_stocks = short_candidates
                 print(f"🌊 Nifty Breadth Gate (BEARISH TIDE {nifty_benchmark_chg:+.2f}%): Long breakouts blocked. Curated {len(short_candidates)} prime breakdown short candidates.")
-            elif nifty_benchmark_chg > 0.15:
+            elif nifty_benchmark_chg > 0.35:
                 long_candidates = IntradayStockSelector.rank_candidates(equity_stocks, action="BUY")
                 short_candidates = []
                 curated_intraday_stocks = long_candidates
@@ -7355,6 +7355,13 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 orb_h, orb_l, orb_atr = ctx_5m['orb_h'], ctx_5m['orb_l'], ctx_5m['orb_atr']
                 range_atr, open_atr = ctx_5m['range_atr'], ctx_5m['open_atr']
                 prev_bar_c, bar_spike = ctx_5m['prev_bar_close'], ctx_5m['bar_vol_spike']
+                # Replace 15m-delayed TradingView volume_ratio with 0s live Yahoo cumulative volume when available
+                avg_vol_10d = float(s.get('avg_volume_10d') or 0.0)
+                if ctx_5m.get('has_bars') and float(ctx_5m.get('cum_vol') or 0.0) > 0 and avg_vol_10d > 0:
+                    elapsed_nse = max(5.0, (hour * 60 + minute) - (9 * 60 + 15))
+                    expected_cum = avg_vol_10d * min(1.0, elapsed_nse / 375.0)
+                    live_vr = round(float(ctx_5m['cum_vol']) / max(expected_cum, 1.0), 2)
+                    vol_ratio = max(vol_ratio, live_vr)
                 if range_atr > 0.60 or open_atr > 0.45:
                     continue
 
@@ -7473,13 +7480,13 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
 
                 if eq_triggered and eq_action and eq_sl and eq_tgt:
                     # Pillar 2 Gate Check: Nifty Market Breadth Gate (Trade WITH the Tide)
-                    if eq_action == "BUY" and nifty_benchmark_chg < -0.15:
-                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} BUY: Broad market tide is negative ({nifty_benchmark_chg:+.2f}%). Counter-trend long forbidden.")
+                    if eq_action == "BUY" and nifty_benchmark_chg < -0.35:
+                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} BUY: Broad market tide is strongly negative ({nifty_benchmark_chg:+.2f}%). Counter-trend long forbidden.")
                         continue
-                    if eq_action == "SELL" and nifty_benchmark_chg > 0.15:
-                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} SELL: Broad market tide is positive ({nifty_benchmark_chg:+.2f}%). Counter-trend short forbidden.")
+                    if eq_action == "SELL" and nifty_benchmark_chg > 0.35:
+                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} SELL: Broad market tide is strongly positive ({nifty_benchmark_chg:+.2f}%). Counter-trend short forbidden.")
                         continue
-                    if (-0.15 <= nifty_benchmark_chg <= 0.15) and (vol_ratio < 0.75 or (ctx_5m.get('has_bars') and bar_spike < 1.15)):
+                    if (-0.35 <= nifty_benchmark_chg <= 0.35) and (vol_ratio < 0.75 or (ctx_5m.get('has_bars') and bar_spike < 1.15)):
                         print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 0.75x or 5m spike {bar_spike:.2f}x < 1.15x.")
                         continue
 
