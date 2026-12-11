@@ -120,8 +120,8 @@
         "entry_time": "04:54 PM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -1.1,
-        "pnl_inr": -1650.0,
+        "pnl_points": -0.5,
+        "pnl_inr": -750.0,
         "status": "ACTIVE",
         "margin_required_inr": 101871.0,
         "holding_type": "INTRADAY",
@@ -129,13 +129,16 @@
         "target_1": 386.14,
         "target_2": 386.14,
         "breakeven_active": false,
-        "stop_loss": 372.39,
+        "stop_loss": 375.34,
         "initial_stop_loss": 372.39,
         "original_sl": 372.39,
         "peak_high": 377.4,
         "trough_low": 376.2,
         "entry_day_high": 377.3,
-        "entry_day_low": 377.3
+        "entry_day_low": 377.3,
+        "event_protection_active": true,
+        "previous_sl": 372.39,
+        "sl_updated_epoch": 1796988600.677772
       },
       "eod_outcome": {
         "session_close": null,
@@ -151,8 +154,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 376.2,
-        "change_pct": -0.29
+        "current_price": 376.8,
+        "change_pct": -0.13
       }
     },
     {
@@ -290,7 +293,8 @@
         "trailing_sl_active": true,
         "previous_sl": 346.8,
         "sl_updated_epoch": 1796987879.818865,
-        "stage_2_profit_locked": true
+        "stage_2_profit_locked": true,
+        "event_protection_active": true
       },
       "eod_outcome": {
         "session_close": null,
@@ -425,8 +429,8 @@
         "entry_time": "01:03 PM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 2101.0,
-        "pnl_inr": 12606.0,
+        "pnl_points": 2162.0,
+        "pnl_inr": 12972.0,
         "status": "ACTIVE",
         "margin_required_inr": 138779.1,
         "holding_type": "INTRADAY",
@@ -444,7 +448,8 @@
         "trailing_sl_active": true,
         "previous_sl": 155550.0,
         "sl_updated_epoch": 1796987960.312951,
-        "stage_2_profit_locked": true
+        "stage_2_profit_locked": true,
+        "event_protection_active": true
       },
       "eod_outcome": {
         "session_close": null,
@@ -460,8 +465,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 156300.0,
-        "change_pct": 1.36
+        "current_price": 156361.0,
+        "change_pct": 1.4
       }
     },
     {
@@ -54173,7 +54178,7 @@
       }
     }
   ],
-  "last_updated": "11 Dec 2026, 04:59 PM IST",
+  "last_updated": "11 Dec 2026, 05:00 PM IST",
   "summary": {
     "total_signals": 527,
     "executed_count": 82,
@@ -54204,13 +54209,13 @@
     "next_futures_slot_threshold_inr": 100000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
-    "roi_pct_initial_capital": 32.49,
-    "futures_roi_pct": 31.21,
+    "roi_pct_initial_capital": 32.91,
+    "futures_roi_pct": 31.63,
     "intraday_roi_pct": 6.39,
-    "last_1y_pnl_inr": 157514.85,
-    "last_1y_roi_pct": 52.5,
-    "last_1y_futures_pnl_inr": 156115.45,
-    "last_1y_futures_roi_pct": 52.04,
+    "last_1y_pnl_inr": 158780.85,
+    "last_1y_roi_pct": 52.93,
+    "last_1y_futures_pnl_inr": 157381.45,
+    "last_1y_futures_roi_pct": 52.46,
     "last_1y_intraday_pnl_inr": 1399.4,
     "last_1y_intraday_roi_pct": 2.33,
     "performance_metrics": {
@@ -54219,23 +54224,23 @@
       "futures": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 74865.13,
-        "unrealized_pnl_inr": 18756.0,
-        "total_pnl_inr": 93621.13,
+        "unrealized_pnl_inr": 20022.0,
+        "total_pnl_inr": 94887.13,
         "gross_pnl_inr": 83210.87,
         "charges_inr": 8345.74,
-        "roi_pct_initial_capital": 31.21,
+        "roi_pct_initial_capital": 31.63,
         "realized_roi_pct": 24.96,
-        "unrealized_roi_pct": 6.25,
+        "unrealized_roi_pct": 6.67,
         "called_count": 47,
         "closed_count": 94,
         "active_count": 3,
         "won_count": 21,
         "lost_count": 23,
         "win_rate_pct": 47.7,
-        "last_1y_pnl_inr": 156115.45,
+        "last_1y_pnl_inr": 157381.45,
         "last_1y_realized_pnl_inr": 137359.45,
-        "last_1y_unrealized_pnl_inr": 18756.0,
-        "last_1y_roi_pct": 52.04,
+        "last_1y_unrealized_pnl_inr": 20022.0,
+        "last_1y_roi_pct": 52.46,
         "last_1y_closed_count": 381,
         "last_1y_active_count": 3,
         "last_1y_won_count": 49,
@@ -54275,23 +54280,23 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 78701.85,
-        "unrealized_pnl_inr": 18756.0,
-        "total_pnl_inr": 97457.85,
+        "unrealized_pnl_inr": 20022.0,
+        "total_pnl_inr": 98723.85,
         "gross_pnl_inr": 89294.76,
         "charges_inr": 10592.91,
-        "roi_pct_initial_capital": 32.49,
+        "roi_pct_initial_capital": 32.91,
         "realized_roi_pct": 26.23,
-        "unrealized_roi_pct": 6.25,
+        "unrealized_roi_pct": 6.67,
         "called_count": 82,
         "closed_count": 129,
         "active_count": 3,
         "won_count": 42,
         "lost_count": 37,
         "win_rate_pct": 53.2,
-        "last_1y_pnl_inr": 157514.85,
+        "last_1y_pnl_inr": 158780.85,
         "last_1y_realized_pnl_inr": 138758.85,
-        "last_1y_unrealized_pnl_inr": 18756.0,
-        "last_1y_roi_pct": 52.5,
+        "last_1y_unrealized_pnl_inr": 20022.0,
+        "last_1y_roi_pct": 52.93,
         "last_1y_closed_count": 448,
         "last_1y_active_count": 3,
         "last_1y_won_count": 79,
