@@ -127,31 +127,38 @@
         "entry_time": "10:25 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": 0.65,
+        "pnl_inr": 163.8,
         "status": "ACTIVE",
         "target": 426.17,
         "stop_loss": 415.32,
         "initial_stop_loss": 415.32,
         "original_sl": 415.32,
-        "peak_high": 420.25,
+        "peak_high": 420.9,
         "trough_low": 420.25,
         "margin_required_inr": 21180.6,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9415.32)",
         "pnl_display": "Ticking Live...",
-        "summary": "Pre-Move VWAP Pullback Breakout active: BUY @ \u20b9420.25 (Target: \u20b9426.17, SL: \u20b9415.32) | 3,000 Replays: 30.1% Target | 24.1% Stop | Expected: +0.12R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (11% to target). Technical SL fixed @ \u20b9415.32; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Bharat Electronics Limited BUY @ \u20b9420.25 (10:25 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>11 Dec 2026, 10:25 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Bharat Electronics Limited (BEL)</b>\n\u2022 <b>Signal</b>: <b>BUY 252 shares @ \u20b9420.25</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakout\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b9419.54 (ADX 21.4 | Range spent 58% ATR | Chg +0.23%). Entering 2nd expansion leg with 42% ATR runway left.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (7 headlines: 0 bullish / 0 bearish): BEL share: Macquarie sees 31% upside, maintains Outperform with THIS target - Zee Business\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>30.1% Win Prob | +0.12R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9415.32</b> (Risk at stop: \u20b91,242.36)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9426.17</b>\n\u2022 <b>Position Value</b>: \u20b9105,903.00 (MIS Margin Blocked: \u20b921,180.60 / \u20b963,828 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 420.9,
+        "change_pct": 0.15
+      }
     },
     {
       "id": "ADV-11Dec2026-1025-TECHMFUT",
@@ -277,14 +284,14 @@
         "entry_time": "10:25 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": 0.5,
+        "pnl_inr": 300.0,
         "status": "ACTIVE",
         "target": 973.73,
         "stop_loss": 943.88,
         "initial_stop_loss": 943.88,
         "original_sl": 943.88,
-        "peak_high": 957.45,
+        "peak_high": 957.95,
         "trough_low": 957.45,
         "margin_required_inr": 114720.0,
         "product_type": "NRML_FUTURES"
@@ -301,7 +308,11 @@
         "subject": "\ud83c\udfaf [NSE STOCK FUTURE TRIGGER] Tech Mahindra Futures BUY @ \u20b9957.45 (10:25 AM IST)",
         "body": "\ud83c\udfaf <b>REAL-TIME NSE STOCK FUTURE TRIGGER</b>\n\ud83d\udcc5 <i>11 Dec 2026, 10:25 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Contract</b>: <b>Tech Mahindra Futures (TECHM-FUT)</b> [Ticker: GROWW:TECHM26DECFUT]\n\u2022 <b>Action</b>: <b>BUY 1 Lot (600 units) @ \u20b9957.45</b>\n\u2022 <b>Technical Setup</b>: 20-Day / High-Beta Volatility Breakout\n\u2022 <b>Technical Rationale</b>: High-Beta breakout momentum (Chg: +0.87%) with healthy RSI (60.1) holding above VWAP. Sized with realistic intraday 1.2R target.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (1 headlines: 0 bullish / 0 bearish): Tech Mahindra Launches Agentic AI Platform to Accelerate Post-Market Surveillance Decisions for Life Sciences and Healthcare Organizations\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>30.2% Win Prob | +0.08R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9943.88</b> (Max loss strictly \u20b98,142.00 <= \u20b915,000)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9973.73</b>\n\u2022 <b>Contract Value</b>: \u20b9574,470.00 (Margin Required: \u20b9114,720.00)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 957.95,
+        "change_pct": 0.05
+      }
     },
     {
       "id": "ADV-11Dec2026-0955-NMDC",
@@ -425,8 +436,8 @@
         "entry_time": "09:55 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.11,
-        "pnl_inr": 176.66,
+        "pnl_points": 0.08,
+        "pnl_inr": 128.48,
         "status": "ACTIVE",
         "target": 65.47,
         "stop_loss": 66.88,
@@ -454,8 +465,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 66.13,
-        "change_pct": -0.17
+        "current_price": 66.16,
+        "change_pct": -0.12
       }
     },
     {
@@ -580,8 +591,8 @@
         "entry_time": "09:40 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 9.4,
-        "pnl_inr": 723.8,
+        "pnl_points": 9.3,
+        "pnl_inr": 716.1,
         "status": "ACTIVE",
         "target": 1367.25,
         "stop_loss": 1383.4,
@@ -611,8 +622,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1376.2,
-        "change_pct": -0.68
+        "current_price": 1376.3,
+        "change_pct": -0.67
       }
     },
     {
@@ -732,8 +743,8 @@
         "entry_time": "09:26 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -0.5,
-        "pnl_inr": -1000.0,
+        "pnl_points": -0.4,
+        "pnl_inr": -800.0,
         "status": "ACTIVE",
         "margin_required_inr": 135216.0,
         "holding_type": "INTRADAY",
@@ -763,8 +774,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 375.1,
-        "change_pct": -0.13
+        "current_price": 375.2,
+        "change_pct": -0.11
       }
     },
     {
@@ -53465,7 +53476,7 @@
       }
     }
   ],
-  "last_updated": "11 Dec 2026, 10:25 AM IST",
+  "last_updated": "11 Dec 2026, 10:26 AM IST",
   "summary": {
     "total_signals": 524,
     "executed_count": 79,
@@ -53496,38 +53507,38 @@
     "next_futures_slot_threshold_inr": 100000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
-    "roi_pct_initial_capital": 30.29,
-    "futures_roi_pct": 28.71,
-    "intraday_roi_pct": 7.88,
-    "last_1y_pnl_inr": 150913.85,
-    "last_1y_roi_pct": 50.3,
-    "last_1y_futures_pnl_inr": 148622.49,
-    "last_1y_futures_roi_pct": 49.54,
-    "last_1y_intraday_pnl_inr": 2291.36,
-    "last_1y_intraday_roi_pct": 3.82,
+    "roi_pct_initial_capital": 30.49,
+    "futures_roi_pct": 28.88,
+    "intraday_roi_pct": 8.06,
+    "last_1y_pnl_inr": 151521.77,
+    "last_1y_roi_pct": 50.51,
+    "last_1y_futures_pnl_inr": 149122.49,
+    "last_1y_futures_roi_pct": 49.71,
+    "last_1y_intraday_pnl_inr": 2399.28,
+    "last_1y_intraday_roi_pct": 4.0,
     "performance_metrics": {
       "as_of_date": "11 Dec 2026",
       "lookback_days": 365,
       "futures": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 87128.17,
-        "unrealized_pnl_inr": -1000.0,
-        "total_pnl_inr": 86128.17,
+        "unrealized_pnl_inr": -500.0,
+        "total_pnl_inr": 86628.17,
         "gross_pnl_inr": 95100.87,
         "charges_inr": 7972.7,
-        "roi_pct_initial_capital": 28.71,
+        "roi_pct_initial_capital": 28.88,
         "realized_roi_pct": 29.04,
-        "unrealized_roi_pct": -0.33,
+        "unrealized_roi_pct": -0.17,
         "called_count": 44,
         "closed_count": 92,
         "active_count": 2,
         "won_count": 21,
         "lost_count": 21,
         "win_rate_pct": 50.0,
-        "last_1y_pnl_inr": 148622.49,
+        "last_1y_pnl_inr": 149122.49,
         "last_1y_realized_pnl_inr": 149622.49,
-        "last_1y_unrealized_pnl_inr": -1000.0,
-        "last_1y_roi_pct": 49.54,
+        "last_1y_unrealized_pnl_inr": -500.0,
+        "last_1y_roi_pct": 49.71,
         "last_1y_closed_count": 379,
         "last_1y_active_count": 2,
         "last_1y_won_count": 49,
@@ -53539,23 +53550,23 @@
       "intraday": {
         "initial_capital_inr": 60000.0,
         "realized_pnl_inr": 3828.22,
-        "unrealized_pnl_inr": 900.46,
-        "total_pnl_inr": 4728.68,
+        "unrealized_pnl_inr": 1008.38,
+        "total_pnl_inr": 4836.6,
         "gross_pnl_inr": 5821.47,
         "charges_inr": 1993.25,
-        "roi_pct_initial_capital": 7.88,
+        "roi_pct_initial_capital": 8.06,
         "realized_roi_pct": 6.38,
-        "unrealized_roi_pct": 1.5,
+        "unrealized_roi_pct": 1.68,
         "called_count": 35,
         "closed_count": 32,
         "active_count": 3,
         "won_count": 20,
         "lost_count": 12,
         "win_rate_pct": 62.5,
-        "last_1y_pnl_inr": 2291.36,
+        "last_1y_pnl_inr": 2399.28,
         "last_1y_realized_pnl_inr": 1390.9,
-        "last_1y_unrealized_pnl_inr": 900.46,
-        "last_1y_roi_pct": 3.82,
+        "last_1y_unrealized_pnl_inr": 1008.38,
+        "last_1y_roi_pct": 4.0,
         "last_1y_closed_count": 64,
         "last_1y_active_count": 3,
         "last_1y_won_count": 29,
@@ -53567,23 +53578,23 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 90956.39,
-        "unrealized_pnl_inr": -99.54,
-        "total_pnl_inr": 90856.85,
+        "unrealized_pnl_inr": 508.38,
+        "total_pnl_inr": 91464.77,
         "gross_pnl_inr": 100922.34,
         "charges_inr": 9965.95,
-        "roi_pct_initial_capital": 30.29,
+        "roi_pct_initial_capital": 30.49,
         "realized_roi_pct": 30.32,
-        "unrealized_roi_pct": -0.03,
+        "unrealized_roi_pct": 0.17,
         "called_count": 79,
         "closed_count": 124,
         "active_count": 5,
         "won_count": 41,
         "lost_count": 33,
         "win_rate_pct": 55.4,
-        "last_1y_pnl_inr": 150913.85,
+        "last_1y_pnl_inr": 151521.77,
         "last_1y_realized_pnl_inr": 151013.39,
-        "last_1y_unrealized_pnl_inr": -99.54,
-        "last_1y_roi_pct": 50.3,
+        "last_1y_unrealized_pnl_inr": 508.38,
+        "last_1y_roi_pct": 50.51,
         "last_1y_closed_count": 443,
         "last_1y_active_count": 5,
         "last_1y_won_count": 78,
