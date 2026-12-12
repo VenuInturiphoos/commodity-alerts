@@ -3,6 +3,455 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-12Dec2026-0901-GOLDTEN",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "GOLDTEN",
+      "name": "Gold Ten (Micro)",
+      "lot_size": 19,
+      "event_context": "Normal Open (-0.53%) | CPR: 0.79%",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / AWAIT 1:30 PM BREAKOUT",
+        "rationale": "Opening within normal daily value area (-0.53%). Zero statistical gap edge; standing aside for London open.",
+        "reference_price": 127688.0,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "NO_GAP_STAND_ASIDE",
+        "price_615": 127688.0,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Normal opening range. Awaiting 1:30 PM European session breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:01 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Chop \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside during morning open chop. 100% capital protected."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-SILVERMIC",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "SILVERMIC",
+      "name": "Silver Micro",
+      "lot_size": 6,
+      "event_context": "MCX Open Gap (-1.60%) | CPR: 1.20%",
+      "time_machine": null,
+      "risk_check": null,
+      "suggestion_6pm": {
+        "status": "MORNING_GAP_TRADE",
+        "action_text": "STAND ASIDE / HARD RISK STOP",
+        "rationale": "Reward:Risk ratio 0.56 is below minimum requirement of 1.1R (Risk: 8663.5 pts, Reward: 4852.7 pts).",
+        "reference_price": 155092.0,
+        "stop_loss": 163755.47,
+        "target": 150239.33
+      },
+      "check_615": {
+        "checked": true,
+        "status": "HARD_RISK_STAND_ASIDE",
+        "price_615": 155092.0,
+        "action_taken": "Stood Aside",
+        "detail": "Reward:Risk ratio 0.56 is below minimum requirement of 1.1R (Risk: 8663.5 pts, Reward: 4852.7 pts)."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": null,
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Risk Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside: Reward:Risk ratio 0.56 is below minimum requirement of 1.1R (Risk: 8663.5 pts, Reward: 4852.7 pts)."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-CRUDEOILM",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "CRUDEOILM",
+      "name": "Crude Oil Mini",
+      "lot_size": 100,
+      "event_context": "MCX Open Gap (-6.19%) | CPR: 3.23%",
+      "time_machine": null,
+      "risk_check": null,
+      "suggestion_6pm": {
+        "status": "MORNING_GAP_TRADE",
+        "action_text": "STAND ASIDE / HARD RISK STOP",
+        "rationale": "Reward:Risk ratio 0.48 is below minimum requirement of 1.1R (Risk: 590.8 pts, Reward: 282.3 pts).",
+        "reference_price": 7144.0,
+        "stop_loss": 7734.79,
+        "target": 6861.67
+      },
+      "check_615": {
+        "checked": true,
+        "status": "HARD_RISK_STAND_ASIDE",
+        "price_615": 7144.0,
+        "action_taken": "Stood Aside",
+        "detail": "Reward:Risk ratio 0.48 is below minimum requirement of 1.1R (Risk: 590.8 pts, Reward: 282.3 pts)."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": null,
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Risk Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside: Reward:Risk ratio 0.48 is below minimum requirement of 1.1R (Risk: 590.8 pts, Reward: 282.3 pts)."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-NATURALGASM",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "NATURALGASM",
+      "name": "Natural Gas Mini",
+      "lot_size": 2750,
+      "event_context": "MCX Open Gap (++0.98%) | CPR: 0.20%",
+      "time_machine": null,
+      "risk_check": null,
+      "suggestion_6pm": {
+        "status": "MORNING_GAP_TRADE",
+        "action_text": "STAND ASIDE / HARD RISK STOP",
+        "rationale": "Reward:Risk ratio 0.74 is below minimum requirement of 1.1R (Risk: 21.4 pts, Reward: 15.9 pts).",
+        "reference_price": 372.8,
+        "stop_loss": 351.35,
+        "target": 388.67
+      },
+      "check_615": {
+        "checked": true,
+        "status": "HARD_RISK_STAND_ASIDE",
+        "price_615": 372.8,
+        "action_taken": "Stood Aside",
+        "detail": "Reward:Risk ratio 0.74 is below minimum requirement of 1.1R (Risk: 21.4 pts, Reward: 15.9 pts)."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": null,
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Risk Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside: Reward:Risk ratio 0.74 is below minimum requirement of 1.1R (Risk: 21.4 pts, Reward: 15.9 pts)."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-COPPERM",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "COPPERM",
+      "name": "Copper Mini",
+      "lot_size": 2000,
+      "event_context": "MCX Open Gap (-1.07%) | CPR: 0.68%",
+      "time_machine": null,
+      "risk_check": null,
+      "suggestion_6pm": {
+        "status": "MORNING_GAP_TRADE",
+        "action_text": "STAND ASIDE / HARD RISK STOP",
+        "rationale": "Reward:Risk ratio 0.43 is below minimum requirement of 1.1R (Risk: 38.0 pts, Reward: 16.3 pts).",
+        "reference_price": 1147.0,
+        "stop_loss": 1184.97,
+        "target": 1130.73
+      },
+      "check_615": {
+        "checked": true,
+        "status": "HARD_RISK_STAND_ASIDE",
+        "price_615": 1147.0,
+        "action_taken": "Stood Aside",
+        "detail": "Reward:Risk ratio 0.43 is below minimum requirement of 1.1R (Risk: 38.0 pts, Reward: 16.3 pts)."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": null,
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Risk Protected \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside: Reward:Risk ratio 0.43 is below minimum requirement of 1.1R (Risk: 38.0 pts, Reward: 16.3 pts)."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-ZINCMINI",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ZINCMINI",
+      "name": "Zinc Mini",
+      "lot_size": 4000,
+      "event_context": "Normal Open (-0.46%) | CPR: 0.63%",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / AWAIT 1:30 PM BREAKOUT",
+        "rationale": "Opening within normal daily value area (-0.46%). Zero statistical gap edge; standing aside for London open.",
+        "reference_price": 348.2,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "NO_GAP_STAND_ASIDE",
+        "price_615": 348.2,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Normal opening range. Awaiting 1:30 PM European session breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:01 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Chop \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside during morning open chop. 100% capital protected."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-ALUMINI",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ALUMINI",
+      "name": "Aluminium Mini",
+      "lot_size": 6000,
+      "event_context": "Normal Open (-0.55%) | CPR: 0.43%",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / AWAIT 1:30 PM BREAKOUT",
+        "rationale": "Opening within normal daily value area (-0.55%). Zero statistical gap edge; standing aside for London open.",
+        "reference_price": 299.5,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "NO_GAP_STAND_ASIDE",
+        "price_615": 299.5,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Normal opening range. Awaiting 1:30 PM European session breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:01 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Chop \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside during morning open chop. 100% capital protected."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-ZINCMINI",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ZINCMINI",
+      "name": "Zinc Mini",
+      "lot_size": 4000,
+      "event_context": "Normal Open (-0.46%) | CPR: 0.63%",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / AWAIT 1:30 PM BREAKOUT",
+        "rationale": "Opening within normal daily value area (-0.46%). Zero statistical gap edge; standing aside for London open.",
+        "reference_price": 348.2,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "NO_GAP_STAND_ASIDE",
+        "price_615": 348.2,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Normal opening range. Awaiting 1:30 PM European session breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:01 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Chop \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside during morning open chop. 100% capital protected."
+      }
+    },
+    {
+      "id": "ADV-12Dec2026-0901-ALUMINI",
+      "date": "12 Dec 2026",
+      "session_name": "Morning Pulse (09:01 AM)",
+      "time_trigger": "09:01 AM IST",
+      "time_6pm": "09:01 AM IST",
+      "time_validation": "09:15 AM IST",
+      "time_615": "09:15 AM IST",
+      "time_exit": "11:45 PM IST",
+      "symbol": "ALUMINI",
+      "name": "Aluminium Mini",
+      "lot_size": 6000,
+      "event_context": "Normal Open (-0.55%) | CPR: 0.43%",
+      "suggestion_6pm": {
+        "status": "STAND_ASIDE",
+        "action_text": "STAND ASIDE / AWAIT 1:30 PM BREAKOUT",
+        "rationale": "Opening within normal daily value area (-0.55%). Zero statistical gap edge; standing aside for London open.",
+        "reference_price": 299.5,
+        "stop_loss": null,
+        "target": null
+      },
+      "check_615": {
+        "checked": true,
+        "status": "NO_GAP_STAND_ASIDE",
+        "price_615": 299.5,
+        "action_taken": "Stood Aside (0 Units)",
+        "detail": "Normal opening range. Awaiting 1:30 PM European session breakout."
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "STAND_ASIDE",
+        "quantity": 0,
+        "entry_price": null,
+        "entry_time": "09:01 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "STAND_ASIDE"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PROTECTED",
+        "badge": "Avoided Chop \ud83d\udee1\ufe0f",
+        "pnl_display": "\u20b90.00",
+        "summary": "Stood aside during morning open chop. 100% capital protected."
+      }
+    },
+    {
       "id": "ADV-11Dec2026-1922-SILVERMIC",
       "date": "11 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Pre-Volatility Coil Wyckoff Spring (Buy Futures - Option A))",
@@ -54710,13 +55159,13 @@
       }
     }
   ],
-  "last_updated": "11 Dec 2026, 08:47 PM IST",
+  "last_updated": "12 Dec 2026, 11:31 AM IST",
   "summary": {
-    "total_signals": 529,
+    "total_signals": 538,
     "executed_count": 84,
     "correct_count": 44,
     "wrong_count": 40,
-    "protected_count": 445,
+    "protected_count": 454,
     "win_rate_pct": 52.4,
     "broker": "Dhan",
     "total_gross_pnl_inr": 87060.76,
@@ -54733,12 +55182,11 @@
     "used_margin_inr": 0,
     "available_cash_inr": 375338.04,
     "net_worth_inr": 375338.04,
-    "futures_bonus_slots": 1,
-    "can_open_new_futures_trade": true,
-    "max_concurrent_commodities": 3,
-    "max_concurrent_stock_futures": 3,
+    "futures_bonus_slots": 0,
+    "max_concurrent_commodities": 2,
+    "max_concurrent_stock_futures": 2,
     "futures_slot_step_inr": 100000.0,
-    "next_futures_slot_threshold_inr": 100000.0,
+    "next_futures_slot_threshold_inr": 400000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
     "roi_pct_initial_capital": 25.11,
@@ -54751,7 +55199,7 @@
     "last_1y_intraday_pnl_inr": 1399.4,
     "last_1y_intraday_roi_pct": 2.33,
     "performance_metrics": {
-      "as_of_date": "11 Dec 2026",
+      "as_of_date": "12 Dec 2026",
       "lookback_days": 365,
       "futures": {
         "initial_capital_inr": 300000.0,
@@ -54778,8 +55226,8 @@
         "last_1y_won_count": 51,
         "last_1y_lost_count": 59,
         "last_1y_win_rate_pct": 46.4,
-        "last_1y_window_start": "11 Dec 2025",
-        "last_1y_window_end": "11 Dec 2026"
+        "last_1y_window_start": "12 Dec 2025",
+        "last_1y_window_end": "12 Dec 2026"
       },
       "intraday": {
         "initial_capital_inr": 60000.0,
@@ -54806,8 +55254,8 @@
         "last_1y_won_count": 30,
         "last_1y_lost_count": 37,
         "last_1y_win_rate_pct": 44.8,
-        "last_1y_window_start": "11 Dec 2025",
-        "last_1y_window_end": "11 Dec 2026"
+        "last_1y_window_start": "12 Dec 2025",
+        "last_1y_window_end": "12 Dec 2026"
       },
       "combined": {
         "initial_capital_inr": 300000.0,
@@ -54834,10 +55282,15 @@
         "last_1y_won_count": 81,
         "last_1y_lost_count": 96,
         "last_1y_win_rate_pct": 45.8,
-        "last_1y_window_start": "11 Dec 2025",
-        "last_1y_window_end": "11 Dec 2026"
+        "last_1y_window_start": "12 Dec 2025",
+        "last_1y_window_end": "12 Dec 2026"
       }
     }
   },
-  "check_715_sent_date": "30 Nov 2026"
+  "check_715_sent_date": "30 Nov 2026",
+  "day_slot_lock": {
+    "date": "12 Dec 2026",
+    "start_balance_inr": 375338.04,
+    "max_slots": 2
+  }
 }
