@@ -3,161 +3,6 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
-      "id": "ADV-15Dec2026-1009-NMDC",
-      "date": "15 Dec 2026",
-      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
-      "time_trigger": "10:09 AM IST",
-      "time_6pm": "10:09 AM IST",
-      "time_validation": "10:09 AM IST",
-      "time_615": "10:09 AM IST",
-      "time_exit": "03:05 PM IST",
-      "symbol": "NMDC.NS",
-      "name": "NMDC Limited",
-      "lot_size": 1613,
-      "asset_type": "INTRADAY_STOCK",
-      "event_context": "Nifty Intraday MIS: Pre-Move VWAP Pullback Breakdown",
-      "regime": {
-        "regime": "BREAKDOWN",
-        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
-        "short_tag": "Breakdown",
-        "color": "#fb7185",
-        "bg_color": "rgba(251, 113, 133, 0.12)",
-        "border_color": "rgba(251, 113, 133, 0.35)",
-        "mandate": "Downtrend in effect (Close < 50E, ADX: 26.3, RSI: 35.8). Capital preservation priority; falling knife defense. Do not take long breakouts.",
-        "allowed_strategies": [
-          "DEFENSIVE_HEDGING",
-          "BEAR_CALL_SPREAD",
-          "SHORT_FUTURES"
-        ],
-        "blocked_strategies": [
-          "NAKED_PUT_SELLING",
-          "BUY_EQUITY",
-          "GOLDEN_CROSS_BUY"
-        ],
-        "icon": "fa-solid fa-arrow-trend-down",
-        "adx": 26.3,
-        "rsi": 35.8,
-        "change_pct": 0.0,
-        "bb_width_pct": 5.68,
-        "daily_vol_pct": 1.89,
-        "close": 65.98,
-        "ema50": 70.34,
-        "ema200": 77.29
-      },
-      "time_machine": {
-        "replays": 3000,
-        "passed": true,
-        "verdict": "POSITIVE_EXPECTANCY",
-        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
-        "p_target_pct": 26.7,
-        "p_stop_pct": 16.2,
-        "p_neither_pct": 57.1,
-        "resolved_win_rate_pct": 62.3,
-        "expected_r": 0.158,
-        "target_r": 1.2,
-        "sample_bars": 680,
-        "is_parametric_fallback": false,
-        "summary": "3,000 Replays: 26.7% Target | 16.2% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
-      },
-      "risk_check": {
-        "passed": true,
-        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
-        "reward_risk_ratio": 1.2,
-        "loss_at_stop_inr": 887.15,
-        "potential_gain_inr": 1064.58,
-        "broker": "Dhan",
-        "est_charges_inr": 84.77,
-        "net_loss_at_stop_inr": 971.92
-      },
-      "orb_check": {
-        "passed": true,
-        "status": "CONFIRMED",
-        "reason": "Standard momentum confluence."
-      },
-      "event_check": {
-        "passed": true,
-        "status": "CLEAR",
-        "event_name": null,
-        "news_impact": "NEUTRAL",
-        "imminent_macro_event": null,
-        "imminent_macro_headline": null,
-        "reason": "No high-impact event risk active."
-      },
-      "news_check": {
-        "passed": true,
-        "status": "CLEAR",
-        "event_name": null,
-        "news_impact": "NEUTRAL",
-        "bull_hits": 0,
-        "bear_hits": 0,
-        "top_headlines": [],
-        "matched_headlines": [],
-        "imminent_macro_event": null,
-        "imminent_macro_headline": null,
-        "reason": "No material breaking headlines in last 18h for NMDC."
-      },
-      "pullback_check": {
-        "passed": true,
-        "status": "CONFIRMED",
-        "reason": "Standard pullback confluence."
-      },
-      "suggestion_6pm": {
-        "status": "REALTIME_TRIGGER",
-        "action_text": "SELL @ \u20b965.98",
-        "rationale": "VWAP Pullback Resumption across \u20b966.01 (ADX 26.3 | Range spent 30% ATR | Chg -0.30%). Entering 2nd expansion leg with 70% ATR runway left. 3,000 Replays: 26.7% Target | 16.2% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
-        "reference_price": 65.98,
-        "stop_loss": 66.53,
-        "target": 65.32
-      },
-      "check_615": {
-        "checked": true,
-        "status": "TECHNICAL_TRIGGER_ENTERED",
-        "price_615": 65.98,
-        "action_taken": "Entered SELL 1613 shares @ \u20b965.98",
-        "detail": "Pre-Move VWAP Pullback Breakdown: VWAP Pullback Resumption across \u20b966.01 (ADX 26.3 | Range spent 30% ATR | Chg -0.30%). Entering 2nd expansion leg with 70% ATR runway left. | 3,000 Replays: 26.7% Target | 16.2% Stop | Expected: +0.16R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
-      },
-      "paper_trade": {
-        "user": "venu.photos1@gmail.com",
-        "action": "SELL",
-        "quantity": 1613,
-        "entry_price": 65.98,
-        "entry_time": "10:09 AM IST",
-        "exit_price": null,
-        "exit_time": null,
-        "pnl_points": -0.2,
-        "pnl_inr": -322.6,
-        "status": "ACTIVE",
-        "target": 65.32,
-        "stop_loss": 66.53,
-        "initial_stop_loss": 66.53,
-        "original_sl": 66.53,
-        "peak_high": 66.19,
-        "trough_low": 65.98,
-        "margin_required_inr": 21285.15,
-        "product_type": "MIS_INTRADAY",
-        "trailing_sl_active": false,
-        "stage_2_profit_locked": false,
-        "target_runner_active": false
-      },
-      "eod_outcome": {
-        "session_close": null,
-        "circuit_limit": null,
-        "outcome": "PENDING",
-        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b966.53)",
-        "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b966.53; fee-shielded breakeven SL arms automatically once 55% of target is reached."
-      },
-      "entry_alert": {
-        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] NMDC Limited SELL @ \u20b965.98 (10:09 AM IST)",
-        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>15 Dec 2026, 10:09 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>NMDC Limited (NMDC)</b>\n\u2022 <b>Signal</b>: <b>SELL 1613 shares @ \u20b965.98</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakdown\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b966.01 (ADX 26.3 | Range spent 30% ATR | Chg -0.30%). Entering 2nd expansion leg with 70% ATR runway left.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: No material breaking headlines in last 18h for NMDC.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>26.7% Win Prob | +0.16R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b966.53</b> (Risk at stop: \u20b9887.15)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b965.32</b>\n\u2022 <b>Position Value</b>: \u20b9106,425.74 (MIS Margin Blocked: \u20b921,285.15 / \u20b963,837 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
-      },
-      "entry_alert_sent": true,
-      "live_price_data": {
-        "current_price": 66.18,
-        "change_pct": 0.3
-      }
-    },
-    {
       "id": "ADV-15Dec2026-0901-GOLDTEN",
       "date": "15 Dec 2026",
       "session_name": "Morning Pulse (09:01 AM)",
@@ -55755,10 +55600,10 @@
       }
     }
   ],
-  "last_updated": "15 Dec 2026, 10:28 AM IST",
+  "last_updated": "15 Dec 2026, 10:04 AM IST",
   "summary": {
-    "total_signals": 548,
-    "executed_count": 85,
+    "total_signals": 547,
+    "executed_count": 84,
     "correct_count": 44,
     "wrong_count": 40,
     "protected_count": 463,
@@ -55884,5 +55729,10 @@
       }
     }
   },
-  "check_715_sent_date": "30 Nov 2026"
+  "check_715_sent_date": "30 Nov 2026",
+  "day_slot_lock": {
+    "date": "15 Dec 2026",
+    "start_balance_inr": 375338.04,
+    "max_slots": 2
+  }
 }
