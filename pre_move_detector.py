@@ -455,22 +455,23 @@ class PreMoveDetector:
         # Intraday Session Midpoint Anchor
         session_mid = round((day_high + day_low) / 2.0, 2) if (day_high > day_low) else current_price
 
-        # Momentum vector from EMA alignment, session midpoint, and change %
-        # When no intraday range has formed yet (09:00 AM open tick), require >= 0.15% directional move
-        min_open_bull_chg = 0.15 if not has_intraday_range else -0.30
-        max_open_bear_chg = -0.15 if not has_intraday_range else 0.30
-        if current_price >= ema_ref and current_price >= (session_mid * 0.998) and (change_pct >= min_open_bull_chg):
+        # Momentum vector from 3-Timeframe Alignment: EMA20/EMA50 stack, session midpoint, and strict day polarity
+        min_open_bull_chg = 0.15
+        max_open_bear_chg = -0.15
+        ema_bull_ok = (ema50 is None or ((ema20 is None or ema20 >= ema50 * 0.997) and current_price >= ema50 * 0.995))
+        ema_bear_ok = (ema50 is None or ((ema20 is None or ema20 <= ema50 * 1.003) and current_price <= ema50 * 1.005))
+        if ema_bull_ok and current_price >= ema_ref and current_price >= (session_mid * 0.998) and (change_pct >= min_open_bull_chg):
             mom_dir = "BULLISH_EXPANDING"
             pmri_score += 25.0
-            reasons.append(f"Price holding above baseline (₹{ema_ref:,.2f}) and session midpoint (₹{session_mid:,.2f}), building upward coil pressure.")
-        elif current_price <= ema_ref and current_price <= (session_mid * 1.002) and (change_pct <= max_open_bear_chg):
+            reasons.append(f"Price holding above baseline (₹{ema_ref:,.2f}) and session midpoint (₹{session_mid:,.2f}) with positive impulse (+{change_pct:.2f}%).")
+        elif ema_bear_ok and current_price <= ema_ref and current_price <= (session_mid * 1.002) and (change_pct <= max_open_bear_chg):
             mom_dir = "BEARISH_EXPANDING"
             pmri_score += 25.0
-            reasons.append(f"Price capped below baseline (₹{ema_ref:,.2f}) and session midpoint (₹{session_mid:,.2f}), building downward coil pressure.")
-        elif has_intraday_range and current_price < session_mid:
-            mom_dir = "BEARISH_EXPANDING" if (current_price <= ema_ref and change_pct <= 0.0) else "FLAT"
-        elif has_intraday_range and current_price > session_mid:
-            mom_dir = "BULLISH_EXPANDING" if (current_price >= ema_ref and change_pct >= 0.0) else "FLAT"
+            reasons.append(f"Price capped below baseline (₹{ema_ref:,.2f}) and session midpoint (₹{session_mid:,.2f}) with bearish impulse ({change_pct:.2f}%).")
+        elif has_intraday_range and current_price < session_mid and ema_bear_ok and change_pct <= -0.15:
+            mom_dir = "BEARISH_EXPANDING" if current_price <= ema_ref else "FLAT"
+        elif has_intraday_range and current_price > session_mid and ema_bull_ok and change_pct >= 0.15:
+            mom_dir = "BULLISH_EXPANDING" if current_price >= ema_ref else "FLAT"
         else:
             mom_dir = "FLAT"
 
@@ -502,8 +503,20 @@ class PreMoveDetector:
         # ⚡ 1. WYCKOFF SPRING & UPTHRUST REVERSALS (Decoupled from BB squeeze)
         # Wyckoff Springs and Upthrusts occur AFTER wide-range selloffs or blowoffs.
         # They represent liquidity sweeps and aggressive V-reversals, not narrow range compressions.
-        is_spring_setup = (rsi is not None and rsi <= 38.0) and bounce_from_low_pct >= 0.30
-        is_upthrust_setup = (rsi is not None and rsi >= 62.0) and rejection_from_high_pct >= 0.30
+        is_spring_setup = (
+            (rsi is not None and rsi <= 38.0)
+            and bounce_from_low_pct >= 0.30
+            and current_price >= session_mid
+            and change_pct >= -0.35
+            and (ema20 is None or current_price >= ema20 * 0.998)
+        )
+        is_upthrust_setup = (
+            (rsi is not None and rsi >= 62.0)
+            and rejection_from_high_pct >= 0.30
+            and current_price <= session_mid
+            and change_pct <= 0.35
+            and (ema20 is None or current_price <= ema20 * 1.002)
+        )
 
         if is_spring_setup:
             is_wyckoff_spring = True
