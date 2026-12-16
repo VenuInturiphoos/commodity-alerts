@@ -3,6 +3,301 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-16Dec2026-0935-TATACONSUM",
+      "date": "16 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakout)",
+      "time_trigger": "09:35 AM IST",
+      "time_6pm": "09:35 AM IST",
+      "time_validation": "09:35 AM IST",
+      "time_615": "09:35 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "TATACONSUM.NS",
+      "name": "Tata Consumer Products Limited",
+      "lot_size": 90,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Pre-Move VWAP Pullback Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 30.8, RSI: 57.9). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 30.8,
+        "rsi": 57.9,
+        "change_pct": 0.0,
+        "bb_width_pct": 6.03,
+        "daily_vol_pct": 2.17,
+        "close": 1150.7,
+        "ema50": 1092.6,
+        "ema200": 1084.1
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 21.7,
+        "p_stop_pct": 17.7,
+        "p_neither_pct": 60.6,
+        "resolved_win_rate_pct": 55.2,
+        "expected_r": 0.083,
+        "target_r": 1.2,
+        "sample_bars": 672,
+        "is_parametric_fallback": false,
+        "summary": "3,000 Replays: 21.7% Target | 17.7% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1192.5,
+        "potential_gain_inr": 1431.0,
+        "broker": "Dhan",
+        "est_charges_inr": 83.37,
+        "net_loss_at_stop_inr": 1275.87
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "news_impact": "NEUTRAL",
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "No high-impact event risk active."
+      },
+      "news_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "news_impact": "NEUTRAL",
+        "bull_hits": 0,
+        "bear_hits": 0,
+        "top_headlines": [],
+        "matched_headlines": [],
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "No material breaking headlines in last 18h for TATACONSUM."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY @ \u20b91,150.70",
+        "rationale": "VWAP Pullback Resumption across \u20b91,148.68 (ADX 30.8 | Range spent 29% ATR | Chg +0.55%). Entering 2nd expansion leg with 71% ATR runway left. 3,000 Replays: 21.7% Target | 17.7% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 1150.7,
+        "stop_loss": 1137.45,
+        "target": 1166.6
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 1150.7,
+        "action_taken": "Entered BUY 90 shares @ \u20b91,150.70",
+        "detail": "Pre-Move VWAP Pullback Breakout: VWAP Pullback Resumption across \u20b91,148.68 (ADX 30.8 | Range spent 29% ATR | Chg +0.55%). Entering 2nd expansion leg with 71% ATR runway left. | 3,000 Replays: 21.7% Target | 17.7% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 90,
+        "entry_price": 1150.7,
+        "entry_time": "09:35 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 1166.6,
+        "stop_loss": 1137.45,
+        "initial_stop_loss": 1137.45,
+        "original_sl": 1137.45,
+        "peak_high": 1150.7,
+        "trough_low": 1150.7,
+        "margin_required_inr": 20712.6,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Move VWAP Pullback Breakout active: BUY @ \u20b91,150.70 (Target: \u20b91,166.60, SL: \u20b91,137.45) | 3,000 Replays: 21.7% Target | 17.7% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Tata Consumer Products Limited BUY @ \u20b91,150.70 (09:35 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>16 Dec 2026, 09:35 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Tata Consumer Products Limited (TATACONSUM)</b>\n\u2022 <b>Signal</b>: <b>BUY 90 shares @ \u20b91,150.70</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakout\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b91,148.68 (ADX 30.8 | Range spent 29% ATR | Chg +0.55%). Entering 2nd expansion leg with 71% ATR runway left.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: No material breaking headlines in last 18h for TATACONSUM.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>21.7% Win Prob | +0.08R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b91,137.45</b> (Risk at stop: \u20b91,192.50)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b91,166.60</b>\n\u2022 <b>Position Value</b>: \u20b9103,563.00 (MIS Margin Blocked: \u20b920,712.60 / \u20b962,113 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
+      "id": "ADV-16Dec2026-0935-INDUSINDBKFUT",
+      "date": "16 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (20-Day / High-Beta Volatility Breakout)",
+      "time_trigger": "09:35 AM IST",
+      "time_6pm": "09:35 AM IST",
+      "time_validation": "09:35 AM IST",
+      "time_615": "09:35 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "INDUSINDBK-FUT",
+      "name": "IndusInd Bank Futures",
+      "lot_size": 700,
+      "asset_type": "FUTURES",
+      "contract_ticker": "GROWW:INDUSINDBK26DECFUT",
+      "event_context": "NSE Stock Future (BANKING): 20-Day / High-Beta Volatility Breakout",
+      "regime": {
+        "regime": "BULL_TREND",
+        "badge": "\ud83d\ude80 Bull Trend",
+        "short_tag": "Bull Trend",
+        "color": "#34d399",
+        "bg_color": "rgba(52, 211, 153, 0.12)",
+        "border_color": "rgba(52, 211, 153, 0.35)",
+        "mandate": "Strong structural uptrend (50E > 200E, ADX: 32.5, RSI: 56.7). Favorable for Golden Cross accumulation & swing longs.",
+        "allowed_strategies": [
+          "GOLDEN_CROSS_BUY",
+          "PULLBACK_LONG",
+          "BULL_PUT_SPREAD"
+        ],
+        "blocked_strategies": [
+          "NAKED_CALL_SELLING",
+          "SHORTING"
+        ],
+        "icon": "fa-solid fa-arrow-trend-up",
+        "adx": 32.5,
+        "rsi": 56.7,
+        "change_pct": 0.0,
+        "bb_width_pct": 9.81,
+        "daily_vol_pct": 2.81,
+        "close": 977.55,
+        "ema50": 934.04,
+        "ema200": 925.15
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 30.9,
+        "p_stop_pct": 29.6,
+        "p_neither_pct": 39.5,
+        "resolved_win_rate_pct": 51.0,
+        "expected_r": 0.075,
+        "target_r": 1.2,
+        "sample_bars": 673,
+        "is_parametric_fallback": false,
+        "summary": "3,000 Replays: 30.9% Target | 29.6% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 9240.0,
+        "potential_gain_inr": 11088.0,
+        "broker": "Dhan",
+        "est_charges_inr": 163.98,
+        "net_loss_at_stop_inr": 9403.98
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "ORB_BREAKOUT_CONFIRMED",
+        "reason": "ORB BUY Confirmed: Solid bar close \u20b9977.55 breaking above range high \u20b9978.50 with volume confirmation."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "news_impact": "NEUTRAL",
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "No high-impact event risk active."
+      },
+      "news_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "news_impact": "NEUTRAL",
+        "bull_hits": 0,
+        "bear_hits": 0,
+        "top_headlines": [],
+        "matched_headlines": [],
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "No material breaking headlines in last 18h for INDUSINDBK."
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "BUY 1 Lot @ \u20b9980.10",
+        "rationale": "High-Beta breakout momentum (Chg: +1.44%) with healthy RSI (56.7) holding above VWAP. Sized with realistic intraday 1.2R target. 3,000 Replays: 30.9% Target | 29.6% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 980.1,
+        "stop_loss": 966.9,
+        "target": 995.94
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 980.1,
+        "action_taken": "Entered BUY 1 Lot (700 units) @ \u20b9980.10",
+        "detail": "20-Day / High-Beta Volatility Breakout: High-Beta breakout momentum (Chg: +1.44%) with healthy RSI (56.7) holding above VWAP. Sized with realistic intraday 1.2R target. | 3,000 Replays: 30.9% Target | 29.6% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "BUY",
+        "quantity": 700,
+        "entry_price": 980.1,
+        "entry_time": "09:35 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 995.94,
+        "stop_loss": 966.9,
+        "initial_stop_loss": 966.9,
+        "original_sl": 966.9,
+        "peak_high": 980.1,
+        "trough_low": 980.1,
+        "margin_required_inr": 150542.7,
+        "product_type": "NRML_FUTURES"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "20-Day / High-Beta Volatility Breakout active: BUY @ \u20b9980.10 (Target: \u20b9995.94, SL: \u20b9966.90) | 3,000 Replays: 30.9% Target | 29.6% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\ud83c\udfaf [NSE STOCK FUTURE TRIGGER] IndusInd Bank Futures BUY @ \u20b9980.10 (09:35 AM IST)",
+        "body": "\ud83c\udfaf <b>REAL-TIME NSE STOCK FUTURE TRIGGER</b>\n\ud83d\udcc5 <i>16 Dec 2026, 09:35 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Contract</b>: <b>IndusInd Bank Futures (INDUSINDBK-FUT)</b> [Ticker: GROWW:INDUSINDBK26DECFUT]\n\u2022 <b>Action</b>: <b>BUY 1 Lot (700 units) @ \u20b9980.10</b>\n\u2022 <b>Technical Setup</b>: 20-Day / High-Beta Volatility Breakout\n\u2022 <b>Technical Rationale</b>: High-Beta breakout momentum (Chg: +1.44%) with healthy RSI (56.7) holding above VWAP. Sized with realistic intraday 1.2R target.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: No material breaking headlines in last 18h for INDUSINDBK.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>30.9% Win Prob | +0.07R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9966.90</b> (Max loss strictly \u20b99,240.00 <= \u20b915,000)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9995.94</b>\n\u2022 <b>Contract Value</b>: \u20b9686,070.00 (Margin Required: \u20b9150,542.70)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-15Dec2026-1913-GOLDTEN",
       "date": "15 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Elite Institutional Confluence (Liquidity Sweep Reversal))",
@@ -57029,10 +57324,10 @@
       }
     }
   ],
-  "last_updated": "15 Dec 2026, 11:27 PM IST",
+  "last_updated": "16 Dec 2026, 09:35 AM IST",
   "summary": {
-    "total_signals": 554,
-    "executed_count": 91,
+    "total_signals": 556,
+    "executed_count": 93,
     "correct_count": 48,
     "wrong_count": 43,
     "protected_count": 463,
@@ -57045,16 +57340,16 @@
     "intraday_pnl_inr": 2113.45,
     "intraday_booked_profit_inr": 2113.45,
     "intraday_pool_balance_inr": 62113.45,
-    "avg_trade_pnl_inr": 844.89,
-    "active_trades_count": 0,
+    "avg_trade_pnl_inr": 826.72,
+    "active_trades_count": 2,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 376885.28,
-    "used_margin_inr": 0,
-    "available_cash_inr": 376885.28,
+    "used_margin_inr": 171255.3,
+    "available_cash_inr": 205629.98,
     "net_worth_inr": 376885.28,
-    "futures_bonus_slots": 1,
+    "futures_bonus_slots": 0,
     "can_open_new_futures_trade": true,
-    "max_concurrent_commodities": 3,
+    "max_concurrent_commodities": 2,
     "max_concurrent_stock_futures": 3,
     "futures_slot_step_inr": 100000.0,
     "next_futures_slot_threshold_inr": 100000.0,
@@ -57070,7 +57365,7 @@
     "last_1y_intraday_pnl_inr": -323.87,
     "last_1y_intraday_roi_pct": -0.54,
     "performance_metrics": {
-      "as_of_date": "15 Dec 2026",
+      "as_of_date": "16 Dec 2026",
       "lookback_days": 365,
       "futures": {
         "initial_capital_inr": 300000.0,
@@ -57082,9 +57377,9 @@
         "roi_pct_initial_capital": 24.92,
         "realized_roi_pct": 24.92,
         "unrealized_roi_pct": 0.0,
-        "called_count": 52,
+        "called_count": 53,
         "closed_count": 102,
-        "active_count": 0,
+        "active_count": 1,
         "won_count": 26,
         "lost_count": 26,
         "win_rate_pct": 50.0,
@@ -57093,12 +57388,12 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": 45.76,
         "last_1y_closed_count": 389,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 1,
         "last_1y_won_count": 54,
         "last_1y_lost_count": 59,
         "last_1y_win_rate_pct": 47.8,
-        "last_1y_window_start": "15 Dec 2025",
-        "last_1y_window_end": "15 Dec 2026"
+        "last_1y_window_start": "16 Dec 2025",
+        "last_1y_window_end": "16 Dec 2026"
       },
       "intraday": {
         "initial_capital_inr": 60000.0,
@@ -57110,9 +57405,9 @@
         "roi_pct_initial_capital": 3.52,
         "realized_roi_pct": 3.52,
         "unrealized_roi_pct": 0.0,
-        "called_count": 39,
+        "called_count": 40,
         "closed_count": 39,
-        "active_count": 0,
+        "active_count": 1,
         "won_count": 22,
         "lost_count": 17,
         "win_rate_pct": 56.4,
@@ -57121,12 +57416,12 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": -0.54,
         "last_1y_closed_count": 71,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 1,
         "last_1y_won_count": 31,
         "last_1y_lost_count": 40,
         "last_1y_win_rate_pct": 43.7,
-        "last_1y_window_start": "15 Dec 2025",
-        "last_1y_window_end": "15 Dec 2026"
+        "last_1y_window_start": "16 Dec 2025",
+        "last_1y_window_end": "16 Dec 2026"
       },
       "combined": {
         "initial_capital_inr": 300000.0,
@@ -57138,9 +57433,9 @@
         "roi_pct_initial_capital": 25.63,
         "realized_roi_pct": 25.63,
         "unrealized_roi_pct": 0.0,
-        "called_count": 91,
+        "called_count": 93,
         "closed_count": 141,
-        "active_count": 0,
+        "active_count": 2,
         "won_count": 48,
         "lost_count": 43,
         "win_rate_pct": 52.7,
@@ -57149,12 +57444,12 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": 45.65,
         "last_1y_closed_count": 460,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 2,
         "last_1y_won_count": 85,
         "last_1y_lost_count": 99,
         "last_1y_win_rate_pct": 46.2,
-        "last_1y_window_start": "15 Dec 2025",
-        "last_1y_window_end": "15 Dec 2026"
+        "last_1y_window_start": "16 Dec 2025",
+        "last_1y_window_end": "16 Dec 2026"
       }
     }
   },
