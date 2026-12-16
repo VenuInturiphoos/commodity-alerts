@@ -395,7 +395,7 @@
                             </div>
                             <h2 id="trading-subtab-title" style="margin: 0; font-size: 1.35rem; color: #f8fafc;">🎯 Futures Trading Tracker (Commodities & Stock Futures)</h2>
                             <p id="trading-subtab-desc" style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">
-                                Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹15,000 max risk per trade, dynamic concurrent slots (+1 slot for every ₹1L capital increase above ₹3L), and ₹30,000 daily circuit breaker. Evening sessions synchronized with US market hours (MCX Close: 11:30 PM Summer EDT / 11:55 PM Winter EST).
+                                Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹15,000 max risk per trade, dynamic parallel trades (new entries enabled whenever available balance left > ₹1L), and ₹30,000 daily circuit breaker. Evening sessions synchronized with US market hours (MCX Close: 11:30 PM Summer EDT / 11:55 PM Winter EST).
                             </p>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
@@ -1754,8 +1754,10 @@ function initApp() {
 function getLiveJsonCandidates(filename, bust) {
     const token = bust || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const rawUrl = `https://raw.githubusercontent.com/VenuInturiphoos/commodity-alerts/main/web/${filename}?v=${token}`;
-    const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || '');
-    if (isLocalHost) {
+    const host = (window.location.hostname || '').toLowerCase();
+    const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(host);
+    const isGhPages = host.endsWith('github.io');
+    if (isLocalHost || isGhPages) {
         return [
             `${filename}?v=${token}`,
             `web/${filename}?v=${token}`,
@@ -7132,7 +7134,7 @@ function switchTradingSubTab(subtab) {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-chart-line"></i> Dedicated Futures Pool: ₹3,00,000 (Commodity Minis & Stock Futures)';
         if (titleEl) titleEl.innerHTML = '🎯 Futures Trading Tracker (Commodities & Stock Futures)';
         const isDstNow = typeof isUSDaylightSaving === 'function' ? isUSDaylightSaving() : false;
-        if (descEl) descEl.innerHTML = `Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹1,000 max risk per trade, max 2 concurrent positions, and ₹3,000 daily circuit breaker. Evening sessions active till ${isDstNow ? '11:20 PM IST (Summer EDT)' : '11:45 PM IST (Winter EST)'}.`;
+        if (descEl) descEl.innerHTML = `Autonomous futures trading (MCX Commodity Minis & Nifty Stock Futures) with strict ₹15,000 max risk per trade, dynamic parallel trades whenever available balance left > ₹1L, and ₹30,000 daily circuit breaker. Evening sessions active till ${isDstNow ? '11:20 PM IST (Summer EDT)' : '11:45 PM IST (Winter EST)'}.`;
     } else {
         if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> Intraday MIS Allocation: Base ₹60,000 Margin (3 × ₹20,000) | 5x Buying Power';
         if (titleEl) titleEl.innerHTML = '⚡ Intraday Stock Trading Tracker (MIS Margin Benefit)';
@@ -8028,11 +8030,11 @@ function renderAdvisorySummaryCards() {
                 marginSubEl.innerHTML = `MIS 5x Margin: ₹${activeMarginVal.toFixed(0)} used / Base ₹60,000 (3 × ₹20k) | Slots: <strong>${activeStockTrades.length}/${intradayMaxSlots}</strong> | Flat 03:05 PM`;
             }
         } else {
-            const liveBalForSlots = Number(activeTrackerCache?.summary?.current_cash_inr ?? overallNetCash) - getManualTradingToInvestingTransferInr();
-            const dynamicMaxFuturesSlots = liveBalForSlots >= 500000 ? 4 : (liveBalForSlots >= 400000 ? 3 : 2);
-            const futuresBonusSlots = Math.max(0, dynamicMaxFuturesSlots - 2);
+            const availCashForSlots = Math.max(0, Number(activeTrackerCache?.summary?.available_cash_inr ?? (overallNetCash - Number(futuresUsedMargin || 0))) - getManualTradingToInvestingTransferInr());
             const activeFuturesSlotsCount = activeFuturesTrades.length;
-            const slotBadge = `Slots: <strong>${activeFuturesSlotsCount}/${dynamicMaxFuturesSlots}</strong>${futuresBonusSlots > 0 ? ` (+${futuresBonusSlots} Bonus)` : ''}`;
+            const openExtraFuturesSlots = availCashForSlots > 100000 ? Math.max(1, Math.floor(availCashForSlots / 100000)) : 0;
+            const dynamicMaxFuturesSlots = activeFuturesSlotsCount + openExtraFuturesSlots;
+            const slotBadge = `Slots: <strong>${activeFuturesSlotsCount}/${dynamicMaxFuturesSlots}</strong>${availCashForSlots > 100000 ? ' (&gt;₹1L Avail)' : ''}`;
             if (intradayBookedProfit > 0) {
                 marginSubEl.innerHTML = `Used: ₹${Number(futuresUsedMargin).toLocaleString('en-IN', {minimumFractionDigits: 0})} · ${slotBadge} | Balance: <strong>₹${liveNetBalance.toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong> (incl. +₹${intradayBookedProfit.toFixed(0)} MIS)`;
             } else {

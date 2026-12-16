@@ -77,29 +77,83 @@ EQUITY_BEARISH_KEYWORDS = (
 MACRO_CALENDAR_QUERY = '"Fed rate decision" OR "Fed rate verdict" OR "FOMC" OR "US CPI" OR "inflation data"'
 
 IMMINENT_MACRO_PATTERNS = (
+    ("US CPI Inflation Release", (
+        'us cpi', 'u.s. cpi', 'cpi report', 'cpi data', 'cpi inflation',
+        'ahead of cpi', 'consumer price index', 'u.s. inflation report', 'inflation report comes out today',
+    )),
     ("US Fed FOMC Rate Decision", (
         'fed rate decision', 'fed rate verdict', 'fomc', 'ahead of fed',
         'leading up to the fed', 'ahead of the fed', 'fed policy decision',
         'fed interest rate', 'powell decision', 'powell press conference',
-    )),
-    ("US CPI Inflation Release", (
-        'us cpi', 'cpi report', 'cpi data', 'cpi inflation',
-        'ahead of cpi', 'consumer price index',
     )),
     ("US Nonfarm Payrolls (NFP)", (
         'nonfarm payrolls', 'non-farm payrolls', 'jobs report', 'ahead of nfp',
     )),
 )
 
+POST_MACRO_RECAP_PHRASES = (
+    'after fed', 'after the fed', 'post-fed', 'post-fomc', 'following fed',
+    'despite the most hawkish fed', 'after yesterday\'s fed',
+)
+
+CPI_NFP_RECAP_PHRASES = (
+    'after cpi', 'after u.s. cpi', 'after us cpi', 'after inflation',
+    'post-cpi', 'post-nfp', 'after release', 'after jobs',
+    'following cpi', 'following u.s. cpi', 'following us cpi',
+    'following inflation', 'following job', 'following payroll',
+    'digest us cpi', 'digest cpi', 'yesterday',
+    'on soft us cpi', 'on hot us cpi', 'on soft cpi', 'on hot cpi',
+    'elevated u.s. cpi', 'elevated us cpi', 'cpi for ',
+)
+
+UPCOMING_MACRO_CUES = (
+    'ahead of', 'await', 'awaits', 'waiting for', 'tonight', 'today',
+    'tomorrow', 'later today', 'on tap', 'preview', 'due', 'brace',
+    'raises the stakes', 'puts ',
+)
+
+NON_US_MACRO_TOKENS = (
+    'uk cpi', 'u.k. cpi', 'uk inflation', 'u.k. inflation', 'british', 'britain',
+    'boe ', 'eurozone', 'euro area', 'india cpi', 'canada cpi', 'japan cpi',
+    'china cpi', 'australia cpi', 'german cpi', 'swiss cpi', 'boc ',
+)
+
+EDUCATIONAL_MACRO_TOKENS = (
+    'how i trade', 'dot plot explained', 'real examples', 'tutorial', 'for beginners',
+)
+
+US_MACRO_CONTEXT_TOKENS = (
+    'us ', 'u.s.', 'american', 'fed', 'fomc', 'powell', 'nonfarm', 'non-farm', 'nfp',
+    'consumer price index',
+)
+
 
 def detect_imminent_macro_event(headlines):
-    """Detects imminent scheduled high-volatility macro releases (FOMC/CPI/NFP) from news headlines."""
-    for it in (headlines or []):
-        title = it.get('title', '') if isinstance(it, dict) else str(it)
-        if not title:
-            continue
-        low = title.lower()
-        for event_label, phrases in IMMINENT_MACRO_PATTERNS:
+    """Detects imminent scheduled US high-volatility macro releases (CPI/FOMC/NFP) from news headlines.
+
+    Ignores non-US inflation (UK/Eurozone/etc.), educational guides, and post-event recap headlines
+    without explicit upcoming US release cues.
+    """
+    titles = [it.get('title', '') if isinstance(it, dict) else str(it) for it in (headlines or [])]
+    for event_label, phrases in IMMINENT_MACRO_PATTERNS:
+        for title in titles:
+            if not title:
+                continue
+            low = title.lower()
+            if any(tok in low for tok in NON_US_MACRO_TOKENS + EDUCATIONAL_MACRO_TOKENS):
+                continue
+            has_upcoming_cue = any(c in low for c in UPCOMING_MACRO_CUES)
+            if event_label == "US Fed FOMC Rate Decision" and any(p in low for p in POST_MACRO_RECAP_PHRASES):
+                continue
+            if event_label in ("US CPI Inflation Release", "US Nonfarm Payrolls (NFP)"):
+                if not any(tok in low for tok in US_MACRO_CONTEXT_TOKENS):
+                    continue
+                if any(p in low for p in CPI_NFP_RECAP_PHRASES) and not has_upcoming_cue:
+                    continue
+                if 'after ' in low and not has_upcoming_cue:
+                    continue
+            if not has_upcoming_cue and any(p in low for p in ('following ', 'fell ', 'tumbled ', 'tumbles ')):
+                continue
             if any(p in low for p in phrases):
                 return event_label, title
     return None, None
@@ -109,14 +163,19 @@ def fetch_macro_calendar_news(max_age_hours=18.0, cache_ttl=NEWS_CACHE_TTL_SECS,
     """Fetches & caches recent US macro event headlines (FOMC/CPI/NFP) for cross-commodity shielding."""
     now_ts = time.time()
     cached = _NEWS_CACHE.get('__MACRO_US__')
-    if cached and (now_ts - cached['ts']) <= cache_ttl:
+    if cached and cached.get('items') and (now_ts - cached['ts']) <= cache_ttl:
         return list(cached['items'])[:limit]
 
     g_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(MACRO_CALENDAR_QUERY + ' when:1d')}&hl=en-US&gl=US&ceid=US:en"
     items = _fetch_rss_items(g_url, 'GoogleMacroRSS', max_age_hours=max_age_hours)
     items.sort(key=lambda x: x.get('age_hours', 99.0))
-    _NEWS_CACHE['__MACRO_US__'] = {'ts': now_ts, 'items': items}
-    return list(items)[:limit]
+    if items:
+        _NEWS_CACHE['__MACRO_US__'] = {'ts': now_ts, 'items': items}
+        return list(items)[:limit]
+    # Never poison cache with empty list on transient RSS blip; retain prior valid items up to 1h
+    if cached and cached.get('items') and (now_ts - cached['ts']) <= 3600.0:
+        return list(cached['items'])[:limit]
+    return []
 
 
 def _strip_html(text):
@@ -197,7 +256,7 @@ def fetch_asset_news(symbol, max_age_hours=18.0, cache_ttl=NEWS_CACHE_TTL_SECS, 
     clean, is_comm, yahoo_sym, query, rel_terms = _resolve_news_query(symbol, company_name=company_name)
     now_ts = time.time()
     cached = _NEWS_CACHE.get(clean)
-    if cached and (now_ts - cached['ts']) <= cache_ttl:
+    if cached and cached.get('items') and (now_ts - cached['ts']) <= cache_ttl:
         return list(cached['items'])[:limit]
 
     y_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={urllib.parse.quote(yahoo_sym)}&region=US&lang=en-US"
@@ -214,8 +273,12 @@ def fetch_asset_news(symbol, max_age_hours=18.0, cache_ttl=NEWS_CACHE_TTL_SECS, 
             combined.append(it)
 
     combined.sort(key=lambda x: x.get('age_hours', 99.0))
-    _NEWS_CACHE[clean] = {'ts': now_ts, 'items': combined}
-    return list(combined)[:limit]
+    if combined:
+        _NEWS_CACHE[clean] = {'ts': now_ts, 'items': combined}
+        return list(combined)[:limit]
+    if cached and cached.get('items') and (now_ts - cached['ts']) <= 3600.0:
+        return list(cached['items'])[:limit]
+    return []
 
 
 def evaluate_news_catalyst(symbol, action=None, headlines=None, fetch_live=False, max_age_hours=18.0, company_name=None):

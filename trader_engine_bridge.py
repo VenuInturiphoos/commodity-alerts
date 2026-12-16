@@ -296,12 +296,16 @@ class PreTradeRiskEngine:
         if (risk_pts / entry) < 0.0015:
             return {"passed": False, "reason": f"TIGHT_STOP_SPREAD_RISK: Stop distance ({risk_pts:.2f} pts / {(risk_pts/entry*100):.2f}%) is inside market spread noise."}
 
-        # 4. Mandatory Target Guard
+        # 4. Mandatory Target & Directional Sanity Guard
         if target is None or target <= 0:
             return {"passed": False, "reason": "MANDATORY_TARGET_MISSING: Order must have an explicit take-profit target."}
+        if act_upper == 'BUY' and target <= entry:
+            return {"passed": False, "reason": f"INVALID_TARGET: BUY target (₹{target:,.2f}) must be strictly above entry (₹{entry:,.2f})."}
+        if act_upper == 'SELL' and target >= entry:
+            return {"passed": False, "reason": f"INVALID_TARGET: SELL target (₹{target:,.2f}) must be strictly below entry (₹{entry:,.2f})."}
 
         # 5. Reward-to-Risk Ratio Guard (Min 1.1R)
-        reward_pts = abs(target - entry)
+        reward_pts = (target - entry) if act_upper == 'BUY' else (entry - target)
         rrr = round(reward_pts / risk_pts, 2) if risk_pts > 0 else 0.0
         if rrr < min_reward_risk:
             return {
@@ -355,19 +359,19 @@ class PreTradeRiskEngine:
         is_target_fut = ('-FUT' in symbol)
         is_target_eq = (symbol.endswith('.NS') or symbol.endswith('.BO')) and not is_target_fut
         if is_target_fut:
-            max_limit = int(max_active_positions) if (max_active_positions and int(max_active_positions) >= 2) else 2
+            max_limit = int(max_active_positions) if max_active_positions is not None else 2
             active_positions = sum(
                 1 for t in existing_trades
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and '-FUT' in str(t.get('symbol', ''))
             )
         elif is_target_eq:
-            max_limit = int(max_active_positions) if (max_active_positions and int(max_active_positions) >= 3) else 3
+            max_limit = int(max_active_positions) if max_active_positions is not None else 3
             active_positions = sum(
                 1 for t in existing_trades
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and (t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', '')))
             )
         else: # Commodity
-            max_limit = int(max_active_positions) if (max_active_positions and int(max_active_positions) >= 2) else 2
+            max_limit = int(max_active_positions) if max_active_positions is not None else 2
             active_positions = sum(
                 1 for t in existing_trades
                 if t.get('date') == today_str and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT'] and t.get('asset_type') not in ['EQUITY', 'INTRADAY_STOCK'] and '-FUT' not in str(t.get('symbol', ''))
@@ -586,11 +590,18 @@ class MonteCarloTimeMachine:
         # Expected mathematical return in R units
         expected_r = round(((p_target / 100.0) * r_target) - ((p_stop / 100.0) * 1.0), 3)
 
-        # Mathematical Verdict: Momentum Breakouts condition on active regime expansion
+        # Mathematical Verdict: Breakout/coil setups with tight 1.8R stops naturally show higher stop rates
+        # in unconditional 45-bar random walks, so calibrate strictly against catastrophic tails:
+        # block P(stop) > 45%, P(target) < 5.5%, or expected_r < -0.26R.
         if is_breakout:
-            verdict = "BREAKOUT_MOMENTUM_EXPANSION"
-            verdict_text = "Breakout Momentum Expansion ⚡ (High-Conviction Breakout)"
-            passed = True
+            if expected_r < -0.26 or p_stop > 45.0 or (p_target < 5.5 and expected_r < 0.0):
+                verdict = "NEGATIVE_EXPECTANCY_BREAKOUT"
+                verdict_text = "Leans Toward Stop Loss 🛑 (Extreme Negative Breakout Tail)"
+                passed = False
+            else:
+                verdict = "BREAKOUT_MOMENTUM_EXPANSION"
+                verdict_text = "Breakout Momentum Expansion ⚡ (High-Conviction Breakout)"
+                passed = True
         elif resolved_win_rate >= 60.0 and expected_r >= 0.25:
             verdict = "STRONG_POSITIVE_EXPECTANCY"
             verdict_text = "Strongly Leans Toward Target 🎯 (High Edge)"
@@ -620,37 +631,38 @@ class MonteCarloTimeMachine:
             "expected_r": expected_r,
             "target_r": r_target,
             "sample_bars": len(bars),
+            "is_parametric_fallback": False,
             "summary": f"{replays:,} Replays: {p_target}% Target | {p_stop}% Stop | Expected: {expected_r:+.2f}R ({verdict_text})"
         }
 
     @classmethod
     def _parametric_fallback(cls, entry, stop, target, action="buy"):
-        """Graceful statistical fallback when historical bars are unavailable."""
+        """Conservative neutral fallback when historical 5m bars are unavailable (never invent fake positive alpha)."""
         risk = abs(entry - stop)
         reward = abs(target - entry)
         r_target = round(reward / risk, 2) if risk > 0 else 1.5
-        
-        # Normal market distribution estimation
+
         breakeven_p = 1.0 / (1.0 + r_target) if (1.0 + r_target) > 0 else 0.4
-        p_target = round((breakeven_p + 0.12) * 100, 1)
-        p_stop = round((1.0 - (breakeven_p + 0.12)) * 0.75 * 100, 1)
-        p_neither = round(100.0 - (p_target + p_stop), 1)
-        expected_r = round(((p_target / 100.0) * r_target) - ((p_stop / 100.0) * 1.0), 3)
-        
+        p_target = round(breakeven_p * 100, 1)
+        p_stop = round((1.0 - breakeven_p) * 100, 1)
+        p_neither = 0.0
+        expected_r = 0.0
+
         return {
             "replays": 1000,
             "passed": True,
-            "verdict": "PARAMETRIC_STATISTICAL_PASS",
-            "verdict_text": "Statistically Favorable 🎯 (Parametric)",
+            "verdict": "PARAMETRIC_NEUTRAL_FALLBACK",
+            "verdict_text": "Neutral Baseline ⚠️ (No 5m Replay Bars)",
             "p_target_pct": p_target,
             "p_stop_pct": p_stop,
             "p_neither_pct": p_neither,
-            "resolved_win_rate": round(p_target / (p_target + p_stop) * 100, 1),
-            "resolved_win_rate_pct": round(p_target / (p_target + p_stop) * 100, 1),
+            "resolved_win_rate": round(p_target / (p_target + p_stop) * 100, 1) if (p_target + p_stop) > 0 else 50.0,
+            "resolved_win_rate_pct": round(p_target / (p_target + p_stop) * 100, 1) if (p_target + p_stop) > 0 else 50.0,
             "expected_r": expected_r,
             "target_r": r_target,
             "sample_bars": 0,
-            "summary": f"Parametric Model: {p_target}% Target | {p_stop}% Stop | Expected: {expected_r:+.2f}R"
+            "is_parametric_fallback": True,
+            "summary": f"Parametric Model (No 5m Bars): {p_target}% Target | {p_stop}% Stop | Expected: +0.00R"
         }
 
 
@@ -817,6 +829,24 @@ class EventRiskGuard:
         }
     ]
 
+    # DST-aware US/Eastern scheduled inventory windows (automatically shifts between 19:50/20:50 IST)
+    US_EASTERN_SCHEDULED_EVENTS = [
+        {
+            "name": "EIA Weekly Natural Gas Storage Report",
+            "weekday": 3,  # Thursday in US/Eastern
+            "start_et": (10, 20),  # 10m before 10:30 AM ET release
+            "end_et": (10, 50),    # 20m after release
+            "affected_commodities": ['NATURALGAS', 'NATURALGASM', 'NATGASMINI']
+        },
+        {
+            "name": "EIA Weekly Petroleum Status Report (Crude Oil)",
+            "weekday": 2,  # Wednesday in US/Eastern
+            "start_et": (10, 20),
+            "end_et": (10, 50),
+            "affected_commodities": ['CRUDEOIL', 'CRUDEOILM']
+        },
+    ]
+
     BREAKING_NEWS_RISK_KEYWORDS = [
         'halt', 'suspended', 'opec emergency', 'pipeline explosion', 'force majeure',
         'embargo', 'sanction', 'retaliation', 'emergency rate cut', 'bank failure'
@@ -851,14 +881,31 @@ class EventRiskGuard:
                         "reason": f"Inventory/Macro Event Blackout: {event['name']} active ({window_str}). Trading paused to prevent slippage & spread expansion."
                     }
 
-        # 1b. Dynamic First-Friday US Nonfarm Payrolls (08:30 AM US/Eastern, DST-aware)
+        # 1b. Dynamic DST-aware US/Eastern Scheduled Events (EIA Weekly + First-Friday NFP)
+        et_tz = pytz.timezone('US/Eastern')
+        ist_tz = pytz.timezone('Asia/Kolkata')
+        aware_ist = now_ist if now_ist.tzinfo is not None else ist_tz.localize(now_ist)
+        now_et = aware_ist.astimezone(et_tz)
+        et_hm = (now_et.hour, now_et.minute)
+        for et_evt in cls.US_EASTERN_SCHEDULED_EVENTS:
+            if clean_sym in et_evt["affected_commodities"] and now_et.weekday() == et_evt["weekday"]:
+                s_h, s_m = et_evt["start_et"]
+                e_h, e_m = et_evt["end_et"]
+                if (s_h, s_m) <= et_hm <= (e_h, e_m):
+                    start_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, s_h, s_m)).astimezone(ist_tz)
+                    end_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, e_h, e_m)).astimezone(ist_tz)
+                    window_str = f"{start_ist.strftime('%H:%M')} - {end_ist.strftime('%H:%M')} IST"
+                    return {
+                        "passed": False,
+                        "status": "EVENT_BLACKOUT",
+                        "event_name": et_evt["name"],
+                        "blackout_window": window_str,
+                        "reason": f"Inventory/Macro Event Blackout: {et_evt['name']} active ({window_str}). Trading paused to prevent slippage & spread expansion."
+                    }
+
         if clean_sym in cls.US_NFP_AFFECTED_COMMODITIES:
-            et_tz = pytz.timezone('US/Eastern')
-            ist_tz = pytz.timezone('Asia/Kolkata')
-            aware_ist = now_ist if now_ist.tzinfo is not None else ist_tz.localize(now_ist)
-            now_et = aware_ist.astimezone(et_tz)
             if now_et.weekday() == 4 and 1 <= now_et.day <= 7:
-                if (8, 15) <= (now_et.hour, now_et.minute) <= (8, 35):
+                if (8, 15) <= et_hm <= (8, 35):
                     start_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, 8, 15)).astimezone(ist_tz)
                     end_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, 8, 35)).astimezone(ist_tz)
                     window_str = f"{start_ist.strftime('%H:%M')} - {end_ist.strftime('%H:%M')} IST"
@@ -933,6 +980,35 @@ class EventRiskGuard:
         }
 
     @classmethod
+    def evaluate_macro_window(cls, macro_event, current_dt_ist=None, pre_us_shield_hour=17):
+        """Evaluates whether an imminent macro catalyst window is active in DST-aware US/Eastern time.
+
+        - CPI / NFP (08:30 AM ET): blocks/shields from pre_us_shield_hour (17:00 IST) until 08:50 AM ET
+          (19:20 IST Winter EST / 18:20 IST Summer EDT), then re-opens for post-release trend trading.
+        - FOMC (14:00 ET): blocks/shields from pre_us_shield_hour (17:00 IST) until 14:30 ET.
+        """
+        if not macro_event:
+            return {'in_window': False, 'reopen_ist': None, 'reason': None}
+        ist_tz = pytz.timezone('Asia/Kolkata')
+        et_tz = pytz.timezone('US/Eastern')
+        now_ist = current_dt_ist or datetime.now(ist_tz)
+        aware_ist = now_ist if now_ist.tzinfo is not None else ist_tz.localize(now_ist)
+        if aware_ist.hour < int(pre_us_shield_hour):
+            return {'in_window': False, 'reopen_ist': None, 'reason': f"Before {int(pre_us_shield_hour):02d}:00 IST pre-US shield window."}
+        now_et = aware_ist.astimezone(et_tz)
+        et_hm = (now_et.hour, now_et.minute)
+        low = str(macro_event).lower()
+        end_et = (14, 30) if ('fomc' in low or 'fed' in low) else (8, 50)
+        reopen_ist_dt = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, end_et[0], end_et[1])).astimezone(ist_tz)
+        reopen_str = reopen_ist_dt.strftime('%H:%M IST')
+        in_win = (et_hm < end_et)
+        return {
+            'in_window': in_win,
+            'reopen_ist': reopen_str,
+            'reason': f"{macro_event} window active until {reopen_str}." if in_win else f"{macro_event} window settled past {reopen_str}.",
+        }
+
+    @classmethod
     def evaluate_active_position_shield(cls, symbol, current_dt_ist=None, headlines=None, fetch_live_news=False, company_name=None, pre_us_shield_hour=17):
         """Returns shield / pre-event exit guidance ahead of US macro & inventory releases.
 
@@ -955,7 +1031,7 @@ class EventRiskGuard:
         macro_hl = chk.get('imminent_macro_headline')
         cur_hm = (now_ist.hour, now_ist.minute)
 
-        # Check 10-minute pre-blackout exit window ahead of scheduled inventory/NFP releases
+        # Check 10-minute pre-blackout exit window ahead of scheduled inventory/NFP releases (IST + DST-aware ET)
         clean_sym = symbol.replace('-FUT', '').upper()
         for event in cls.SCHEDULED_EVENTS:
             if clean_sym in event["affected_commodities"] and now_ist.weekday() == event["weekday"]:
@@ -975,6 +1051,30 @@ class EventRiskGuard:
                         'reason': f"Pre-Event Exit: {event['name']} starts in <= 10m ({win_str}). Exiting before release volatility.",
                     }
 
+        ist_tz = pytz.timezone('Asia/Kolkata')
+        et_tz = pytz.timezone('US/Eastern')
+        aware_ist = now_ist if now_ist.tzinfo is not None else ist_tz.localize(now_ist)
+        now_et = aware_ist.astimezone(et_tz)
+        et_mins = now_et.hour * 60 + now_et.minute
+        for et_evt in cls.US_EASTERN_SCHEDULED_EVENTS:
+            if clean_sym in et_evt["affected_commodities"] and now_et.weekday() == et_evt["weekday"]:
+                s_h, s_m = et_evt["start_et"]
+                e_h, e_m = et_evt["end_et"]
+                s_mins = s_h * 60 + s_m
+                if (s_mins - 10) <= et_mins < s_mins:
+                    start_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, s_h, s_m)).astimezone(ist_tz)
+                    end_ist = et_tz.localize(datetime(now_et.year, now_et.month, now_et.day, e_h, e_m)).astimezone(ist_tz)
+                    win_str = f"{start_ist.strftime('%H:%M')} - {end_ist.strftime('%H:%M')} IST"
+                    return {
+                        'shield_active': True,
+                        'should_exit_before_event': True,
+                        'status': 'PRE_EVENT_EXIT',
+                        'event_name': et_evt["name"],
+                        'window': win_str,
+                        'headline': None,
+                        'reason': f"Pre-Event Exit: {et_evt['name']} starts in <= 10m ({win_str}). Exiting before release volatility.",
+                    }
+
         if status in ('EVENT_BLACKOUT', 'HEADLINE_RISK_HALT'):
             return {
                 'shield_active': True,
@@ -986,12 +1086,13 @@ class EventRiskGuard:
                 'reason': chk.get('reason'),
             }
 
-        if macro_evt and now_ist.hour >= int(pre_us_shield_hour):
+        macro_win = cls.evaluate_macro_window(macro_evt, current_dt_ist=now_ist, pre_us_shield_hour=pre_us_shield_hour)
+        if macro_evt and macro_win.get('in_window'):
             should_flatten = (cur_hm >= (17, 50))
             win_str = (
-                "Pre-US Pit Exit Cutoff (17:50+ IST)"
+                f"Pre-US Pit Exit Cutoff (17:50-{macro_win['reopen_ist']})"
                 if should_flatten else
-                "Pre-US Pit Shield (17:00-17:49 IST)"
+                f"Pre-US Pit Shield (17:00-17:49 IST)"
             )
             return {
                 'shield_active': True,

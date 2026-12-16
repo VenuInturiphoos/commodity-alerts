@@ -196,7 +196,8 @@ class TestTradingGuards(unittest.TestCase):
         trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
         self.assertNotIn("Intraday Breakdown / Weakness Expansion", trig_src)
         self.assertIn("if vol_ratio < 0.75:", trig_src)
-        self.assertIn("if ctx_5m.get('has_bars') and bar_spike < 1.15:", trig_src)
+        self.assertIn("min_bar_spike = 0.85 if vol_ratio >= 1.25 else 1.15", trig_src)
+        self.assertIn("if ctx_5m.get('has_bars') and bar_spike < min_bar_spike:", trig_src)
         self.assertIn("38.0 <= rsi <= 58.0", trig_src)
         self.assertIn("36.0 <= rsi <= 60.0", trig_src)
         self.assertIn("Unified HTF Guard Blocked", trig_src)
@@ -601,6 +602,368 @@ class TestTradingGuards(unittest.TestCase):
         trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
         self.assertIn("if nifty_benchmark_chg < -0.35:", trig_src)
         self.assertIn("float(ctx_5m.get('cum_vol') or 0.0) > 0", trig_src)
+
+    def test_futures_parallel_slots_follow_available_balance_left(self):
+        today_s = datetime.datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%d %b %Y")
+        base_trades = [
+            {
+                "date": today_s, "symbol": "ZINCMINI", "asset_type": "FUTURES",
+                "paper_trade": {"status": "ACTIVE", "margin_required_inr": 132885.90, "pnl_inr": 0.0}
+            },
+            {
+                "date": today_s, "symbol": "CRUDEOILM", "asset_type": "FUTURES",
+                "paper_trade": {"status": "ACTIVE", "margin_required_inr": 132772.50, "pnl_inr": 0.0}
+            },
+        ]
+        # Case 1: Current balance < ₹4L (₹3,95,019), but available balance left is ₹1,29,360.64 (> ₹1L)
+        # -> Should allow a 3rd parallel trade regardless of start-of-day balance!
+        tracker_over_1l = {
+            "starting_cash_inr": 300000.0,
+            "day_slot_lock": {"date": today_s, "start_balance_inr": 395019.04, "max_slots": 2},
+            "trades": base_trades + [{
+                "date": "09 Dec 2026", "symbol": "SILVERMIC", "asset_type": "FUTURES",
+                "paper_trade": {"status": "CLOSED", "pnl_inr": 95019.04}
+            }],
+        }
+        pool1 = at.get_futures_margin_pool(tracker_over_1l)
+        self.assertAlmostEqual(pool1["available_cash"], 129360.64, places=2)
+        self.assertTrue(pool1["can_open_new_futures_trade"])
+        self.assertEqual(pool1["max_concurrent_commodities"], 3)
+
+        # Risk engine honors dynamic max_active_positions=3 for a 3rd commodity trade
+        class _FakeDTDay(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                d = pytz.timezone("Asia/Kolkata").localize(datetime.datetime(2026, 12, 11, 14, 0))
+                return d if tz is None else d.astimezone(tz)
+
+        orig_teb_dt = teb.datetime
+        try:
+            teb.datetime = _FakeDTDay
+            res3 = teb.PreTradeRiskEngine.check_risk(
+                "SILVERMIC", "BUY", 160000.0, 158000.0, 164000.0, 1, tracker_over_1l["trades"],
+                ema50=159000.0, vwap=159500.0, chg_pct=0.4, rsi=54.0, is_breakout=True,
+                max_active_positions=pool1["max_concurrent_commodities"],
+            )
+            self.assertTrue(res3["passed"], msg=res3.get("reason"))
+        finally:
+            teb.datetime = orig_teb_dt
+
+        # Case 2: Intra-loop extra_trades consumes ₹1,10,000 -> avail drops to ₹19,360.64 (<= ₹1L) -> closes slots
+        pool_after = at.get_futures_margin_pool(
+            tracker_over_1l,
+            extra_trades=[{
+                "date": today_s, "symbol": "SILVERMIC", "asset_type": "FUTURES",
+                "paper_trade": {"status": "ACTIVE", "margin_required_inr": 110000.0, "pnl_inr": 0.0}
+            }]
+        )
+        self.assertFalse(pool_after["can_open_new_futures_trade"])
+        self.assertEqual(pool_after["max_concurrent_commodities"], 3)
+
+        # Case 3: Available balance left <= ₹1L (e.g. ₹86,525 with active MIS) -> blocks new futures even if 2 active or >₹4L cash
+        tracker_under_1l = {
+            "starting_cash_inr": 300000.0,
+            "day_slot_lock": {"date": today_s, "start_balance_inr": 450000.0, "max_slots": 3},
+            "trades": base_trades + [
+                {"date": today_s, "symbol": "NMDC.NS", "asset_type": "INTRADAY_STOCK",
+                 "paper_trade": {"status": "ACTIVE", "margin_required_inr": 21449.22, "pnl_inr": 0.0, "product_type": "MIS_INTRADAY"}},
+                {"date": today_s, "symbol": "BHARATFORG.NS", "asset_type": "INTRADAY_STOCK",
+                 "paper_trade": {"status": "ACTIVE", "margin_required_inr": 21386.40, "pnl_inr": 0.0, "product_type": "MIS_INTRADAY"}},
+                {"date": "09 Dec 2026", "symbol": "SILVERMIC", "asset_type": "FUTURES",
+                 "paper_trade": {"status": "CLOSED", "pnl_inr": 95019.04}},
+            ],
+        }
+        pool2 = at.get_futures_margin_pool(tracker_under_1l)
+        self.assertAlmostEqual(pool2["available_cash"], 86525.02, places=2)
+        self.assertFalse(pool2["can_open_new_futures_trade"])
+        self.assertEqual(pool2["max_concurrent_commodities"], 2)
+
+        # Case 4: Exact ₹1,00,000 available left is NOT > ₹1L, while ₹1,00,001 IS > ₹1L
+        tracker_exact_1l = {
+            "starting_cash_inr": 300000.0,
+            "trades": [
+                {"date": today_s, "symbol": "ZINCMINI", "asset_type": "FUTURES",
+                 "paper_trade": {"status": "ACTIVE", "margin_required_inr": 200000.0, "pnl_inr": 0.0}}
+            ],
+        }
+        pool_eq = at.get_futures_margin_pool(tracker_exact_1l)
+        self.assertFalse(pool_eq["can_open_new_futures_trade"])
+        self.assertEqual(pool_eq["max_concurrent_commodities"], 1)
+
+        # Verify check_risk blocks when max_active_positions=1 (must not clamp up to 2)
+        res_block_low = teb.PreTradeRiskEngine.check_risk(
+            "CRUDEOILM", "BUY", 7500.0, 7400.0, 7700.0, 10, tracker_exact_1l["trades"],
+            ema50=7450.0, vwap=7480.0, chg_pct=0.4, rsi=55.0, is_breakout=True,
+            max_active_positions=pool_eq["max_concurrent_commodities"],
+        )
+        self.assertFalse(res_block_low["passed"])
+        self.assertIn("1 max", res_block_low["reason"])
+
+    def test_commodity_loss_prevention_guards(self):
+        from pre_move_detector import PreMoveDetector
+        from institutional_engine import InstitutionalConfluenceEngine
+
+        # 1. Zero-range 09:00 AM open tick + oversold RSI 33.1 on ZINCMINI must NOT fire SELL
+        pm_zinc = PreMoveDetector.evaluate_live_snapshot(
+            "ZINCMINI", current_price=351.55, day_high=351.55, day_low=351.55,
+            prev_close=351.23, change_pct=0.09, adx=40.8, rsi=33.1, atr=3.5,
+            ema20=365.4, ema50=375.5
+        )
+        self.assertNotIn("SELL", pm_zinc.action)
+
+        # Even if intraday range exists, oversold RSI <= 36 blocks shorting into the floor
+        pm_zinc_ranged = PreMoveDetector.evaluate_live_snapshot(
+            "ZINCMINI", current_price=351.0, day_high=353.0, day_low=350.8,
+            prev_close=352.0, change_pct=-0.28, adx=40.8, rsi=33.1, atr=3.5,
+            ema20=351.5, ema50=375.5
+        )
+        self.assertNotEqual(pm_zinc_ranged.action, "SELL")
+
+        # 2. evaluate_coil_day_trend blocks 09:00 AM zero-range open SELL when chg >= 0 even with ADX 40.8
+        ct_open = at.evaluate_coil_day_trend(
+            "SELL", cur_p=351.55, day_h=351.55, day_l=351.55, chg_pct=0.09, adx=40.8, regime="BULL_TREND"
+        )
+        self.assertTrue(ct_open["is_counter_trend"])
+
+        # 3a. InstitutionalConfluenceEngine must NOT fire VOLATILITY_COIL_EXPANSION on 70/100 score without KER>=0.35 or Vol>=1.15x
+        osc_closes = [7620.0 + (4.0 if i % 2 == 0 else -4.0) for i in range(40)] + [7619.0, 7618.0, 7617.0]
+        osc_highs = [c + 1.5 for c in osc_closes]
+        osc_lows = [c - 1.5 for c in osc_closes]
+        osc_vols = [5000.0] * len(osc_closes)
+        sig_no_impulse = InstitutionalConfluenceEngine.evaluate(
+            "CRUDEOILM", osc_closes, osc_highs, osc_lows, osc_vols, daily_ema50=8100.0, atr=150.0, min_confluence=85.0
+        )
+        self.assertEqual(sig_no_impulse.action, "STAND_ASIDE")
+
+        # 3b. Must also NOT fire VOLATILITY_COIL_EXPANSION on thin midnight globex volume (< 500)
+        thin_vols = [10000.0] * 42 + [200.0]
+        sig_illiquid = InstitutionalConfluenceEngine.evaluate(
+            "CRUDEOILM", osc_closes, osc_highs, osc_lows, thin_vols, daily_ema50=8100.0, atr=150.0, min_confluence=85.0
+        )
+        self.assertEqual(sig_illiquid.action, "STAND_ASIDE")
+
+        # 4. MonteCarloTimeMachine: parametric fallback must NOT fabricate +0.47R, and negative breakout must fail
+        fb = teb.MonteCarloTimeMachine._parametric_fallback(351.55, 354.52, 346.20, action="sell")
+        self.assertTrue(fb["is_parametric_fallback"])
+        self.assertEqual(fb["expected_r"], 0.0)
+
+        # Simulate choppy bars where ultra-tight SL gets wicked (> 45% P_stop -> blocked),
+        # while a balanced Silver coil walk (<= 45% P_stop, >= 5.5% P_target, >= -0.26R) still PASSES.
+        chop_bars = [{"h_ratio": 1.007, "l_ratio": 0.994, "c_ratio": 1.0002} for _ in range(120)]
+        silver_bars = [
+            {"h_ratio": 1.0040, "l_ratio": 0.9920, "c_ratio": 0.9985} if (i % 3 != 0)
+            else {"h_ratio": 1.0075, "l_ratio": 0.9960, "c_ratio": 1.0025}
+            for i in range(120)
+        ]
+        orig_fetch = teb.MonteCarloTimeMachine.fetch_recent_5m_bars
+        try:
+            teb.MonteCarloTimeMachine.fetch_recent_5m_bars = classmethod(lambda cls, s: chop_bars)
+            mc_bad = teb.MonteCarloTimeMachine.run_simulation(
+                "CRUDEOILM", entry=7587.0, stop=7632.46, target=7505.17,
+                action="sell", replays=1000, seed=42, is_breakout=True
+            )
+            self.assertFalse(mc_bad["passed"])
+            self.assertGreater(mc_bad["p_stop_pct"], 45.0)
+
+            teb.MonteCarloTimeMachine.fetch_recent_5m_bars = classmethod(lambda cls, s: silver_bars)
+            mc_silver = teb.MonteCarloTimeMachine.run_simulation(
+                "SILVERMIC", entry=161750.0, stop=164000.0, target=157700.0,
+                action="sell", replays=1000, seed=42, is_breakout=True
+            )
+            self.assertTrue(mc_silver["passed"], msg=mc_silver.get("summary"))
+        finally:
+            teb.MonteCarloTimeMachine.fetch_recent_5m_bars = orig_fetch
+
+        # 5. Live trigger pipeline enforces RSI >= 36 short floor, calibrated breakout tail gate, and macro catalyst gate
+        trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertIn("min_sell_rsi = 36.0", trig_src)
+        self.assertIn("exp_r < -0.26 or p_stp > 45.0 or (p_tgt < 5.5 and exp_r < 0.0)", trig_src)
+        self.assertIn("imminent_macro_event", trig_src)
+
+    def test_cash_equity_trail_gap_and_post_sl_1m_wick_filter(self):
+        import pandas as pd
+        import pytz
+
+        # 1. Cash-equity trail gap must stay None before 90% target and never choke to 0.20% above 90%
+        self.assertIsNone(at._compute_cash_equity_trail_gap(1385.60, 18.35, 1.10, 75.0))
+        gap = at._compute_cash_equity_trail_gap(1385.60, 18.35, 1.10, 92.6)
+        self.assertEqual(gap, 6.42)  # max(1.65, 6.42, 6.24) -> 1368.60 + 6.42 = 1375.02 (0.47% room)
+
+        exec_src = inspect.getsource(at.check_and_execute_intraday_targets_and_stops)
+        self.assertIn("_compute_cash_equity_trail_gap(", exec_src)
+        self.assertIn("_evaluate_post_sl_1m_wicks(", exec_src)
+        self.assertIn("if trail_gap is not None:\n                        pt['stage_2_profit_locked'] = True", exec_src)
+
+        # 2. Replay exact Dec 11 MFSL 11:17:48 -> 11:22:55 sequence:
+        #    11:20 bar wicked 1371.40 inside the 300s shield; at 11:22:55 (307s later), tail(5) must NOT
+        #    retroactively fire on 11:20 when 11:22 bar High is 1371.30 < 1371.35.
+        ist = pytz.timezone("Asia/Kolkata")
+        sl_ts = ist.localize(pd.Timestamp("2026-12-11 11:17:48")).timestamp()
+        bars_idx = pd.DatetimeIndex([
+            ist.localize(pd.Timestamp("2026-12-11 11:18:00")),
+            ist.localize(pd.Timestamp("2026-12-11 11:19:00")),
+            ist.localize(pd.Timestamp("2026-12-11 11:20:00")),
+            ist.localize(pd.Timestamp("2026-12-11 11:21:00")),
+            ist.localize(pd.Timestamp("2026-12-11 11:22:00")),
+        ])
+        df_1m = pd.DataFrame(
+            {
+                "High": [1370.10, 1370.90, 1371.40, 1370.60, 1371.30],
+                "Low":  [1369.60, 1370.00, 1370.50, 1370.30, 1370.00],
+            },
+            index=bars_idx,
+        )
+
+        # During 300s cooldown (11:22:18 = +270s): wick checks disabled
+        r_low, r_high, allow = at._evaluate_post_sl_1m_wicks(
+            df_1m, sl_ts, ist.localize(pd.Timestamp("2026-12-11 11:22:18")).timestamp()
+        )
+        self.assertFalse(allow)
+
+        # Right after cooldown (11:22:55 = +307s): excludes 11:20 bar, sees 11:22 high 1371.30 < 1371.35
+        r_low, r_high, allow = at._evaluate_post_sl_1m_wicks(
+            df_1m, sl_ts, ist.localize(pd.Timestamp("2026-12-11 11:22:55")).timestamp()
+        )
+        self.assertTrue(allow)
+        self.assertEqual(r_high, 1371.30)
+
+        # If a fresh bar strictly after cooldown breaches SL, it is detected immediately
+        bars_idx2 = bars_idx.append(pd.DatetimeIndex([ist.localize(pd.Timestamp("2026-12-11 11:23:00"))]))
+        df_1m_breach = pd.DataFrame(
+            {
+                "High": [1370.10, 1370.90, 1371.40, 1370.60, 1371.30, 1375.50],
+                "Low":  [1369.60, 1370.00, 1370.50, 1370.30, 1370.00, 1371.00],
+            },
+            index=bars_idx2,
+        )
+        _, r_high2, allow2 = at._evaluate_post_sl_1m_wicks(
+            df_1m_breach, sl_ts, ist.localize(pd.Timestamp("2026-12-11 11:23:10")).timestamp()
+        )
+        self.assertTrue(allow2)
+        self.assertEqual(r_high2, 1375.50)
+
+    def test_dec11_chop_breakdown_and_negative_tm_guards(self):
+        # 1. NATURALGASM (CHOP_CONSOLIDATION, ADX 17.1, RSI 64.6, Chg +2.19%) must be flagged as dead chop
+        ng_chop = at.evaluate_coil_day_trend(
+            "BUY", cur_p=377.3, day_h=378.0, day_l=370.0, chg_pct=2.19, adx=17.1, regime="CHOP_CONSOLIDATION", rsi=64.6
+        )
+        self.assertTrue(ng_chop["is_dead_chop"])
+
+        # 2. SILVERMIC / ZINCMINI BUY in BREAKDOWN (Chg -1.75% / -0.40%) must remain counter-trend even above session_mid
+        sil_bd = at.evaluate_coil_day_trend(
+            "BUY", cur_p=155500.0, day_h=156500.0, day_l=154000.0, chg_pct=-1.75, adx=53.4, regime="BREAKDOWN", rsi=35.4
+        )
+        self.assertTrue(sil_bd["is_counter_trend"])
+        zn_bd = at.evaluate_coil_day_trend(
+            "BUY", cur_p=348.4, day_h=350.0, day_l=346.0, chg_pct=-0.40, adx=41.9, regime="BREAKDOWN", rsi=30.1
+        )
+        self.assertTrue(zn_bd["is_counter_trend"])
+
+        # 3. Verify structural reset: no EMA50 VWAP bypass, hard BREAKDOWN/no-5m ban, and strict Stock Futures ADX/TM gate
+        trig_src = inspect.getsource(at.evaluate_realtime_technical_triggers)
+        self.assertNotIn("cur_p >= ema50 * 0.995 or is_spring_setup", trig_src)
+        self.assertNotIn("cur_p >= ema50 * 0.995 or has_intraday_vwap_reclaim", trig_src)
+        self.assertIn("(is_reversal or macro_regime == 'CHOP_CONSOLIDATION') and exp_r < 0.0", trig_src)
+        self.assertIn("if is_param_fb:\n                if not macro_rev_used:", trig_src)
+        self.assertIn("if not macro_rev_used:\n                if macro_regime == 'BREAKDOWN' and action == 'BUY':", trig_src)
+        self.assertIn("adx >= 25.0 and abs(chg_pct) <= 1.25", trig_src)
+        self.assertIn("if exp_r < 0.12 or win_rate < 52.0:", trig_src)
+
+    def test_auth_price_resets_stale_eq_recent_low_for_stock_futures(self):
+        # Replays Dec 15 BAJAJ-AUTO-FUT false exit: nifty scanner close was stale (10704.0),
+        # while authoritative Groww futures price was 10810.0 (> trailing SL 10735.36) >300s after SL update.
+        import copy
+        ist = pytz.timezone("Asia/Kolkata")
+        dt_now = ist.localize(datetime.datetime(2026, 12, 15, 11, 47, 55))
+
+        class _FakeDT(at.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return dt_now if tz is None else dt_now.astimezone(tz)
+
+        state = {
+            "trades": [{
+                "id": "ADV-15Dec2026-1106-BAJAJ-AUTOFUT",
+                "date": "15 Dec 2026",
+                "symbol": "BAJAJ-AUTO-FUT",
+                "name": "Bajaj Auto Futures",
+                "lot_size": 75,
+                "asset_type": "FUTURES",
+                "suggestion_6pm": {"reference_price": 10692.0, "stop_loss": 10572.63, "target": 10835.24},
+                "paper_trade": {
+                    "action": "BUY", "quantity": 75, "entry_price": 10692.0,
+                    "entry_time": "11:06 AM IST", "target": 10835.24,
+                    "stop_loss": 10735.36, "initial_stop_loss": 10572.63,
+                    "original_sl": 10572.63, "previous_sl": 10735.33,
+                    "sl_updated_epoch": dt_now.timestamp() - 323.0,
+                    "peak_high": 10816.0, "trough_low": 10668.0,
+                    "trailing_sl_active": True, "stage_2_profit_locked": True,
+                    "status": "ACTIVE", "product_type": "NRML_FUTURES",
+                },
+                "eod_outcome": {"outcome": "PENDING", "badge": "Active", "summary": "Active"},
+            }]
+        }
+
+        class _FakeChecker:
+            angel_active = False
+            def generate_circuits_data(self):
+                return {"commodities": []}
+
+        orig_load, orig_save, orig_auth, orig_dt, orig_auto, orig_nifty, orig_shield = (
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price,
+            at.datetime, at.is_autopilot_enabled, at._load_nifty_data_for_exit_check if hasattr(at, "_load_nifty_data_for_exit_check") else None,
+            at.EventRiskGuard.evaluate_active_position_shield
+        )
+        # Mock nifty_crossover_oversold.json read via open/json or patch directly: verify source + run check_and_execute
+        src = inspect.getsource(at.check_and_execute_intraday_targets_and_stops)
+        self.assertIn("cur_p = auth_p\n            recent_low = cur_p\n            recent_high = cur_p", src)
+        self.assertIn("if is_stock_future and not has_auth_live:", src)
+        self.assertIn("if is_cash_equity and not has_live_cash_quote:", src)
+        self.assertLessEqual(at.MAX_LOSS_PER_TRADE_INR, 9000.0)
+        self.assertLessEqual(at.MAX_DAILY_LOSS_INR, 18000.0)
+
+        orig_exists = at.os.path.exists
+        orig_open = open
+        try:
+            at.load_tracker = lambda: copy.deepcopy(state)
+            saved_states = []
+            at.save_tracker = lambda tr, *a, **k: saved_states.append(tr)
+            at.is_autopilot_enabled = lambda: False
+            at.datetime = _FakeDT
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (10810.0, "GROWW:BAJAJ-AUTO26DECFUT")
+            at.EventRiskGuard.evaluate_active_position_shield = classmethod(
+                lambda cls, *a, **k: {"shield_active": False, "should_exit_before_event": False}
+            )
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=None)
+            # Even if nifty_crossover_oversold.json on disk has any older close, trade must remain ACTIVE
+            if saved_states:
+                self.assertEqual(saved_states[-1]["trades"][0]["paper_trade"]["status"], "ACTIVE")
+        finally:
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled, at.EventRiskGuard.evaluate_active_position_shield = (
+                orig_load, orig_save, orig_auth, orig_dt, orig_auto, orig_shield
+            )
+
+    def test_liquidity_sweep_and_risk_engine_reject_inverted_targets(self):
+        # Replays Dec 15 GOLDTEN SELL @ 125509 bug where multi-day vp.poc (127752.94 > entry)
+        # was used as SELL target, causing instant 100% Target Runner activation with no trailing SL.
+        res_bad = teb.PreTradeRiskEngine.check_risk(
+            "GOLDTEN", "SELL", entry=125509.0, stop=125950.73, target=127752.94, lot_size=11, existing_trades=[]
+        )
+        self.assertFalse(res_bad["passed"])
+        self.assertIn("INVALID_TARGET", res_bad["reason"])
+
+        res_bad_buy = teb.PreTradeRiskEngine.check_risk(
+            "GOLDTEN", "BUY", entry=125509.0, stop=125000.0, target=124000.0, lot_size=11, existing_trades=[]
+        )
+        self.assertFalse(res_bad_buy["passed"])
+        self.assertIn("INVALID_TARGET", res_bad_buy["reason"])
+
+        import institutional_engine as ie
+        eng_src = inspect.getsource(ie.InstitutionalConfluenceEngine.evaluate)
+        self.assertIn("def _resolve_sweep_targets", eng_src)
+
+        exec_src = inspect.getsource(at.check_and_execute_intraday_targets_and_stops)
+        self.assertIn("if calc_target is not None and ((action == 'BUY' and calc_target <= entry_p) or (action == 'SELL' and calc_target >= entry_p)):", exec_src)
 
 
 if __name__ == "__main__":

@@ -393,22 +393,23 @@ for sfc_sym, sfc_cfg in STOCK_FUTURES_CONFIG.items():
 # =========================================================================
 MAX_COMMODITY_LOSS_PER_TRADE_INR = 15000.0 # Calibrated to ₹15,000 max risk per commodity trade (10% of ~₹1.5L margin allocation)
 MAX_COMMODITY_DAILY_LOSS_INR = 30000.0     # ₹30,000 commodity portfolio daily circuit breaker (10% of ₹3 Lakhs capital)
-MAX_LOSS_PER_TRADE_INR = 15000.0           # ₹15,000 max risk per commodity position (~₹1.5L margin allocation per position)
-MAX_DAILY_LOSS_INR = 30000.0               # Portfolio daily risk circuit breaker (10% of ₹3 Lakhs capital; halts after 2 full stop-outs)
+MAX_LOSS_PER_TRADE_INR = 9000.0            # ₹9,000 max risk per position (~2.5% capital cap; prevents ₹12k-₹14k stop-outs)
+MAX_DAILY_LOSS_INR = 18000.0               # Portfolio daily risk circuit breaker (halts after 2 full stop-outs)
 MAX_INTRADAY_STOCK_MARGIN_INR = 60000.0    # Dedicated ₹60,000 margin allocated per day for Intraday Stock Trading (3 best stocks × ₹20,000 margin / ₹1,00,000 buying power each)
 INTRADAY_STOCK_MIS_LEVERAGE = 5.0          # 5x leverage for MIS intraday equity (20% margin requirement)
 MAX_INTRADAY_STOCK_POSITION_INR = MAX_INTRADAY_STOCK_MARGIN_INR * INTRADAY_STOCK_MIS_LEVERAGE # ₹3,00,000 buying power across 3 stocks
 MAX_EQUITY_POSITION_INR = MAX_INTRADAY_STOCK_POSITION_INR # Backward compatibility alias
 MAX_INTRADAY_STOCK_RISK_INR = 3000.0       # Full portfolio risk ceiling - no arbitrary micro-cap restriction per user instruction
 MAX_INTRADAY_STOCK_DAILY_LOSS_INR = 6000.0 # Full daily portfolio risk circuit breaker
-MAX_CONCURRENT_COMMODITIES = 2             # Base 2 concurrent active commodity trades on ₹3.0L starting capital (2 x ~₹1.5L margin)
-MAX_CONCURRENT_STOCK_FUTURES = 2           # Base 2 concurrent active stock futures trades (e.g. RELIANCE-FUT, INFY-FUT)
-FUTURES_CAPITAL_SLOT_STEP_INR = 100000.0   # +1 additional futures slot unlocked for every ₹1,00,000 capital growth above initial ₹3.0L
+MAX_CONCURRENT_COMMODITIES = 2             # Base reference concurrent commodities on ₹3.0L (live eligibility follows available cash > ₹1.0L)
+MAX_CONCURRENT_STOCK_FUTURES = 2           # Base reference concurrent stock futures (live eligibility follows available cash > ₹1.0L)
+FUTURES_CAPITAL_SLOT_STEP_INR = 100000.0   # ₹1,00,000 remaining available-cash chunk size per open futures slot
+FUTURES_MIN_AVAIL_BALANCE_FOR_TRADE_INR = 100000.0  # Parallel futures trades open whenever live available balance left > ₹1,00,000
 MAX_TRADING_CAPITAL_CAP_INR = 500000.0     # Maximum trading margin cap (₹5,00,000); excess auto-sweeps to Stock Investing
-MAX_CONCURRENT_FUTURES_CAP = 4             # Max concurrent futures trades per day at ₹5,00,000 cap (2 base + 2 bonus)
+MAX_CONCURRENT_FUTURES_CAP = 4             # Reference constant preserved for backwards compatibility
 MAX_CONCURRENT_EQUITIES = 3                # Focused strictly on top 3 best eligible intraday stocks (₹20,000 margin each within ₹60,000 pool)
 INTRADAY_PROFIT_SLOT_STEP_INR = 0.0        # Strictly capped at 3 top-conviction stocks (extra profit scales slot sizing instead of adding extra slots)
-MAX_CONCURRENT_TOTAL = 7                   # Base max concurrent active trades across portfolio (2 commodities + 2 stock futures + 3 intraday equities)
+MAX_CONCURRENT_TOTAL = 7                   # Base reference concurrent active trades across portfolio
 MAX_TRADES_PER_SYMBOL_DAY = 2              # Max 2 trades per symbol per day to prevent over-trading
 COOLDOWN_MINUTES_BETWEEN_TRADES = 120      # Strict 120-min (2 hours) spacing between trades on the same symbol
 INTRADAY_STAGNATION_MINUTES = 210.0        # Extended to 210 minutes (3.5 hours) to give intraday trades ample room into afternoon trend
@@ -990,10 +991,10 @@ class IntradayStockSelector:
             if adx < 20.0:
                 continue
 
-            # Pre-Move ATR Runway Gate: Never prioritize stocks that already spent >60% of their daily ATR budget
+            # Pre-Move ATR Runway Gate: Never prioritize stocks that already spent >75% of their daily ATR budget
             range_atr = ((day_h - day_l) / atr_val) if (atr_val > 0 and day_h > day_l) else 0.0
             open_atr = (abs(cur_p - open_p) / atr_val) if (atr_val > 0 and open_p > 0) else 0.0
-            if range_atr > 0.60 or open_atr > 0.45:
+            if range_atr > 0.75 or open_atr > 0.60:
                 continue
 
             bb_u = float(s.get('bb_upper') or (cur_p * 1.05))
@@ -1003,8 +1004,8 @@ class IntradayStockSelector:
             regime = regime_meta.get('regime', '')
 
             if action.upper() == "BUY":
-                # LONG PRE-MOVE CRITERIA: Early sweet-spot impulse (+0.20% to +1.35%), NOT already-chased +2.5% rallies
-                if chg_pct < 0.20 or chg_pct > 1.35:
+                # LONG PRE-MOVE CRITERIA: Early sweet-spot impulse (+0.20% to +1.85%), NOT already-chased +2.5% rallies
+                if chg_pct < 0.20 or chg_pct > 1.85:
                     continue
                 if regime in ['BREAKDOWN', 'CHOP_CONSOLIDATION']:
                     continue
@@ -1034,8 +1035,8 @@ class IntradayStockSelector:
                 ranked.append((s_cand, round(score, 1)))
 
             elif action.upper() == "SELL":
-                # SHORT PRE-MOVE CRITERIA: Early sweet-spot breakdown (-0.20% to -1.35%), NOT exhausted -2%..-3.5% dumps
-                if chg_pct > -0.20 or chg_pct < -1.35:
+                # SHORT PRE-MOVE CRITERIA: Early sweet-spot breakdown (-0.20% to -1.85%), NOT exhausted -2%..-3.5% dumps
+                if chg_pct > -0.20 or chg_pct < -1.85:
                     continue
                 if regime == 'BULL_TREND' or cur_p > ema50:
                     continue
@@ -1287,58 +1288,68 @@ def get_cash_and_margin(tracker_data):
         'intraday_pool': intraday_pool
     }
 
-def _slots_for_balance(balance_inr):
-    """Maps trading balance to concurrent futures slots: <4L -> 2, 4L..5L -> 3, >=5L -> 4."""
-    bal = float(balance_inr or 0.0)
-    if bal >= MAX_TRADING_CAPITAL_CAP_INR:
-        return MAX_CONCURRENT_FUTURES_CAP
-    if bal >= 400000.0:
-        return 3
-    return MAX_CONCURRENT_COMMODITIES
+def _slots_for_balance(available_balance_inr):
+    """Returns open additional parallel futures slots strictly from live available balance left (> ₹1,00,000)."""
+    avail = float(available_balance_inr or 0.0)
+    if avail > FUTURES_MIN_AVAIL_BALANCE_FOR_TRADE_INR:
+        return max(1, int(avail // FUTURES_CAPITAL_SLOT_STEP_INR))
+    return 0
 
 def get_futures_margin_pool(tracker_data, extra_trades=None):
     """
-    Computes dynamic concurrent Futures slots from account capital:
-      - < ₹4,00,000 -> 2 parallel trades
-      - ₹4,00,000 to < ₹5,00,000 -> 3 parallel trades
-      - ₹5,00,000 (cap) -> 4 parallel trades
-    Locks start-of-day tier when >= ₹4L, and immediately reverts to 2 if balance drops < ₹4L.
+    Computes dynamic concurrent Futures slots based strictly on LIVE available balance left:
+      - Whenever available balance left > ₹1,00,000 after blocking margin for active positions,
+        at least 1 additional parallel futures trade is permitted (no start-of-day balance lock).
+      - When available balance left <= ₹1,00,000, no additional parallel futures slot is opened.
     """
     eff_tracker = tracker_data
     if extra_trades:
         eff_tracker = {
             'starting_cash_inr': tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH),
             'transferred_to_investing_inr': tracker_data.get('transferred_to_investing_inr', 0.0),
-            'day_slot_lock': tracker_data.get('day_slot_lock'),
             'trades': list(tracker_data.get('trades', [])) + list(extra_trades),
         }
     cash_info = get_cash_and_margin(eff_tracker)
     starting_cash = cash_info['starting_cash']
     current_cash = cash_info['current_cash']
+    avail = cash_info['available_cash']
     profit_above_base = max(0.0, current_cash - starting_cash)
 
     today_str = datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d %b %Y')
-    lock = tracker_data.get('day_slot_lock') or {}
-    if current_cash < 400000.0:
-        max_slots = MAX_CONCURRENT_COMMODITIES
-    elif lock.get('date') == today_str and lock.get('max_slots'):
-        max_slots = min(MAX_CONCURRENT_FUTURES_CAP, max(MAX_CONCURRENT_COMMODITIES, int(lock['max_slots'])))
-    else:
-        max_slots = _slots_for_balance(current_cash)
+    eff_trades = eff_tracker.get('trades', [])
+    active_comm_count = sum(
+        1 for t in eff_trades
+        if t.get('date') == today_str
+        and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT']
+        and (t.get('symbol') in LOT_SIZES and not str(t.get('symbol', '')).endswith('-FUT'))
+    )
+    active_sf_count = sum(
+        1 for t in eff_trades
+        if t.get('date') == today_str
+        and t.get('paper_trade', {}).get('status') in ['ACTIVE', 'PENDING_LIMIT']
+        and ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES')
+    )
 
-    bonus_slots = max(0, max_slots - MAX_CONCURRENT_COMMODITIES)
-    next_thresh = MAX_TRADING_CAPITAL_CAP_INR if max_slots >= 3 else 400000.0
+    can_open_new_futures = (avail > FUTURES_MIN_AVAIL_BALANCE_FOR_TRADE_INR)
+    open_slots = _slots_for_balance(avail) if can_open_new_futures else 0
+    max_comm_slots = active_comm_count + open_slots
+    max_sf_slots = active_sf_count + open_slots
+    bonus_slots = max(0, max_comm_slots - MAX_CONCURRENT_COMMODITIES)
+
     return {
         'starting_cash': starting_cash,
         'current_cash': current_cash,
         'used_margin': cash_info['used_margin'],
-        'available_cash': cash_info['available_cash'],
+        'available_cash': avail,
         'profit_above_base': round(profit_above_base, 2),
         'slot_step_inr': FUTURES_CAPITAL_SLOT_STEP_INR,
+        'min_available_balance_inr': FUTURES_MIN_AVAIL_BALANCE_FOR_TRADE_INR,
+        'can_open_new_futures_trade': can_open_new_futures,
+        'open_slots_from_avail': open_slots,
         'bonus_slots': bonus_slots,
-        'max_concurrent_commodities': max_slots,
-        'max_concurrent_stock_futures': min(MAX_CONCURRENT_FUTURES_CAP, MAX_CONCURRENT_STOCK_FUTURES + bonus_slots),
-        'next_slot_threshold_inr': next_thresh,
+        'max_concurrent_commodities': max_comm_slots,
+        'max_concurrent_stock_futures': max_sf_slots,
+        'next_slot_threshold_inr': FUTURES_MIN_AVAIL_BALANCE_FOR_TRADE_INR,
         'trading_capital_cap_inr': MAX_TRADING_CAPITAL_CAP_INR,
     }
 
@@ -1413,6 +1424,7 @@ def check_margin_availability(tracker_data, sym, cur_p, lot_size, is_equity=Fals
         if extra_trades:
             eff_tracker = {
                 'starting_cash_inr': tracker_data.get('starting_cash_inr', DEFAULT_STARTING_CASH),
+                'transferred_to_investing_inr': tracker_data.get('transferred_to_investing_inr', 0.0),
                 'trades': list(tracker_data.get('trades', [])) + list(extra_trades),
             }
         cash_info = get_cash_and_margin(eff_tracker)
@@ -1728,14 +1740,9 @@ def save_tracker(tracker_data):
             print(f"💸 [AUTO-SWEEP > ₹5L] Transferred ₹{swept_amt:,.2f} excess trading profit to Stock Investing.")
             cash_info = get_cash_and_margin(tracker_data)
 
-    # Lock start-of-day futures slot tier (or revert to 2 if balance drops < ₹4L)
-    lock = tracker_data.get('day_slot_lock') or {}
-    if lock.get('date') != today_str:
-        tracker_data['day_slot_lock'] = {
-            'date': today_str,
-            'start_balance_inr': cash_info['current_cash'],
-            'max_slots': _slots_for_balance(cash_info['current_cash']),
-        }
+    # Parallel futures slots are driven dynamically by live available balance left (> ₹1,00,000),
+    # never locked to start-of-day balance tiers.
+    tracker_data.pop('day_slot_lock', None)
 
     futures_pool_info = get_futures_margin_pool(tracker_data)
     archive_file = os.path.join(os.path.dirname(TRACKER_FILE), 'advisory_trades_history_archive.json')
@@ -1782,6 +1789,7 @@ def save_tracker(tracker_data):
         'available_cash_inr': cash_info['available_cash'],
         'net_worth_inr': cash_info['net_worth'],
         'futures_bonus_slots': futures_pool_info['bonus_slots'],
+        'can_open_new_futures_trade': futures_pool_info['can_open_new_futures_trade'],
         'max_concurrent_commodities': futures_pool_info['max_concurrent_commodities'],
         'max_concurrent_stock_futures': futures_pool_info['max_concurrent_stock_futures'],
         'futures_slot_step_inr': futures_pool_info['slot_step_inr'],
@@ -4562,6 +4570,53 @@ def check_and_execute_615_confirmation(checker, alerter):
     
     return True
 
+def _compute_cash_equity_trail_gap(entry_p, target_dist, fee_per_unit, pct_to_target):
+    """
+    Keep cash-equity SL anchored at fee-shielded breakeven until 90% of target is reached,
+    then arm a breathing-room trailing gap (never tighter than 0.45% of entry / 0.35x target_dist)
+    so normal intraday noise does not choke full target captures.
+    """
+    if pct_to_target < 90.0 or target_dist <= 0:
+        return None
+    return max(
+        round(float(fee_per_unit or 0.0) * 1.50, 2),
+        round(float(target_dist) * 0.35, 2),
+        round(float(entry_p or 0.0) * 0.0045, 2),
+    )
+
+
+def _evaluate_post_sl_1m_wicks(hist_1m, sl_updated_ts, now_ts, just_tightened_sl=False, shield_secs=300.0, max_bars=2):
+    """
+    Evaluate 1m bar extremes for a tightened (trailing or event-shielded) stop-loss.
+    Suppresses wick checks during the post-tightening cooldown and rejects stale bars from before
+    or inside the cooldown window so an expired transient spike cannot cause a delayed exit.
+    Returns (recent_low, recent_high, allow_wick).
+    """
+    sl_ts = float(sl_updated_ts or 0.0)
+    if just_tightened_sl or (now_ts - sl_ts) < shield_secs:
+        return None, None, False
+    if hist_1m is None or getattr(hist_1m, 'empty', True):
+        return None, None, True
+    try:
+        min_bar_ts = (sl_ts + max(0.0, shield_secs - 60.0)) if sl_ts > 0.0 else 0.0
+        valid_rows = []
+        for idx, row in hist_1m.iterrows():
+            try:
+                bar_ts = idx.timestamp()
+            except Exception:
+                bar_ts = now_ts
+            if bar_ts >= min_bar_ts:
+                valid_rows.append(row)
+        if not valid_rows:
+            return None, None, False
+        tail_rows = valid_rows[-max_bars:]
+        r_low = round(float(min(r['Low'] for r in tail_rows)), 2)
+        r_high = round(float(max(r['High'] for r in tail_rows)), 2)
+        return r_low, r_high, True
+    except Exception:
+        return None, None, False
+
+
 def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
     """
     Called periodically during market hours (every minute via cron/continuous loop).
@@ -4667,6 +4722,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         recent_low = None
         recent_high = None
+        eq_hist_1m = None
         cur_p = 0.0
         day_h = 0.0
         day_l = 0.0
@@ -4715,8 +4771,11 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         # Real-time authoritative live contract price fetch for exact traded asset (0s latency)
         trade_asset_type = 'STOCK_FUTURES' if is_stock_future else (trade.get('asset_type') or ('COMMODITY' if c_item else 'EQUITY'))
         auth_p, auth_tick = get_authoritative_contract_price(sym, asset_type=trade_asset_type)
-        if auth_p and auth_p > 0:
+        has_auth_live = bool(auth_p and auth_p > 0)
+        if has_auth_live:
             cur_p = auth_p
+            recent_low = cur_p
+            recent_high = cur_p
             has_verified_quote = True
             if day_h <= 0:
                 day_h = cur_p
@@ -4726,22 +4785,30 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         if c_item and not is_equity and not has_verified_quote:
             print(f"🛡️ Exit Quote Integrity Guard: Skipped {sym} target/SL evaluation — {syn_exit_reason or 'Authoritative live MCX quote unavailable'}.")
             continue
+        if is_stock_future and not has_auth_live:
+            print(f"🛡️ Exit Quote Integrity Guard: Skipped {sym} target/SL evaluation — Authoritative live NSE futures quote unavailable (refusing stale spot close fallback).")
+            continue
 
         # Real-time candle fetch strictly for cash equities (never mix cash-spot 1m lows onto -FUT futures positions)
+        has_live_cash_quote = has_auth_live
         if (is_equity and not is_stock_future) or (sym and '.NS' in sym):
             try:
                 import yfinance as yf
                 yf_sym = sym if sym.endswith('.NS') else f"{clean_sym}.NS"
                 t_obj = yf.Ticker(yf_sym)
                 fast_p = getattr(t_obj.fast_info, 'last_price', None)
-                if fast_p and float(fast_p) > 0 and (not auth_p or auth_p <= 0):
-                    cur_p = round(float(fast_p), 2)
+                if fast_p and float(fast_p) > 0:
+                    has_live_cash_quote = True
+                    if not auth_p or auth_p <= 0:
+                        cur_p = round(float(fast_p), 2)
                 day_h = max(day_h, round(float(getattr(t_obj.fast_info, 'day_high', cur_p) or cur_p), 2))
                 day_l = min(day_l, round(float(getattr(t_obj.fast_info, 'day_low', cur_p) or cur_p), 2))
                 
                 # Fetch recent 1-minute intraday bars to check intra-interval stop breaches
                 hist_1m = t_obj.history(period='1d', interval='1m')
                 if not hist_1m.empty:
+                    eq_hist_1m = hist_1m
+                    has_live_cash_quote = True
                     if cur_p <= 0:
                         cur_p = round(float(hist_1m['Close'].iloc[-1]), 2)
                     day_h = max(day_h, round(float(hist_1m['High'].max()), 2))
@@ -4755,6 +4822,10 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 print(f"Warning: Could not fetch real-time yfinance quote for active equity {sym}: {e}")
                 recent_low = cur_p
                 recent_high = cur_p
+
+        if is_cash_equity and not has_live_cash_quote:
+            print(f"🛡️ Exit Quote Integrity Guard: Skipped {sym} target/SL evaluation — Live cash equity quote unavailable (refusing stale scanner close fallback).")
+            continue
         
         if recent_low is None:
             recent_low = cur_p
@@ -4842,6 +4913,12 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
         #    - Commodity & Stock Futures: 3-Stage Approach A Breakeven Shield + Profit Trail + Target Runner engine.
         just_tightened_sl = False
         calc_target = target if target is not None else original_target
+        if calc_target is not None and ((action == 'BUY' and calc_target <= entry_p) or (action == 'SELL' and calc_target >= entry_p)):
+            fallback_risk = abs(entry_p - (initial_sl_entry if initial_sl_entry is not None else stop_loss or entry_p))
+            if fallback_risk > 0:
+                calc_target = round(entry_p + 1.8 * fallback_risk, 2) if action == 'BUY' else round(entry_p - 1.8 * fallback_risk, 2)
+                pt['target'] = calc_target
+                target = calc_target
 
         def _apply_sl_ratchet(new_val, mark_tightened=True):
             nonlocal stop_loss, just_tightened_sl, updated_any
@@ -4900,11 +4977,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     ).get('total_charges', 0.0)
                     fee_per_unit = round(est_charges / max(lot_size, 1), 2)
                     fee_shield_lock = max(round(fee_per_unit * 1.40, 2), round(target_dist * 0.12, 2))
-                    if pct_to_target >= 90.0:
-                        trail_gap = max(round(fee_per_unit, 2), round(target_dist * 0.15, 2))
-                    else:
-                        # Between 55% and 90%: keep SL anchored at fee-shielded breakeven so normal pullbacks don't choke full Target hits
-                        trail_gap = None
+                    trail_gap = _compute_cash_equity_trail_gap(entry_p, target_dist, fee_per_unit, pct_to_target)
 
                     if action == 'BUY':
                         candidate_sl = round(entry_p + fee_shield_lock, 2)
@@ -4925,6 +4998,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     if first_activation:
                         pt['original_sl'] = pt.get('original_sl') or pt.get('initial_stop_loss') or stop_loss
                         pt['trailing_sl_active'] = True
+                    if trail_gap is not None:
                         pt['stage_2_profit_locked'] = True
 
                     if sl_improved:
@@ -4933,11 +5007,18 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     locked_pts = (stop_loss - entry_p) if action == 'BUY' else (entry_p - stop_loss)
                     locked_gross = round(locked_pts * lot_size, 2)
                     locked_net = round(locked_gross - est_charges, 2)
-                    trade['eod_outcome']['badge'] = f"Fee-Shielded Breakeven 💰 (SL @ ₹{stop_loss:,.2f})"
-                    trade['eod_outcome']['summary'] = (
-                        f"55%+ target reached ({pct_to_target:.0f}%). Fee-shielded SL @ ₹{stop_loss:,.2f} locks "
-                        f"+₹{max(0.0, locked_net):,.2f} est. net profit (+{locked_pts:,.2f} pts) while giving room to target."
-                    )
+                    if pt.get('stage_2_profit_locked'):
+                        trade['eod_outcome']['badge'] = f"Trailing Profit Lock 💰 (SL @ ₹{stop_loss:,.2f})"
+                        trade['eod_outcome']['summary'] = (
+                            f"90%+ target milestone ({pct_to_target:.0f}%). Trailing SL @ ₹{stop_loss:,.2f} locks "
+                            f"+₹{max(0.0, locked_net):,.2f} est. net profit (+{locked_pts:,.2f} pts) with breathing room."
+                        )
+                    else:
+                        trade['eod_outcome']['badge'] = f"Fee-Shielded Breakeven 💰 (SL @ ₹{stop_loss:,.2f})"
+                        trade['eod_outcome']['summary'] = (
+                            f"55%+ target reached ({pct_to_target:.0f}%). Fee-shielded SL @ ₹{stop_loss:,.2f} locks "
+                            f"+₹{max(0.0, locked_net):,.2f} est. net profit (+{locked_pts:,.2f} pts) while giving room to target."
+                        )
 
                     if first_activation:
                         updated_any = True
@@ -5207,6 +5288,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                             pt['previous_sl'] = round(float(stop_loss), 2)
                         pt['stop_loss'] = candidate_shield_sl
                         stop_loss = candidate_shield_sl
+                        just_tightened_sl = True
                         if in_profit_now:
                             pt['trailing_sl_active'] = True
                         pt['sl_updated_epoch'] = now_dt.timestamp()
@@ -5385,13 +5467,26 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 alerts_to_send.append({'subject': subject, 'body': body})
 
         if not hit_exit:
-            # Guard against 5m lookback bars that occurred BEFORE trailing SL was activated/ratcheted
+            # Guard against stale pre-tightening 5m lookback / cooldown-window wicks / peak_high / trough_low after trailing OR event-shield SL compression
             sl_updated_ts = float(pt.get('sl_updated_epoch') or 0.0)
-            allow_recent_bar_wick = not (is_trailing and (just_tightened_sl or (now_dt.timestamp() - sl_updated_ts < 300.0)))
+            has_tightened_sl = is_trailing or bool(pt.get('event_protection_active')) or just_tightened_sl
+            if has_tightened_sl:
+                post_low, post_high, allow_recent_bar_wick = _evaluate_post_sl_1m_wicks(
+                    eq_hist_1m, sl_updated_ts, now_dt.timestamp(), just_tightened_sl=just_tightened_sl
+                )
+                if post_low is not None:
+                    recent_low = post_low
+                if post_high is not None:
+                    recent_high = post_high
+            else:
+                allow_recent_bar_wick = True
             if action == 'BUY':
                 if is_trailing:
                     # For trailing stops (Breakeven / Profit Lock), trigger strictly when price drops BELOW stop_loss
                     reached_sl = bool(stop_loss and (cur_p < stop_loss or (allow_recent_bar_wick and recent_low and recent_low < stop_loss)))
+                elif pt.get('event_protection_active'):
+                    # Never trigger a newly compressed event-shield SL against stale pre-shield trough_low
+                    reached_sl = bool(stop_loss and (cur_p <= stop_loss or (allow_recent_bar_wick and recent_low and recent_low <= stop_loss)))
                 else:
                     reached_sl = bool(stop_loss and (cur_p <= stop_loss or (effective_low and effective_low <= stop_loss)))
 
@@ -5410,8 +5505,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         reason = f"Fee-Shielded Breakeven Stop Triggered 🛡️ (Exit ₹{exit_p:,.2f} | Capital & Fees Protected)"
                     else:
                         hit_sl = True
-                        if effective_low <= stop_loss and cur_p > stop_loss:
-                            reason = f"Stop-Loss Triggered 🛑 (Price pierced ₹{effective_low:,.2f} ≤ Stop ₹{stop_loss:,.2f} during interval and bounced to ₹{cur_p:,.2f})"
+                        chk_low = recent_low if pt.get('event_protection_active') else effective_low
+                        if chk_low and chk_low <= stop_loss and cur_p > stop_loss:
+                            reason = f"Stop-Loss Triggered 🛑 (Price pierced ₹{chk_low:,.2f} ≤ Stop ₹{stop_loss:,.2f} during interval and bounced to ₹{cur_p:,.2f})"
                         else:
                             reason = f"Stop-Loss Triggered 🛑 (Exit ₹{exit_p:,.2f})"
                 elif (is_cash_equity or is_stock_future) and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
@@ -5424,6 +5520,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                 if is_trailing:
                     # For trailing stops (Breakeven / Profit Lock), trigger strictly when price rises ABOVE stop_loss
                     reached_sl = bool(stop_loss and (cur_p > stop_loss or (allow_recent_bar_wick and recent_high and recent_high > stop_loss)))
+                elif pt.get('event_protection_active'):
+                    # Never trigger a newly compressed event-shield SL against stale pre-shield peak_high
+                    reached_sl = bool(stop_loss and (cur_p >= stop_loss or (allow_recent_bar_wick and recent_high and recent_high >= stop_loss)))
                 else:
                     reached_sl = bool(stop_loss and (cur_p >= stop_loss or (effective_high and effective_high >= stop_loss)))
 
@@ -5442,8 +5541,9 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                         reason = f"Fee-Shielded Breakeven Stop Triggered 🛡️ (Exit ₹{exit_p:,.2f} | Capital & Fees Protected)"
                     else:
                         hit_sl = True
-                        if effective_high >= stop_loss and cur_p < stop_loss:
-                            reason = f"Stop-Loss Triggered 🛑 (Price spiked to ₹{effective_high:,.2f} ≥ Stop ₹{stop_loss:,.2f} during interval and pulled back to ₹{cur_p:,.2f})"
+                        chk_high = recent_high if pt.get('event_protection_active') else effective_high
+                        if chk_high and chk_high >= stop_loss and cur_p < stop_loss:
+                            reason = f"Stop-Loss Triggered 🛑 (Price spiked to ₹{chk_high:,.2f} ≥ Stop ₹{stop_loss:,.2f} during interval and pulled back to ₹{cur_p:,.2f})"
                         else:
                             reason = f"Stop-Loss Triggered 🛑 (Exit ₹{exit_p:,.2f})"
                 elif (is_cash_equity or is_stock_future) and ((now_dt.hour == 15 and now_dt.minute >= 5) or now_dt.hour >= 16 or now_dt.hour < 9):
@@ -5748,28 +5848,35 @@ def evaluate_prior_day_level_guard(symbol, action, cur_p, prev_day_high=None, pr
     return {'passed': True, 'reason': 'Clear of prior-day boundary trap.'}
 
 
-def evaluate_coil_day_trend(action, cur_p, day_h, day_l, chg_pct, adx=None, regime=None):
+def evaluate_coil_day_trend(action, cur_p, day_h, day_l, chg_pct, adx=None, regime=None, rsi=None):
     """Evaluates intraday day-trend alignment & dead-chop protection for Option A coils.
 
-    When an intraday range has formed (day_h > day_l), strict midpoint trend alignment
-    applies to all signals. At the exact 09:00 AM opening print (day_h == day_l), low-ADX
-    setups (adx < 22) are still blocked from fighting >= 0.15% gap opens, while strong-ADX
-    structural trends (e.g. ZINCMINI ADX 39.6, SILVERMIC ADX 55.2) are permitted.
+    When an intraday range has formed (day_h > day_l), strict midpoint, breakdown-regime, and
+    directional change alignment applies to all signals. Also blocks CHOP_CONSOLIDATION (ADX < 18)
+    when range-bound or chasing RSI exhaustion (>= 58 BUY / <= 42 SELL). At the exact 09:00 AM
+    opening print (day_h == day_l), ALL ADX levels must show >= 0.15% directional gap/impulse.
     """
-    has_range = bool(day_h and day_l and day_h > day_l)
+    has_range = bool(day_h and day_l and day_h > (day_l * 1.0005))
     session_mid = round((day_h + day_l) / 2.0, 2) if has_range else cur_p
     chg = float(chg_pct or 0.0)
-    low_adx_open = (not has_range) and (adx is None or float(adx) < 22.0)
-    is_day_down = (cur_p < session_mid and chg < 0) or (low_adx_open and cur_p <= session_mid and chg <= -0.15)
-    is_day_up = (cur_p > session_mid and chg > 0) or (low_adx_open and cur_p >= session_mid and chg >= 0.15)
+    is_day_down = (cur_p < session_mid and chg < 0) or (not has_range and chg <= -0.15)
+    is_day_up = (cur_p > session_mid and chg > 0) or (not has_range and chg >= 0.15)
     act = str(action or '').upper()
-    is_counter_trend = (act == 'BUY' and is_day_down) or (act == 'SELL' and is_day_up)
-    is_dead_chop = (
-        str(regime or '') == 'CHOP_CONSOLIDATION'
-        and adx is not None
-        and float(adx) < 18.0
-        and abs(chg) < 1.0
+    reg = str(regime or '')
+    if has_range:
+        is_counter_trend = (
+            (act == 'BUY' and (is_day_down or reg == 'BREAKDOWN' or chg <= -0.35))
+            or (act == 'SELL' and (is_day_up or reg == 'BULL_TREND' or chg >= 0.35))
+        )
+    else:
+        is_counter_trend = (act == 'BUY' and chg < 0.15) or (act == 'SELL' and chg > -0.15)
+    is_chop_zone = (reg == 'CHOP_CONSOLIDATION' and adx is not None and float(adx) < 18.0)
+    is_chop_exhausted = (
+        is_chop_zone
+        and rsi is not None
+        and ((act == 'BUY' and float(rsi) >= 58.0) or (act == 'SELL' and float(rsi) <= 42.0))
     )
+    is_dead_chop = (is_chop_zone and abs(chg) < 1.0) or is_chop_exhausted
     return {
         'session_mid': session_mid,
         'is_day_up': is_day_up,
@@ -5945,10 +6052,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     dynamic_max_commodities = futures_pool_info['max_concurrent_commodities']
     dynamic_max_stock_futures = futures_pool_info['max_concurrent_stock_futures']
     dynamic_max_equities = intraday_pool_info['max_concurrent_equities']
-    dynamic_max_total = MAX_CONCURRENT_TOTAL + intraday_pool_info['bonus_slots'] + (2 * futures_pool_info['bonus_slots'])
+    dynamic_max_total = dynamic_max_commodities + dynamic_max_stock_futures + dynamic_max_equities
     total_active = len(active_commodity_trades) + len(active_stock_futures) + len(active_equity_trades)
-    if (len(active_commodity_trades) >= dynamic_max_commodities and 
-        len(active_stock_futures) >= dynamic_max_stock_futures and 
+    if (not futures_pool_info['can_open_new_futures_trade'] and
         len(active_equity_trades) >= dynamic_max_equities):
         return False
     if total_active >= dynamic_max_total:
@@ -6010,8 +6116,12 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             sector_counts[sec] = sector_counts.get(sec, 0) + 1
 
     for item in commodities:
-        # Check if we already reached dynamic max concurrent commodity futures slots during this pass
-        if len(active_commodity_trades) + sum(1 for t in new_trades if (t.get('asset_type') in ['FUTURES', 'COMMODITY'] or t.get('symbol') in LOT_SIZES)) >= dynamic_max_commodities:
+        # Dynamically re-check live available balance left (> ₹1,00,000) after any new_trades in this cycle
+        futures_pool_info = get_futures_margin_pool(tracker, extra_trades=new_trades)
+        dynamic_max_commodities = futures_pool_info['max_concurrent_commodities']
+        if not futures_pool_info['can_open_new_futures_trade'] or (
+            len(active_commodity_trades) + sum(1 for t in new_trades if (t.get('asset_type') in ['FUTURES', 'COMMODITY'] or t.get('symbol') in LOT_SIZES)) >= dynamic_max_commodities
+        ):
             break
 
         sym = item.get('symbol')
@@ -6126,6 +6236,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
         target_1 = None
         confluence_score = None
         is_institutional_swing = False
+        macro_rev_used = False
 
         # --- SETUP 1: Asset-Tailored Commodity Execution Engine ---
         # Tailored to natural commodity market microstructure (Validated on 60-day empirical replay):
@@ -6196,7 +6307,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         except Exception as ex:
                             print(f"Error dispatching pre-volatility coil alert: {ex}")
 
-            is_coil_expansion = (sig.archetype == "VOLATILITY_COIL_EXPANSION" and sig.confluence_score >= 70.0)
+            is_coil_expansion = (sig.archetype == "VOLATILITY_COIL_EXPANSION" and sig.confluence_score >= 75.0)
             if (sig.action in ['BUY', 'SELL'] and sig.confluence_score >= 85.0) or is_coil_expansion:
                 triggered = True
                 action = sig.action
@@ -6390,7 +6501,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     is_spring_setup = (pm_sig.wyckoff_spring or 'SPRING' in pm_sig.status or 'UPTHRUST' in pm_sig.status)
                     pre_reg = (item.get('market_regime') or {}).get('regime', '')
                     trend_eval = evaluate_coil_day_trend(
-                        pm_sig.action, cur_p, day_h, day_l, chg_pct, adx=adx, regime=pre_reg
+                        pm_sig.action, cur_p, day_h, day_l, chg_pct, adx=adx, regime=pre_reg, rsi=rsi
                     )
                     session_mid = trend_eval['session_mid']
                     is_day_down = trend_eval['is_day_down']
@@ -6419,8 +6530,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         else:
                             print(f"🛡️ Day-Trend Guard: Blocked {pm_sig.action} for {sym}. Asset is in counter intraday trend (Chg: {chg_pct:+.2f}% vs midpoint ₹{session_mid:,.2f}).")
                     else:
-                        macro_aligned = (pm_sig.action == 'BUY' and (ema50 is None or cur_p >= ema50 * 0.995)) or \
-                                        (pm_sig.action == 'SELL' and (ema50 is None or cur_p <= ema50 * 1.005))
+                        if pm_sig.action == 'BUY':
+                            macro_aligned = (ema50 is None or cur_p >= ema50 * 0.995)
+                        else:
+                            macro_aligned = (ema50 is None or cur_p <= ema50 * 1.005)
 
                     # ⚡ EVENT IDENTIFICATION: Dispatch immediate alert whenever a Wyckoff Spring / V-Reversal is confirmed
                     if is_spring_setup and alerter:
@@ -6570,13 +6683,15 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             is_pullback = ("Pullback" in setup_name or "Retest" in setup_name)
 
             # 🚫 Universal Anti-Bottom-Shorting / Anti-Top-Buying Guard:
-            # For pullbacks/reversals, prevent buying into exhausted ceilings (RSI >= 68) or selling into floors (RSI <= 30).
-            # For genuine breakouts/expansions, allow momentum to run up to extreme exhaustion (RSI >= 82 for BUY, RSI <= 14 for SELL).
-            max_buy_rsi = 82.0 if is_breakout else 68.0
-            min_sell_rsi = 14.0 if is_breakout else 30.0
+            # Never short into oversold exhaustion (RSI <= 36) or buy into overbought ceilings (RSI >= 72).
+            max_buy_rsi = 72.0 if is_breakout else 68.0
+            min_sell_rsi = 36.0 if is_breakout else 34.0
 
             if action == "SELL" and (rsi is not None and rsi <= min_sell_rsi):
-                print(f"🚫 Universal Exhaustion Guard: Blocked {sym} SELL. RSI ({rsi:.1f}) is <= {min_sell_rsi:.1f} (extreme oversold). Selling into exhausted floor strictly prohibited.")
+                print(f"🚫 Universal Exhaustion Guard: Blocked {sym} SELL. RSI ({rsi:.1f}) is <= {min_sell_rsi:.1f} (oversold floor). Selling into exhausted floor strictly prohibited.")
+                continue
+            if action == "BUY" and (rsi is not None and rsi >= max_buy_rsi):
+                print(f"🚫 Universal Exhaustion Guard: Blocked {sym} BUY. RSI ({rsi:.1f}) is >= {max_buy_rsi:.1f} (overbought ceiling). Buying into exhausted top prohibited.")
                 continue
 
             # 🛡️ Exchange Circuit Runway Guard: Never trade into an immediate halt; clamp oversized targets inside circuit if R:R >= 1.1
@@ -6676,8 +6791,9 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             session_mid = round((day_h + day_l) / 2.0, 2) if (day_h > day_l) else cur_p
             session_vwap = round(((open_p if open_p > 0 else float(item.get('open_price') or item.get('open') or cur_p)) + day_h + day_l + (2.0 * cur_p)) / 5.0, 2)
 
-            if not is_reversal and not is_breakout:
-                # Rule 1: Macro Regime Filter (The 68% Win-Rate Alignment Rule)
+            # Rule 1 (Hard Structural Mandate — NEVER bypassed by Coil/Breakout tags unless US Macro Reversal):
+            # Never BUY in a macro BREAKDOWN; never SHORT in a BULL_TREND.
+            if not macro_rev_used:
                 if macro_regime == 'BREAKDOWN' and action == 'BUY':
                     print(f"🚫 Trend-Vector Gate: Blocked {sym} BUY. Macro Regime is BREAKDOWN (Price < 50E < 200E). Counter-trend buying strictly prohibited.")
                     continue
@@ -6685,6 +6801,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     print(f"🚫 Trend-Vector Gate: Blocked {sym} SELL. Macro Regime is BULL_TREND (Price > 50E > 200E). Counter-trend shorting strictly prohibited.")
                     continue
 
+            if not is_reversal and not is_breakout:
                 # Rule 2: Intraday Session Flow Alignment (Session Midpoint Anchor)
                 if action == "BUY":
                     if not is_pullback and cur_p < (session_mid * 0.998):
@@ -6853,21 +6970,30 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 continue
 
             # Rigorous Profitability Verification Gate (Commodities):
-            # Pullbacks/reversals require positive expectancy (+0.05R / >=40% WR);
-            # low-ADX (<22) breakouts/coils must at least avoid negative Monte Carlo expectancy (< 0.0R).
+            # - Non-breakouts require positive expectancy (+0.05R / >=40% WR / >=10% P_tgt).
+            # - Missing historical 5m bars (parametric fallback) requires formed intraday range & >=0.35% impulse.
+            # - Option A coils/breakouts calibrate strictly against extreme tails (P_stop > 45%, P_tgt < 5.5%, or Exp R < -0.26R),
+            #   preserving valid tight-stop Silver/NatGas setups after morning price discovery.
             exp_r = float(sim_metrics.get('expected_r', 0.0) or 0.0)
             win_rate = float(sim_metrics.get('resolved_win_rate', 0.0) or sim_metrics.get('resolved_win_rate_pct', 0.0) or 0.0)
             p_tgt = float(sim_metrics.get('p_target_pct', 0.0) or 0.0)
-            if not is_breakout:
+            p_stp = float(sim_metrics.get('p_stop_pct', 0.0) or 0.0)
+            is_param_fb = bool(sim_metrics.get('is_parametric_fallback'))
+            if is_param_fb:
+                if not macro_rev_used:
+                    print(f"🛡️ Parametric Replay Guard Blocked {sym} {action}: No 5m historical replay bars available (refusing blind parametric model). Standing aside.")
+                    continue
+            elif not is_breakout:
                 if exp_r < 0.05 or win_rate < 40.0 or p_tgt < 10.0:
                     print(f"🛡️ Profitability Gate Blocked {sym} {action}: Statistical replay shows low target hit probability (P_tgt: {p_tgt:.1f}%, Exp R: {exp_r:+.2f}R, Win Rate: {win_rate:.1f}%). Standing aside.")
                     continue
-            elif (adx is not None and float(adx) < 22.0) and exp_r < 0.0:
-                print(f"🛡️ Low-ADX Coil Profitability Gate Blocked {sym} {action}: ADX {float(adx):.1f} < 22.0 with negative Monte Carlo expectancy ({exp_r:+.2f}R). Standing aside.")
-                continue
-            elif p_tgt < 7.0 and exp_r < 0.0:
-                print(f"🛡️ Breakout Probability Floor Blocked {sym} {action}: Target hit odds {p_tgt:.1f}% < 7.0% with negative expectancy ({exp_r:+.2f}R). Standing aside.")
-                continue
+            else:
+                if (is_reversal or macro_regime == 'CHOP_CONSOLIDATION') and exp_r < 0.0:
+                    print(f"🛡️ Negative Expectancy Reversal/Chop Guard Blocked {sym} {action}: Expectancy {exp_r:+.2f}R < 0.00R in {macro_regime or 'REVERSAL'} setup (P_tgt: {p_tgt:.1f}%, P_stop: {p_stp:.1f}%). Standing aside.")
+                    continue
+                if exp_r < -0.26 or p_stp > 45.0 or (p_tgt < 5.5 and exp_r < 0.0):
+                    print(f"🛡️ Breakout Profitability Gate Blocked {sym} {action}: Extreme negative tail (P_tgt: {p_tgt:.1f}%, P_stop: {p_stp:.1f}% > 45% or Exp R: {exp_r:+.2f}R). Standing aside.")
+                    continue
 
             # Pre-Trade Live News & Catalyst Sentinel (Positive / Negative / Severe Risk Halt)
             news_metrics = EventRiskGuard.check_event_risk(
@@ -6876,6 +7002,12 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
             if not news_metrics.get('passed'):
                 print(f"📰 Live News Guard Blocked {contract_sym} {action}: {news_metrics.get('reason')}")
                 continue
+            macro_evt = news_metrics.get('imminent_macro_event')
+            if macro_evt:
+                macro_win = EventRiskGuard.evaluate_macro_window(macro_evt, now_dt)
+                if macro_win.get('in_window'):
+                    print(f"📰 Imminent Macro Catalyst Gate Blocked {contract_sym} {action}: {macro_win.get('reason')} ({news_metrics.get('imminent_macro_headline') or 'high-volatility release'}). Standing aside until {macro_win.get('reopen_ist')}.")
+                    continue
             if news_metrics.get('status') == 'SUPPORTIVE_NEWS':
                 print(f"📰 Supportive News Tailwind for {contract_sym} {action}: {news_metrics.get('reason')}")
 
@@ -7065,7 +7197,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     f"• <b>Stop-Loss</b>: {f'₹{sl:,.2f}' if sl is not None else 'Dynamic SL'} (Ultra-tight Coil Boundary Invalidation Stop)\n"
                     f"• <b>Target 1 (Breakeven Trail)</b>: {t1_display} (1.5R to 2.0R)\n"
                     f"• <b>Target 2 (Runner)</b>: {t2_display}\n"
-                    f"• <b>Capital Sizing</b>: ₹{req_margin:,.0f} Margin Allocated ({adaptive_lot} units | {dynamic_max_commodities} dynamic futures slots on ₹{futures_pool_info['current_cash']:,.0f} balance)\n"
+                    f"• <b>Capital Sizing</b>: ₹{req_margin:,.0f} Margin Allocated ({adaptive_lot} units | {dynamic_max_commodities} dynamic futures slots | Avail left: ₹{futures_pool_info['available_cash']:,.0f})\n"
                     f"• <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n"
                     f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                 )
@@ -7103,8 +7235,10 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
     cur_equity_positions = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
     cur_stock_futures_positions = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
 
+    futures_pool_info = get_futures_margin_pool(tracker, extra_trades=new_trades)
+    dynamic_max_stock_futures = futures_pool_info['max_concurrent_stock_futures']
     can_scan_equities = (cur_equity_positions < dynamic_max_equities)
-    can_scan_futures = (cur_stock_futures_positions < dynamic_max_stock_futures)
+    can_scan_futures = futures_pool_info['can_open_new_futures_trade'] and (cur_stock_futures_positions < dynamic_max_stock_futures)
 
     if ENABLE_EQUITY_DERIVATIVES_SCANNER and is_equity_window and (can_scan_equities or can_scan_futures):
         # Auto-refresh Nifty 100 scanner JSON if missing or older than 90 seconds during live NSE hours
@@ -7222,14 +7356,16 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 # Guard C: Market Regime Strategy Restrictions
                 regime_data = s.get('market_regime') or {}
                 blocked_strategies = regime_data.get('blocked_strategies') or []
+                futures_pool_info = get_futures_margin_pool(tracker, extra_trades=new_trades)
+                dynamic_max_stock_futures = futures_pool_info['max_concurrent_stock_futures']
                 cur_active_stock_futures = len(active_stock_futures) + sum(1 for t in new_trades if ('-FUT' in str(t.get('symbol', '')) or t.get('asset_type') == 'STOCK_FUTURES'))
                 cur_active_equity = len(active_equity_trades) + sum(1 for t in new_trades if t.get('asset_type') in ['EQUITY', 'INTRADAY_STOCK'])
 
-                can_enter_futures = (cur_active_stock_futures < dynamic_max_stock_futures)
+                can_enter_futures = futures_pool_info['can_open_new_futures_trade'] and (cur_active_stock_futures < dynamic_max_stock_futures)
                 can_enter_equity = (cur_active_equity < dynamic_max_equities)
 
                 if not can_enter_futures and not can_enter_equity:
-                    print(f"🛡️ Intraday Slots Guard: All {dynamic_max_equities} intraday equity slots & {dynamic_max_stock_futures} futures slots are currently filled ({cur_active_equity} active stocks). Standing aside.")
+                    print(f"🛡️ Intraday Slots Guard: All {dynamic_max_equities} intraday equity slots filled & available futures balance ₹{futures_pool_info['available_cash']:,.0f} <= ₹1,00,000. Standing aside.")
                     break
 
                 sym = s.get('symbol', '')
@@ -7346,7 +7482,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 # Focus top 3 slots strictly on strong trend fuel (ADX >= 20, ATR >= 1.6%) and unspent moves.
                 quick_range_atr = ((day_h - day_l) / atr) if (atr > 0 and day_h > day_l) else 0.0
                 quick_open_atr = (abs(cur_p - open_p) / atr) if (atr > 0 and open_p > 0) else 0.0
-                if atr_pct < 1.6 or adx < 20.0 or abs(chg_pct) > 1.35 or quick_range_atr > 0.60 or quick_open_atr > 0.45:
+                if atr_pct < 1.6 or adx < 20.0 or abs(chg_pct) > 1.85 or quick_range_atr > 0.75 or quick_open_atr > 0.60:
                     continue
 
                 ctx_5m = _fetch_intraday_5m_context(sym, cur_p, atr, open_fallback=open_p, day_h_fallback=day_h, day_l_fallback=day_l)
@@ -7362,7 +7498,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     expected_cum = avg_vol_10d * min(1.0, elapsed_nse / 375.0)
                     live_vr = round(float(ctx_5m['cum_vol']) / max(expected_cum, 1.0), 2)
                     vol_ratio = max(vol_ratio, live_vr)
-                if range_atr > 0.60 or open_atr > 0.45:
+                if range_atr > 0.75 or open_atr > 0.60:
                     continue
 
                 eq_triggered = False
@@ -7392,7 +7528,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                         f"(Range spent {range_atr*100:.0f}% ATR, Chg {chg_pct:+.2f}%). Capturing early move.")
 
                 # Pre-Move Setup 0B: VWAP Pullback Resumption (09:35-01:45 PM before 2nd expansion leg)
-                if not eq_triggered and ctx_5m['has_bars'] and adx >= 20.0 and range_atr <= 0.60 and open_atr <= 0.45:
+                if not eq_triggered and ctx_5m['has_bars'] and adx >= 20.0 and range_atr <= 0.75 and open_atr <= 0.60:
                     in_resumption_win = ((hour == 9 and minute >= 35) or (10 <= hour < 13) or (hour == 13 and minute <= 45))
                     if in_resumption_win:
                         if (0.15 <= chg_pct <= 1.25) and (cur_p >= ema50) and (cur_p >= ema20) and (prev_bar_c <= vwap * 1.002) and (cur_p > vwap):
@@ -7410,7 +7546,7 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                             f"Entering 2nd expansion leg with {round(100-range_atr*100)}% ATR runway left.")
 
                 # Setup A: High-Beta Intraday Momentum Breakout (BUY - Early Sweet-Spot Momentum)
-                if not eq_triggered and (cur_p >= high_52 * 0.985 or (0.35 <= chg_pct <= 1.35 and vol_ratio >= 1.0)) and (52.0 <= rsi <= 65.0) and (cur_p >= vwap * 0.998):
+                if not eq_triggered and (cur_p >= high_52 * 0.985 or (0.35 <= chg_pct <= 1.85 and vol_ratio >= 1.0)) and (52.0 <= rsi <= 65.0) and (cur_p >= vwap * 0.998):
                     eq_action = "BUY"
                     eq_setup = "20-Day / High-Beta Volatility Breakout"
                     
@@ -7486,17 +7622,18 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     if eq_action == "SELL" and nifty_benchmark_chg > 0.35:
                         print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} SELL: Broad market tide is strongly positive ({nifty_benchmark_chg:+.2f}%). Counter-trend short forbidden.")
                         continue
-                    if (-0.35 <= nifty_benchmark_chg <= 0.35) and (vol_ratio < 0.75 or (ctx_5m.get('has_bars') and bar_spike < 1.15)):
-                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 0.75x or 5m spike {bar_spike:.2f}x < 1.15x.")
+                    min_bar_spike = 0.85 if vol_ratio >= 1.25 else 1.15
+                    if (-0.35 <= nifty_benchmark_chg <= 0.35) and (vol_ratio < 0.75 or (ctx_5m.get('has_bars') and bar_spike < min_bar_spike)):
+                        print(f"🌊 Nifty Breadth Gate Blocked {clean_sym} {eq_action}: In neutral market ({nifty_benchmark_chg:+.2f}%), volume ratio {vol_ratio:.2f}x < 0.75x or 5m spike {bar_spike:.2f}x < {min_bar_spike:.2f}x.")
                         continue
 
                     # Rule #5 Institutional Intraday Quality Filters:
-                    # 1. Require minimum cumulative participation (vol_ratio >= 0.75x) and active completed 5m bar surge (bar_spike >= 1.15x).
+                    # 1. Require minimum cumulative participation (vol_ratio >= 0.75x) and calibrated 5m surge (0.85x if vol_ratio >= 1.25x, else 1.15x).
                     if vol_ratio < 0.75:
                         print(f"🛡️ Volume Floor Guard Blocked {clean_sym} {eq_action}: Volume ratio {vol_ratio:.2f}x < 0.75x minimum (5m spike {bar_spike:.2f}x).")
                         continue
-                    if ctx_5m.get('has_bars') and bar_spike < 1.15:
-                        print(f"🛡️ 5m Surge Guard Blocked {clean_sym} {eq_action}: 5m bar volume spike {bar_spike:.2f}x < 1.15x required.")
+                    if ctx_5m.get('has_bars') and bar_spike < min_bar_spike:
+                        print(f"🛡️ 5m Surge Guard Blocked {clean_sym} {eq_action}: 5m bar volume spike {bar_spike:.2f}x < {min_bar_spike:.2f}x required.")
                         continue
                     # 2. Unified HTF 200-EMA Direction Guard (matches Stock Futures — bans Cash Intraday from shorting Golden Crosses or buying Death Crosses)
                     if eq_action == "SELL" and (is_golden or ema50 > (ema200 * 1.005) or cur_p > (ema200 * 1.01)):
@@ -7527,11 +7664,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                             print(f"🛡️ Option 2 Pullback Gate Blocked {clean_sym} {eq_action}: {pullback_eval.get('reason')}")
                             continue
 
-                    # Guard D2: Anti-Chasing & Daily ATR Runway Guard (Stop chasing already-done >=1.35% moves)
-                    if eq_action == "BUY" and (chg_pct >= 1.35 or (day_h > 0 and cur_p >= day_h * 0.996 and rsi >= 65.0)):
+                    # Guard D2: Anti-Chasing & Daily ATR Runway Guard (Stop chasing already-done >=1.85% moves)
+                    if eq_action == "BUY" and (chg_pct >= 1.85 or (day_h > 0 and cur_p >= day_h * 0.996 and rsi >= 65.0)):
                         print(f"🛡️ Anti-Chase Guard Blocked {clean_sym} BUY: Stock already extended (+{chg_pct:.2f}%, RSI: {rsi:.1f}). Chasing forbidden; requires early coil / VWAP pullback.")
                         continue
-                    if eq_action == "SELL" and (chg_pct <= -1.35 or (day_l > 0 and cur_p <= day_l * 1.004 and rsi <= 34.0)):
+                    if eq_action == "SELL" and (chg_pct <= -1.85 or (day_l > 0 and cur_p <= day_l * 1.004 and rsi <= 34.0)):
                         print(f"🛡️ Anti-Chase Guard Blocked {clean_sym} SELL: Stock already dumped ({chg_pct:.2f}%, RSI: {rsi:.1f}). Chasing forbidden; requires early coil / VWAP pullback.")
                         continue
 
@@ -7554,8 +7691,8 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         print(f"🛡️ Pullback Guard Blocked {clean_sym} SELL: Price ₹{cur_p:,.2f} is extended > 1.5% below VWAP (₹{vwap:,.2f}). Wait for bounce to VWAP/20 EMA.")
                         continue
 
-                    # PATH A: Enter as an NSE Stock Future if futures pool has room and stock is an active F&O contract
-                    if can_enter_futures and clean_sym in STOCK_FUTURES_CONFIG:
+                    # PATH A: Enter as an NSE Stock Future ONLY when high-conviction ADX (>=25) & unchased move (<=1.25%)
+                    if can_enter_futures and clean_sym in STOCK_FUTURES_CONFIG and adx >= 25.0 and abs(chg_pct) <= 1.25:
                         sfc = STOCK_FUTURES_CONFIG[clean_sym]
                         fut_sym = f"{clean_sym}-FUT"
                         if sfc['sector'] not in active_sectors:
@@ -7626,11 +7763,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                                     # Monte Carlo Time Machine simulation (3,000 replays)
                                     sim_metrics = MonteCarloTimeMachine.run_simulation(sym, fut_entry_p, fut_sl, fut_tgt, action=eq_action.lower(), replays=3000)
                                     if sim_metrics.get('passed'):
-                                        # Rigorous Profitability Verification Gate (Long & Short):
+                                        # Rigorous Profitability Verification Gate (Long & Short Stock Futures):
                                         exp_r = float(sim_metrics.get('expected_r', 0.0) or 0.0)
                                         win_rate = float(sim_metrics.get('resolved_win_rate', 0.0) or sim_metrics.get('resolved_win_rate_pct', 0.0) or 0.0)
-                                        if exp_r < 0.05 or win_rate < 48.0:
-                                            print(f"🛡️ Profitability Gate Blocked {fut_sym} {eq_action}: Statistical replay shows negative/marginal profit expectancy (Exp R: {exp_r:+.2f}R, Win Rate: {win_rate:.1f}%). Standing aside.")
+                                        if exp_r < 0.12 or win_rate < 52.0:
+                                            print(f"🛡️ Profitability Gate Blocked {fut_sym} {eq_action}: Stock Futures require >= +0.12R & >= 52% WR (got {exp_r:+.2f}R, {win_rate:.1f}%). Routing to Cash MIS / standing aside.")
                                             can_enter_futures = False
                                             continue
 

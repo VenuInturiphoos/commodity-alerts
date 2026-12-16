@@ -467,7 +467,11 @@ class InstitutionalConfluenceEngine:
         if coil_data["is_in_coil"]:
             reasons.append(f"Pre-Volatility Coil: Active {coil_data['coil_bars']}-bar squeeze inside Keltner Channel. Squeeze coiling; waiting for expansion bar close.")
 
-        if coil_data["did_fire"]:
+        # Require active bar liquidity (>= 500 contracts) AND at least one momentum/volume confirmation
+        # (KER >= 0.35 or Vol >= 1.15x) before firing Volatility Coil Expansion (prevents silent midnight 70/100 triggers)
+        has_coil_liquidity = (volumes[-1] >= 500)
+        has_coil_impulse = (ker >= 0.35) or (vol_ratio >= 1.15)
+        if coil_data["did_fire"] and has_coil_liquidity and has_coil_impulse:
             # 1. Bullish Coil Release (Expansion bar closed UP + strictly aligned above Daily 50-EMA)
             if coil_data["fire_dir"] == "UP" and daily_ema50 and cur_p >= daily_ema50:
                 score_c_bull += 35.0  # Squeeze released UP after >= 3 coiling bars
@@ -507,13 +511,13 @@ class InstitutionalConfluenceEngine:
 
         # Check Bullish Confluence (Archetype A, B, or C)
         # Option A Volatility Coil Expansion: Threshold calibrated to 70.0 (Base 35 + Trend 25 + Volume/KER/VWAP >= 70)
-        if score_c_bull >= 70.0:
+        if score_c_bull >= 75.0:
             # Archetype C: Volatility Coil Expansion BUY (Option A: Invalidation Stop at Coil Midpoint)
             c_floor = coil_data["coil_floor"]
             c_roof = coil_data["coil_roof"]
             c_mid = round((c_floor + c_roof) / 2.0, 2)
             sl = c_mid
-            risk = max(abs(cur_p - sl), 0.30 * atr)
+            risk = max(abs(cur_p - sl), 0.45 * atr)
             sl = round(cur_p - risk, 2)
             t1 = round(cur_p + 1.8 * risk, 2)
             t2 = round(cur_p + 3.0 * risk, 2)
@@ -549,13 +553,24 @@ class InstitutionalConfluenceEngine:
                 reasons=reasons
             )
 
+        def _resolve_sweep_targets(act: str, entry_p: float, risk_pts: float, poc_p: float, ext_p: float) -> Tuple[float, float, float]:
+            min_t1 = max(1.8 * risk_pts, 1.5 * atr)
+            min_t2 = max(2.5 * risk_pts, 2.2 * atr)
+            if act == "BUY":
+                tgt1 = round(poc_p, 2) if poc_p >= (entry_p + 1.5 * risk_pts) else round(entry_p + min_t1, 2)
+                tgt2 = round(ext_p, 2) if ext_p >= tgt1 else round(entry_p + min_t2, 2)
+                r_ratio = round((tgt2 - entry_p) / (risk_pts + 1e-9), 2)
+            else:
+                tgt1 = round(poc_p, 2) if poc_p <= (entry_p - 1.5 * risk_pts) else round(entry_p - min_t1, 2)
+                tgt2 = round(ext_p, 2) if ext_p <= tgt1 else round(entry_p - min_t2, 2)
+                r_ratio = round((entry_p - tgt2) / (risk_pts + 1e-9), 2)
+            return tgt1, tgt2, r_ratio
+
         if score_b_bull >= CONFLUENCE_THRESHOLD:
             # Archetype B: Liquidity Sweep BUY
-            sl = round(sweep_price - 0.25 * atr, 2)
+            sl = round(min(sweep_price - 0.25 * atr, cur_p - 0.35 * atr), 2)
             risk = abs(cur_p - sl)
-            t1 = vp.poc # Primary Target is POC
-            t2 = round(vp.vah, 2) # Secondary Target is VAH
-            rrr = round(abs(t2 - cur_p) / (risk + 1e-9), 2)
+            t1, t2, rrr = _resolve_sweep_targets("BUY", cur_p, risk, vp.poc, vp.vah)
             return InstitutionalSignal(
                 symbol=symbol, action="BUY", archetype="LIQUIDITY_SWEEP_REVERSAL",
                 confluence_score=score_b_bull, current_price=cur_p, entry_price=cur_p,
@@ -565,19 +580,19 @@ class InstitutionalConfluenceEngine:
                 coil_floor=coil_data["coil_floor"], coil_roof=coil_data["coil_roof"],
                 daily_ema50=daily_ema50,
                 rationale=f"Institutional Bear-Trap Reclaim at ₹{sweep_price:,.2f}. "
-                          f"Rotating back to POC (₹{vp.poc:,.2f}) with +{score_b_bull:.0f}/100 confluence.",
+                          f"Targeting ₹{t1:,.2f} with +{score_b_bull:.0f}/100 confluence.",
                 reasons=reasons
             )
 
         # Check Bearish Confluence (Archetype A, B, or C)
         # Option A Volatility Coil Expansion: Threshold calibrated to 70.0 (Base 35 + Trend 25 + Volume/KER/VWAP >= 70)
-        if score_c_bear >= 70.0:
+        if score_c_bear >= 75.0:
             # Archetype C: Volatility Coil Expansion SELL (Option A: Invalidation Stop at Coil Midpoint)
             c_floor = coil_data["coil_floor"]
             c_roof = coil_data["coil_roof"]
             c_mid = round((c_floor + c_roof) / 2.0, 2)
             sl = c_mid
-            risk = max(abs(sl - cur_p), 0.30 * atr)
+            risk = max(abs(sl - cur_p), 0.45 * atr)
             sl = round(cur_p + risk, 2)
             t1 = round(cur_p - 1.8 * risk, 2)
             t2 = round(cur_p - 3.0 * risk, 2)
@@ -615,11 +630,9 @@ class InstitutionalConfluenceEngine:
 
         if score_b_bear >= CONFLUENCE_THRESHOLD:
             # Archetype B: Liquidity Sweep SELL
-            sl = round(sweep_price + 0.25 * atr, 2)
+            sl = round(max(sweep_price + 0.25 * atr, cur_p + 0.35 * atr), 2)
             risk = abs(sl - cur_p)
-            t1 = vp.poc
-            t2 = round(vp.val, 2)
-            rrr = round(abs(cur_p - t2) / (risk + 1e-9), 2)
+            t1, t2, rrr = _resolve_sweep_targets("SELL", cur_p, risk, vp.poc, vp.val)
             return InstitutionalSignal(
                 symbol=symbol, action="SELL", archetype="LIQUIDITY_SWEEP_REVERSAL",
                 confluence_score=score_b_bear, current_price=cur_p, entry_price=cur_p,
@@ -629,7 +642,7 @@ class InstitutionalConfluenceEngine:
                 coil_floor=coil_data["coil_floor"], coil_roof=coil_data["coil_roof"],
                 daily_ema50=daily_ema50,
                 rationale=f"Institutional Bull-Trap Rejection at ₹{sweep_price:,.2f}. "
-                          f"Rotating back to POC (₹{vp.poc:,.2f}) with +{score_b_bear:.0f}/100 confluence.",
+                          f"Targeting ₹{t1:,.2f} with +{score_b_bear:.0f}/100 confluence.",
                 reasons=reasons
             )
 

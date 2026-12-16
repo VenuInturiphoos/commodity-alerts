@@ -121,7 +121,7 @@ class TestNewsSentinel(unittest.TestCase):
             "paper_trade": {
                 "action": "SELL", "quantity": 4000, "entry_price": 350.90,
                 "stop_loss": 353.90, "initial_stop_loss": 353.90, "target": 345.36,
-                "peak_high": 351.30, "trough_low": 349.50, "status": "ACTIVE",
+                "peak_high": 353.00, "trough_low": 349.50, "status": "ACTIVE",
             },
             "eod_outcome": {"outcome": "PENDING", "badge": "Active", "summary": "Active"},
         }
@@ -187,6 +187,7 @@ class TestNewsSentinel(unittest.TestCase):
             self.assertTrue(pt_zinc.get("event_protection_active"))
             self.assertEqual(pt_zinc["stop_loss"], 352.10)  # 350.90 + 0.40 * (353.90 - 350.90)
             self.assertEqual(pt_zinc["previous_sl"], 353.90)
+            self.assertEqual(pt_zinc["status"], "ACTIVE")  # Stale pre-shield peak_high (353.0) must not trigger false SL
             self.assertEqual(len(alerter.sent), 2)
 
             # 4. At 17:50 IST on Fed/CPI day, pre-event morning trades exit cleanly via PRE_EVENT_MACRO_EXIT
@@ -207,6 +208,89 @@ class TestNewsSentinel(unittest.TestCase):
             at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled, at.EventRiskGuard.evaluate_active_position_shield = (
                 orig_load, orig_save, orig_auth, orig_dt, orig_auto, orig_shield
             )
+
+    def test_dst_aware_macro_reopen_and_eia_windows(self):
+        import news_sentinel
+        ist = pytz.timezone("Asia/Kolkata")
+
+        # 1. Mixed post-FOMC + upcoming CPI headlines must resolve to US CPI (ignoring stale post-Fed recap)
+        mixed_hl = [
+            {"title": "Treasury yields are little changed after Fed hike as traders await U.S. CPI inflation data"},
+            {"title": "Despite the most hawkish Fed, silver trades ahead of FOMC aftermath"},
+        ]
+        evt, _ = news_sentinel.detect_imminent_macro_event(mixed_hl)
+        self.assertEqual(evt, "US CPI Inflation Release")
+
+        # Pure post-Fed recap without upcoming FOMC trigger must not invent an active FOMC event
+        post_fed_only = [{"title": "Treasury yields slip after Fed rate hike yesterday"}]
+        evt_none, _ = news_sentinel.detect_imminent_macro_event(post_fed_only)
+        self.assertIsNone(evt_none)
+
+        # 2. Winter EST Dec 10: CPI blocks 17:00-19:19 IST, then re-opens automatically at 19:20 IST (08:50 AM EST)
+        w_pre = EventRiskGuard.evaluate_macro_window("US CPI Inflation Release", ist.localize(datetime(2026, 12, 10, 17, 45)))
+        w_just_before = EventRiskGuard.evaluate_macro_window("US CPI Inflation Release", ist.localize(datetime(2026, 12, 10, 19, 19)))
+        w_reopen = EventRiskGuard.evaluate_macro_window("US CPI Inflation Release", ist.localize(datetime(2026, 12, 10, 19, 20)))
+        self.assertTrue(w_pre["in_window"])
+        self.assertTrue(w_just_before["in_window"])
+        self.assertEqual(w_reopen["reopen_ist"], "19:20 IST")
+        self.assertFalse(w_reopen["in_window"])
+
+        # Summer EDT Jul 15: CPI re-opens at 18:20 IST (08:50 AM EDT)
+        s_pre = EventRiskGuard.evaluate_macro_window("US CPI Inflation Release", ist.localize(datetime(2026, 7, 15, 18, 10)))
+        s_reopen = EventRiskGuard.evaluate_macro_window("US CPI Inflation Release", ist.localize(datetime(2026, 7, 15, 18, 20)))
+        self.assertTrue(s_pre["in_window"])
+        self.assertEqual(s_reopen["reopen_ist"], "18:20 IST")
+        self.assertFalse(s_reopen["in_window"])
+
+        # After CPI settles (19:25 IST Dec 10), post-CPI headlines must NOT prematurely shield/exit new trades
+        cpi_hl = [{"title": "Markets digest US CPI inflation data after release"}]
+        res_post_cpi = EventRiskGuard.evaluate_active_position_shield(
+            "SILVERMIC", ist.localize(datetime(2026, 12, 10, 19, 25)), headlines=cpi_hl
+        )
+        self.assertFalse(res_post_cpi["shield_active"])
+
+        # Dec 11 & Dec 16 false-positive headlines (UK CPI, educational guides, post-CPI recaps) must NOT trigger
+        stale_cpi_headlines = [
+            {"title": "Silver futures fell 4.5% following FOMC rate hike and CPI data. - CME Group"},
+            {"title": "Citi advocates buying USD/CAD after dovish BoC, elevated U.S. CPI"},
+            {"title": "US CPI for baked foods climbs in November"},
+            {"title": "Dow Tumbles Over 1,500 Points Following Inflation Data"},
+            {"title": "Euro edges higher against British Pound after softer UK CPI inflation data - FXStreet"},
+            {"title": "How I Trade Gold Around CPI, NFP and FOMC (Real Examples) for OANDA:XAUUSD by TGSignals - TradingView"},
+        ]
+        evt_recap, _ = news_sentinel.detect_imminent_macro_event(stale_cpi_headlines)
+        self.assertIsNone(evt_recap)
+
+        # 3. DST-aware Thu EIA NatGas (10:20-10:50 AM ET -> 20:50-21:20 IST Winter EST) protects NATURALGASM only
+        dt_eia_winter_pre = ist.localize(datetime(2026, 12, 10, 20, 42))
+        dt_eia_winter_blk = ist.localize(datetime(2026, 12, 10, 21, 0))
+        res_nat_pre = EventRiskGuard.evaluate_active_position_shield("NATURALGASM", dt_eia_winter_pre)
+        self.assertTrue(res_nat_pre["should_exit_before_event"])
+        self.assertEqual(res_nat_pre["status"], "PRE_EVENT_EXIT")
+        res_nat_blk = EventRiskGuard.check_event_risk("NATURALGASM", dt_eia_winter_blk)
+        self.assertFalse(res_nat_blk["passed"])
+        self.assertTrue(EventRiskGuard.check_event_risk("SILVERMIC", dt_eia_winter_blk)["passed"])
+
+        # 4. Transient empty RSS failure must NOT poison __MACRO_US__ cache with []
+        orig_fetch_rss = news_sentinel._fetch_rss_items
+        orig_cache = news_sentinel._NEWS_CACHE.get("__MACRO_US__")
+        try:
+            news_sentinel._NEWS_CACHE["__MACRO_US__"] = {
+                "ts": 1.0,  # Expired TTL so a fresh fetch is attempted
+                "items": [{"title": "US CPI inflation data today", "age_hours": 1.0}],
+            }
+            news_sentinel._fetch_rss_items = lambda *a, **k: []  # Simulate transient RSS outage
+            # Within 1h fallback window: force ts to 10s ago vs stale cache_ttl=1s
+            news_sentinel._NEWS_CACHE["__MACRO_US__"]["ts"] = __import__("time").time() - 100.0
+            res_cached = news_sentinel.fetch_macro_calendar_news(cache_ttl=1.0)
+            self.assertEqual(len(res_cached), 1)
+            self.assertIn("US CPI", res_cached[0]["title"])
+        finally:
+            news_sentinel._fetch_rss_items = orig_fetch_rss
+            if orig_cache is None:
+                news_sentinel._NEWS_CACHE.pop("__MACRO_US__", None)
+            else:
+                news_sentinel._NEWS_CACHE["__MACRO_US__"] = orig_cache
 
 
 if __name__ == "__main__":

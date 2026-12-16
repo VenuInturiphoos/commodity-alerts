@@ -139,6 +139,7 @@ DATA_SYNC_FILES = [
 CORE_TRADE_SYNC_FILES = [f for f in DATA_SYNC_FILES if f != "web/daemon_status.json"]
 _LAST_STATUS_GIT_SYNC_TS = 0.0
 _LAST_STATUS_GIT_STATE = None
+_LAST_GH_PAGES_SYNC_TS = 0.0
 
 
 def _should_commit_status_file(status_snapshot=None):
@@ -164,7 +165,7 @@ def git_sync_changes(status_snapshot=None):
     Guarded against staging HTML/CSS/JS frontend files to prevent accidental truncation or clobbering.
     Includes non-blocking timeouts (prevents hangs on Mac sleep/network drop) and rebase recovery.
     """
-    global _LAST_STATUS_GIT_SYNC_TS, _LAST_STATUS_GIT_STATE
+    global _LAST_STATUS_GIT_SYNC_TS, _LAST_STATUS_GIT_STATE, _LAST_GH_PAGES_SYNC_TS
     git_env = {
         **os.environ,
         "GIT_TERMINAL_PROMPT": "0",
@@ -178,9 +179,12 @@ def git_sync_changes(status_snapshot=None):
         return subprocess.run(["git"] + args, **kwargs)
 
     try:
-        # Pre-check: clean up any stale rebase states
+        # Pre-check: clean up any stale or orphaned rebase states
         if os.path.exists('.git/rebase-merge') or os.path.exists('.git/rebase-apply'):
             _run_git(["rebase", "--abort"], capture_output=True)
+            import shutil
+            shutil.rmtree('.git/rebase-merge', ignore_errors=True)
+            shutil.rmtree('.git/rebase-apply', ignore_errors=True)
 
         core_status = _run_git(["status", "--porcelain"] + CORE_TRADE_SYNC_FILES, capture_output=True, text=True, check=True)
         has_core_changes = bool(core_status.stdout.strip())
@@ -196,7 +200,10 @@ def git_sync_changes(status_snapshot=None):
             if pull_res.returncode != 0:
                 print(f"[SYNC WARNING] Rebase failed ({pull_res.stderr.strip()}), auto-aborting rebase to protect working copy...")
                 _run_git(["rebase", "--abort"], capture_output=True)
-                _run_git(["pull", "origin", "main", "--no-rebase", "-X", "theirs"], capture_output=True)
+                import shutil
+                shutil.rmtree('.git/rebase-merge', ignore_errors=True)
+                shutil.rmtree('.git/rebase-apply', ignore_errors=True)
+                _run_git(["pull", "origin", "main", "--no-rebase", "-X", "ours"], capture_output=True)
             _run_git(["push", "origin", "main"], check=True)
             if include_status and status_snapshot:
                 _LAST_STATUS_GIT_SYNC_TS = time.time()
@@ -208,6 +215,24 @@ def git_sync_changes(status_snapshot=None):
                     status_snapshot.get("public_ip"),
                 )
             print("[SYNC] Successfully pushed to origin main.")
+            if has_core_changes or (time.time() - _LAST_GH_PAGES_SYNC_TS) >= 120:
+                try:
+                    tree_res = _run_git(["rev-parse", "HEAD:web"], capture_output=True, text=True, check=True)
+                    tree_sha = (tree_res.stdout or "").strip()
+                    if tree_sha:
+                        parent_res = _run_git(["rev-parse", "--verify", "refs/remotes/origin/gh-pages"], capture_output=True, text=True)
+                        ct_args = ["commit-tree", tree_sha, "-m", "Publish live portal data"]
+                        if parent_res.returncode == 0 and (parent_res.stdout or "").strip():
+                            ct_args = ["commit-tree", tree_sha, "-p", parent_res.stdout.strip(), "-m", "Publish live portal data"]
+                        cmt_res = _run_git(ct_args, capture_output=True, text=True, check=True)
+                        cmt_sha = (cmt_res.stdout or "").strip()
+                        if cmt_sha:
+                            _run_git(["push", "origin", f"{cmt_sha}:refs/heads/gh-pages", "--force"], check=True)
+                            _run_git(["update-ref", "refs/remotes/origin/gh-pages", cmt_sha], capture_output=True)
+                            _LAST_GH_PAGES_SYNC_TS = time.time()
+                            print("[SYNC] Published ./web tree to origin gh-pages.")
+                except Exception as ghp_err:
+                    print(f"[SYNC WARNING] gh-pages publish skipped: {ghp_err}")
     except Exception as e:
         print(f"[SYNC ERROR] Git sync failed: {e}")
         try:

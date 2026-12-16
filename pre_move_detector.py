@@ -409,8 +409,9 @@ class PreMoveDetector:
             )
 
         atr_val = atr if (atr and atr > 0) else (current_price * 0.008)
-        day_range = max(day_high - day_low, current_price * 0.002)
-        day_range_pct = (day_range / current_price) * 100.0
+        has_intraday_range = bool(day_high and day_low and day_high > (day_low * 1.0005))
+        day_range = (day_high - day_low) if has_intraday_range else 0.0
+        day_range_pct = (day_range / current_price) * 100.0 if has_intraday_range else 0.0
 
         vol_ratio = (volume / avg_volume) if (volume and avg_volume and avg_volume > 0) else 1.0
 
@@ -430,8 +431,10 @@ class PreMoveDetector:
         is_ema_coiled = ema_dev_pct <= 0.85
 
         # Multi-factor compression:
-        # True if BB is squeezed, OR price is hugging EMA coil baseline, OR intraday range is coiled
-        is_compressed = is_bb_compressed or (is_ema_coiled and (active_bb_w is None or active_bb_w <= (bb_squeeze_threshold + 2.0))) or (day_range < (1.15 * atr_val)) or (day_range_pct < 1.25)
+        # Never treat a zero-range 09:00 AM opening tick (day_high == day_low) as an intraday range squeeze;
+        # range compression requires an actual formed intraday range (has_intraday_range).
+        is_range_compressed = has_intraday_range and ((day_range < (1.15 * atr_val)) or (day_range_pct < 1.25))
+        is_compressed = is_bb_compressed or (is_ema_coiled and (active_bb_w is None or active_bb_w <= (bb_squeeze_threshold + 2.0))) or is_range_compressed
 
         pmri_score = 0.0
         reasons = []
@@ -453,18 +456,21 @@ class PreMoveDetector:
         session_mid = round((day_high + day_low) / 2.0, 2) if (day_high > day_low) else current_price
 
         # Momentum vector from EMA alignment, session midpoint, and change %
-        if current_price >= ema_ref and current_price >= (session_mid * 0.998) and (change_pct >= -0.30):
+        # When no intraday range has formed yet (09:00 AM open tick), require >= 0.15% directional move
+        min_open_bull_chg = 0.15 if not has_intraday_range else -0.30
+        max_open_bear_chg = -0.15 if not has_intraday_range else 0.30
+        if current_price >= ema_ref and current_price >= (session_mid * 0.998) and (change_pct >= min_open_bull_chg):
             mom_dir = "BULLISH_EXPANDING"
             pmri_score += 25.0
             reasons.append(f"Price holding above baseline (₹{ema_ref:,.2f}) and session midpoint (₹{session_mid:,.2f}), building upward coil pressure.")
-        elif current_price <= ema_ref and current_price <= (session_mid * 1.002) and (change_pct <= 0.30):
+        elif current_price <= ema_ref and current_price <= (session_mid * 1.002) and (change_pct <= max_open_bear_chg):
             mom_dir = "BEARISH_EXPANDING"
             pmri_score += 25.0
             reasons.append(f"Price capped below baseline (₹{ema_ref:,.2f}) and session midpoint (₹{session_mid:,.2f}), building downward coil pressure.")
-        elif current_price < session_mid:
-            mom_dir = "BEARISH_EXPANDING" if current_price <= ema_ref else "FLAT"
-        elif current_price > session_mid:
-            mom_dir = "BULLISH_EXPANDING" if current_price >= ema_ref else "FLAT"
+        elif has_intraday_range and current_price < session_mid:
+            mom_dir = "BEARISH_EXPANDING" if (current_price <= ema_ref and change_pct <= 0.0) else "FLAT"
+        elif has_intraday_range and current_price > session_mid:
+            mom_dir = "BULLISH_EXPANDING" if (current_price >= ema_ref and change_pct >= 0.0) else "FLAT"
         else:
             mom_dir = "FLAT"
 
@@ -540,34 +546,31 @@ class PreMoveDetector:
                     action = "BUY"
                     status = "PRE_MOVE_BUY_TRIGGER"
                     # Ultra-tight invalidation stop: placed strictly under the coil support floor
-                    coil_floor = bb_lower if (bb_lower and bb_lower > 0 and bb_lower < current_price) else (current_price - (0.35 * atr_val))
-                    raw_sl = min(current_price - (0.25 * atr_val), coil_floor - (0.05 * atr_val))
-                    min_risk = 0.20 * atr_val
-                    max_risk = 0.45 * atr_val
+                    coil_floor = bb_lower if (bb_lower and bb_lower > 0 and bb_lower < current_price) else (current_price - (0.45 * atr_val))
+                    raw_sl = min(current_price - (0.35 * atr_val), coil_floor - (0.05 * atr_val))
+                    min_risk = 0.35 * atr_val
+                    max_risk = 0.65 * atr_val
                     risk_pts = max(min_risk, min(current_price - raw_sl, max_risk))
                     sl = round(current_price - risk_pts, 2)
                     tgt1 = round(current_price + (1.8 * risk_pts), 2)  # 1.8R primary asymmetric target
                     tgt2 = round(current_price + (3.0 * risk_pts), 2)  # 3.0R runner target
                     rrr = round((tgt1 - current_price) / risk_pts, 2)
 
-            # 4. Bearish Expansion & Trend-Continuation Breakdown (Downside Waterfall Override)
+            # 4. Bearish Expansion & Trend-Continuation Breakdown (Never short oversold exhaustion RSI <= 36)
             elif mom_dir == "BEARISH_EXPANDING":
-                # Downside Waterfall Override: When price is breaking through the Day Low or expanding out of a coil,
-                # allow the high-momentum trend continuation breakdown unless RSI hits extreme terminal exhaustion (< 14.0).
-                is_breakdown_expansion = (day_low > 0 and current_price <= (day_low * 1.003)) or is_compressed
-                min_sell_rsi_limit = 14.0 if is_breakdown_expansion else 32.0
+                min_sell_rsi_limit = 36.0
 
-                if rsi is not None and rsi < min_sell_rsi_limit:
+                if rsi is not None and rsi <= min_sell_rsi_limit:
                     status = "OVERSOLD_EXHAUSTION_BLOCKED"
-                    reasons.append(f"Hard Guard: SELL blocked because RSI ({rsi:.1f}) is below terminal exhaustion threshold (< {min_sell_rsi_limit:.1f}). Extreme circuit lock risk.")
+                    reasons.append(f"Hard Guard: SELL blocked because RSI ({rsi:.1f}) is in oversold exhaustion zone (<= {min_sell_rsi_limit:.1f}). Bounce risk too high.")
                 else:
                     action = "SELL"
                     status = "PRE_MOVE_SELL_TRIGGER"
-                    # Ultra-tight invalidation stop: placed strictly above the coil resistance ceiling
-                    coil_roof = bb_upper if (bb_upper and bb_upper > 0 and bb_upper > current_price) else (current_price + (0.35 * atr_val))
-                    raw_sl = max(current_price + (0.25 * atr_val), coil_roof + (0.05 * atr_val))
-                    min_risk = 0.20 * atr_val
-                    max_risk = 0.45 * atr_val
+                    # Calibrated structural stop: placed outside coil ceiling with >= 0.35 ATR noise buffer
+                    coil_roof = bb_upper if (bb_upper and bb_upper > 0 and bb_upper > current_price) else (current_price + (0.45 * atr_val))
+                    raw_sl = max(current_price + (0.35 * atr_val), coil_roof + (0.05 * atr_val))
+                    min_risk = 0.35 * atr_val
+                    max_risk = 0.65 * atr_val
                     risk_pts = max(min_risk, min(raw_sl - current_price, max_risk))
                     sl = round(current_price + risk_pts, 2)
                     tgt1 = round(current_price - (1.8 * risk_pts), 2)  # 1.8R primary asymmetric target
