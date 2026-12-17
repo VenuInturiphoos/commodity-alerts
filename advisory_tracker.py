@@ -6825,17 +6825,17 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         print(f"🚫 Directional VWAP Guard: Blocked {sym} SELL. Price (₹{cur_p:,.2f}) is above Session VWAP (₹{session_vwap:,.2f}). Counter-trend shorting strictly prohibited.")
                         continue
 
-            # Rule 3: 1-Hour Intraday Trend Vector (from recent 5m bars) — enforced across breakouts, coils, and trends
-            if not macro_rev_used:
+                # Rule 3: 1-Hour Intraday Trend Vector (from recent 5m bars)
                 try:
                     from trader_engine_bridge import TimeMachineEngine
                     recent_bars = TimeMachineEngine.fetch_recent_5m_bars(sym)
                     if recent_bars and len(recent_bars) >= 12:
+                        # Price ratio delta over last 12 bars (1 hour)
                         delta_1h = recent_bars[-1]['c_ratio'] - recent_bars[-12]['c_ratio']
-                        if not is_pullback and action == 'BUY' and delta_1h < -0.002:  # Falling > 0.2% in last hour
+                        if not is_pullback and action == 'BUY' and delta_1h < -0.003:  # Falling > 0.3% in last hour
                             print(f"🚫 Trend-Vector Gate: Blocked {sym} BUY. 1-Hour Intraday Trend is falling ({delta_1h*100:+.2f}%). Counter-trend buying into active selling is prohibited.")
                             continue
-                        elif not is_pullback and action == 'SELL' and delta_1h > 0.002:  # Rising > 0.2% in last hour
+                        elif not is_pullback and action == 'SELL' and delta_1h > 0.003:  # Rising > 0.3% in last hour
                             print(f"🚫 Trend-Vector Gate: Blocked {sym} SELL. 1-Hour Intraday Trend is rising ({delta_1h*100:+.2f}%). Counter-trend shorting into active buying is prohibited.")
                             continue
                 except Exception:
@@ -7642,14 +7642,6 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     if eq_action == "BUY" and (is_death or ema50 < (ema200 * 0.995) or cur_p < (ema200 * 0.99)):
                         print(f"🛡️ Unified HTF Guard Blocked {clean_sym} BUY: Stock in Death Cross / below 200-EMA (₹{cur_p:,.2f} vs 200E ₹{ema200:,.2f}).")
                         continue
-                    # 2b. 3-Timeframe EMA20/EMA50 Stack Guard on Trend & Breakout Setups
-                    if "Mean Reversion" not in eq_setup:
-                        if eq_action == "BUY" and (cur_p < ema20 * 0.998 or ema20 < ema50 * 0.997):
-                            print(f"🛡️ Directional EMA Stack Blocked {clean_sym} BUY: Price ₹{cur_p:,.2f} / 20E ₹{ema20:,.2f} not aligned above 50E ₹{ema50:,.2f}.")
-                            continue
-                        if eq_action == "SELL" and (cur_p > ema20 * 1.002 or ema20 > ema50 * 1.003):
-                            print(f"🛡️ Directional EMA Stack Blocked {clean_sym} SELL: Price ₹{cur_p:,.2f} / 20E ₹{ema20:,.2f} not aligned below 50E ₹{ema50:,.2f}.")
-                            continue
                     # 3. Overextension Guard on BUY (prevents chasing extended runs >12% above 50-EMA or RSI > 66)
                     if eq_action == "BUY" and (rsi > 66.0 or (ema50 > 0 and ((cur_p - ema50) / ema50) > 0.12)):
                         ext_50_pct = ((cur_p - ema50) / ema50 * 100.0) if ema50 > 0 else 0.0

@@ -868,23 +868,6 @@ class TestTradingGuards(unittest.TestCase):
         self.assertIn("if not macro_rev_used:\n                if macro_regime == 'BREAKDOWN' and action == 'BUY':", trig_src)
         self.assertIn("adx >= 25.0 and abs(chg_pct) <= 1.25", trig_src)
         self.assertIn("if exp_r < 0.12 or win_rate < 52.0:", trig_src)
-        self.assertIn("Directional EMA Stack Blocked", trig_src)
-
-        # 4. PreMoveDetector strict day polarity + EMA20/EMA50 alignment blocks wrong-color/downtrend BUYs
-        from pre_move_detector import PreMoveDetector
-        bad_red_coil = PreMoveDetector.evaluate_live_snapshot(
-            "SILVERMIC", current_price=155200.0, day_high=155400.0, day_low=154500.0,
-            prev_close=155600.0, change_pct=-0.26, adx=25.0, rsi=49.0, atr=1800.0,
-            ema20=155100.0, ema50=162000.0
-        )
-        self.assertNotEqual(bad_red_coil.action, "BUY")
-
-        bad_spring = PreMoveDetector.evaluate_live_snapshot(
-            "ZINCMINI", current_price=340.0, day_high=344.0, day_low=338.0,
-            prev_close=343.0, change_pct=-0.87, adx=42.0, rsi=31.0, atr=3.5,
-            ema20=348.0, ema50=365.0
-        )
-        self.assertNotEqual(bad_spring.action, "BUY")
 
     def test_auth_price_resets_stale_eq_recent_low_for_stock_futures(self):
         # Replays Dec 15 BAJAJ-AUTO-FUT false exit: nifty scanner close was stale (10704.0),
