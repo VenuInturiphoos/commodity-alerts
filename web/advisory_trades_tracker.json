@@ -140,21 +140,28 @@
         "peak_high": 419.55,
         "trough_low": 419.55,
         "margin_required_inr": 21061.41,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9423.91)",
         "pnl_display": "Ticking Live...",
-        "summary": "EMA 50/200 Death Cross Trend Continuation active: SELL @ \u20b9419.55 (Target: \u20b9414.32, SL: \u20b9423.91) | 3,000 Replays: 23.1% Target | 22.2% Stop | Expected: +0.06R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b9423.91; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Oil India Limited SELL @ \u20b9419.55 (10:27 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>17 Dec 2026, 10:27 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Oil India Limited (OIL)</b>\n\u2022 <b>Signal</b>: <b>SELL 251 shares @ \u20b9419.55</b>\n\u2022 <b>Setup</b>: EMA 50/200 Death Cross Trend Continuation\n\u2022 <b>Technical Rationale</b>: 50 EMA < 200 EMA Death Cross confirmed with counter-trend pullback into supply zone (RSI: 36.9). Trend continuation short entry targeting realistic intraday 1.2R downside.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (7 headlines: 0 bullish / 0 bearish): Stock markets fall in early trade amid rising crude oil prices - Deccan Herald\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>23.1% Win Prob | +0.06R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9423.91</b> (Risk at stop: \u20b91,094.36)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9414.32</b>\n\u2022 <b>Position Value</b>: \u20b9105,307.05 (MIS Margin Blocked: \u20b921,061.41 / \u20b963,345 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 419.55,
+        "change_pct": 0.0
+      }
     },
     {
       "id": "ADV-17Dec2026-1024-NMDC",
@@ -433,8 +440,8 @@
         "entry_time": "10:09 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -1.4,
-        "pnl_inr": -137.2,
+        "pnl_points": 0.4,
+        "pnl_inr": 39.2,
         "status": "ACTIVE",
         "target": 1058.49,
         "stop_loss": 1091.14,
@@ -462,8 +469,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1077.7,
-        "change_pct": 0.13
+        "current_price": 1075.9,
+        "change_pct": -0.04
       }
     },
     {
@@ -58694,7 +58701,7 @@
       }
     }
   ],
-  "last_updated": "17 Dec 2026, 10:27 AM IST",
+  "last_updated": "17 Dec 2026, 10:28 AM IST",
   "summary": {
     "total_signals": 563,
     "executed_count": 100,
@@ -58725,15 +58732,15 @@
     "next_futures_slot_threshold_inr": 100000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
-    "roi_pct_initial_capital": 16.19,
+    "roi_pct_initial_capital": 16.25,
     "futures_roi_pct": 15.12,
-    "intraday_roi_pct": 5.35,
-    "last_1y_pnl_inr": 108633.28,
-    "last_1y_roi_pct": 36.21,
+    "intraday_roi_pct": 5.64,
+    "last_1y_pnl_inr": 108809.68,
+    "last_1y_roi_pct": 36.27,
     "last_1y_futures_pnl_inr": 107863.13,
     "last_1y_futures_roi_pct": 35.95,
-    "last_1y_intraday_pnl_inr": 770.15,
-    "last_1y_intraday_roi_pct": 1.28,
+    "last_1y_intraday_pnl_inr": 946.55,
+    "last_1y_intraday_roi_pct": 1.58,
     "performance_metrics": {
       "as_of_date": "17 Dec 2026",
       "lookback_days": 365,
@@ -58768,23 +58775,23 @@
       "intraday": {
         "initial_capital_inr": 60000.0,
         "realized_pnl_inr": 3344.67,
-        "unrealized_pnl_inr": -137.2,
-        "total_pnl_inr": 3207.47,
+        "unrealized_pnl_inr": 39.2,
+        "total_pnl_inr": 3383.87,
         "gross_pnl_inr": 6096.81,
         "charges_inr": 2752.14,
-        "roi_pct_initial_capital": 5.35,
+        "roi_pct_initial_capital": 5.64,
         "realized_roi_pct": 5.57,
-        "unrealized_roi_pct": -0.23,
+        "unrealized_roi_pct": 0.07,
         "called_count": 44,
         "closed_count": 41,
         "active_count": 3,
         "won_count": 24,
         "lost_count": 17,
         "win_rate_pct": 58.5,
-        "last_1y_pnl_inr": 770.15,
+        "last_1y_pnl_inr": 946.55,
         "last_1y_realized_pnl_inr": 907.35,
-        "last_1y_unrealized_pnl_inr": -137.2,
-        "last_1y_roi_pct": 1.28,
+        "last_1y_unrealized_pnl_inr": 39.2,
+        "last_1y_roi_pct": 1.58,
         "last_1y_closed_count": 73,
         "last_1y_active_count": 3,
         "last_1y_won_count": 33,
@@ -58796,23 +58803,23 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 48713.48,
-        "unrealized_pnl_inr": -137.2,
-        "total_pnl_inr": 48576.28,
+        "unrealized_pnl_inr": 39.2,
+        "total_pnl_inr": 48752.68,
         "gross_pnl_inr": 62735.65,
         "charges_inr": 14022.17,
-        "roi_pct_initial_capital": 16.19,
+        "roi_pct_initial_capital": 16.25,
         "realized_roi_pct": 16.24,
-        "unrealized_roi_pct": -0.05,
+        "unrealized_roi_pct": 0.01,
         "called_count": 100,
         "closed_count": 147,
         "active_count": 3,
         "won_count": 50,
         "lost_count": 47,
         "win_rate_pct": 51.5,
-        "last_1y_pnl_inr": 108633.28,
+        "last_1y_pnl_inr": 108809.68,
         "last_1y_realized_pnl_inr": 108770.48,
-        "last_1y_unrealized_pnl_inr": -137.2,
-        "last_1y_roi_pct": 36.21,
+        "last_1y_unrealized_pnl_inr": 39.2,
+        "last_1y_roi_pct": 36.27,
         "last_1y_closed_count": 466,
         "last_1y_active_count": 3,
         "last_1y_won_count": 87,
