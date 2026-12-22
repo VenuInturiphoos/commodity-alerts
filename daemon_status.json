@@ -8,9 +8,9 @@
   "paused": false,
   "autopilot_enabled": false,
   "autopilot_source": "env",
-  "iteration": 260,
-  "last_heartbeat_utc": "2026-12-22T06:37:03Z",
-  "last_cycle_ist": "22 Dec 2026, 12:07:03 PM IST",
+  "iteration": 261,
+  "last_heartbeat_utc": "2026-12-22T06:37:48Z",
+  "last_cycle_ist": "22 Dec 2026, 12:07:48 PM IST",
   "dhan_connected": false,
   "dhan_available_balance": null,
   "dhan_token_status": "WARNING",
@@ -18,9 +18,7 @@
   "last_command_id": null,
   "last_command_ack_ist": null,
   "recent_logs": [
-    "Detected continuous ticker lag on MCX:NATGASMINI1! (Price: 330.7). Rolling to active MCX:NATGASMINIF2027 (Price: 297, Exp: 20270125).",
-    "\u26a0\ufe0f DIVERGENCE DETECTED on MCX:NATURALGASZ2026 (\u20b9330.9) vs liquid Mini MCX:NATGASMINIF2027 (\u20b9297.0, Vol: 16951). Auto-syncing parent to active Mini price.",
-    "Exported 15 commodity circuit limits to web/circuits_data.json at 22 Dec 2026, 12:06:50 PM IST",
+    "Exported 15 commodity circuit limits to web/circuits_data.json at 22 Dec 2026, 12:07:40 PM IST",
     "Hourly fetch notice for ZINC: $ZNC=F: possibly delisted; no price data found  (period=60d)",
     "Exported 80 events (60D) & 42 events (30D) to web/circuits_history_30d.json and circuits_history_60d.json",
     "\ud83d\udd04 [AUTO ROLLOVER ACTIVE] SILVERMIC: Front contract nearing expiry. Auto-routed to high-liquidity next month contract SILVERMIC FEB FUT (Expires: 2027-02-26, 66d left).",
@@ -37,12 +35,14 @@
     "\ud83d\udee1\ufe0f Circuit Runway Guard: Blocked ZINCMINI SELL. Target (\u20b9335.20) penetrates Lower Circuit (\u20b9341.33) and clamped R:R (1.10R) < 1.1R.",
     "\ud83d\udee1\ufe0f Elite Institutional Gate: CRUDEOILM Confluence score 0/100 < 85. Standing aside to protect capital and eliminate churn.",
     "\ud83d\udee1\ufe0f Elite Institutional Gate: CRUDEOILM Confluence score 0/100 < 85. Standing aside to protect capital and eliminate churn.",
-    "\ud83c\udf0a Nifty Breadth Gate (BEARISH TIDE -0.80%): Long breakouts blocked. Curated 5 prime breakdown short candidates.",
-    "\ud83c\udfaf Intraday Curated Institutional Candidates (Nifty Breadth: -0.80%): TATASTEEL (SELL), JSWENERGY (SELL), APLAPOLLO (SELL), BAJAJFINSV (SELL), RELIANCE (SELL)",
+    "Successfully generated Nifty 50 Scanner data with 99 stocks -> /Users/venugopal/commodityAnalysis/web/nifty_crossover_oversold.json",
+    "KPIs: 62 High Win-Rate | 50 Golden Crosses (0 Newly Added) | 27 Oversold | Avg Disc Top-10: 19.1%",
+    "\ud83c\udf0a Nifty Breadth Gate (BEARISH TIDE -0.79%): Long breakouts blocked. Curated 5 prime breakdown short candidates.",
+    "\ud83c\udfaf Intraday Curated Institutional Candidates (Nifty Breadth: -0.79%): TATASTEEL (SELL), JSWENERGY (SELL), APLAPOLLO (SELL), BAJAJFINSV (SELL), RELIANCE (SELL)",
     "\ud83d\udee1\ufe0f 5m Surge Guard Blocked TATASTEEL SELL: 5m bar volume spike 0.63x < 1.15x required.",
     "\ud83d\udee1\ufe0f Volume Floor Guard Blocked JSWENERGY SELL: Volume ratio 0.40x < 0.75x minimum (5m spike 0.49x).",
-    "\ud83d\udee1\ufe0f Volume Floor Guard Blocked APLAPOLLO SELL: Volume ratio 0.48x < 0.75x minimum (5m spike 1.14x).",
-    "\ud83d\udee1\ufe0f Volume Floor Guard Blocked BAJAJFINSV SELL: Volume ratio 0.72x < 0.75x minimum (5m spike 1.76x)."
+    "\ud83d\udee1\ufe0f Volume Floor Guard Blocked APLAPOLLO SELL: Volume ratio 0.47x < 0.75x minimum (5m spike 1.14x).",
+    "\ud83d\udee1\ufe0f Volume Floor Guard Blocked BAJAJFINSV SELL: Volume ratio 0.73x < 0.75x minimum (5m spike 1.76x)."
   ],
   "supabase_synced": false
 }
