@@ -965,6 +965,104 @@ class TestTradingGuards(unittest.TestCase):
         exec_src = inspect.getsource(at.check_and_execute_intraday_targets_and_stops)
         self.assertIn("if calc_target is not None and ((action == 'BUY' and calc_target <= entry_p) or (action == 'SELL' and calc_target >= entry_p)):", exec_src)
 
+    def test_sr_limit_entry_and_pending_limit_lifecycle(self):
+        # 1. SELL picks nearest Resistance strictly above cur_p (VWAP 152950 vs MIDPOINT 153200)
+        plan_sell = at.resolve_sr_limit_entry(
+            "SELL", cur_p=152449.0, day_h=153900.0, day_l=152000.0,
+            session_vwap=152950.0, ema20=154500.0, atr=1800.0, sl=153799.0, tgt=150019.0
+        )
+        self.assertTrue(plan_sell["is_pending"])
+        self.assertEqual(plan_sell["source"], "VWAP")
+        self.assertEqual(plan_sell["limit_price"], 152950.0)
+
+        # 2. BUY picks nearest Support strictly below cur_p (VWAP 124250 vs MIDPOINT 124150)
+        plan_buy = at.resolve_sr_limit_entry(
+            "BUY", cur_p=124600.0, day_h=125000.0, day_l=123300.0,
+            session_vwap=124250.0, ema20=123500.0, atr=900.0, sl=123800.0, tgt=126000.0
+        )
+        self.assertTrue(plan_buy["is_pending"])
+        self.assertEqual(plan_buy["source"], "VWAP")
+        self.assertEqual(plan_buy["limit_price"], 124250.0)
+
+        # 3. Already at Resistance (within 0.15%) enters immediately
+        plan_at = at.resolve_sr_limit_entry(
+            "SELL", cur_p=124050.0, day_h=124500.0, day_l=123600.0,
+            session_vwap=124120.0, ema20=124400.0, atr=800.0, sl=124700.0, tgt=122988.0
+        )
+        self.assertFalse(plan_at["is_pending"])
+        self.assertEqual(plan_at["limit_price"], 124050.0)
+
+        # 4. PENDING_LIMIT fill check must NOT falsely fill on stale pre-trigger day_high,
+        #    MUST fill on live bounce >= entry_p, and MUST cancel as CANCELLED_MISSED if Target hits first
+        import copy
+        ist = pytz.timezone("Asia/Kolkata")
+        dt_now = ist.localize(datetime.datetime(2026, 12, 22, 10, 30))
+
+        class _FakeDT(at.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return dt_now if tz is None else dt_now.astimezone(tz)
+
+        base_pending = {
+            "id": "ADV-22Dec2026-1000-SILVERMIC",
+            "date": "22 Dec 2026",
+            "symbol": "SILVERMIC",
+            "name": "Silver Micro",
+            "lot_size": 6,
+            "holding_type": "INTRADAY",
+            "suggestion_6pm": {"reference_price": 152950.0, "stop_loss": 153799.0, "target": 150019.0},
+            "paper_trade": {
+                "action": "SELL", "quantity": 6, "entry_price": 152950.0,
+                "trigger_price": 152449.0, "sr_entry_source": "VWAP",
+                "entry_time": "10:00 AM IST", "target": 150019.0, "stop_loss": 153799.0,
+                "initial_stop_loss": 153799.0, "status": "PENDING_LIMIT",
+                "limit_created_epoch": dt_now.timestamp() - 600.0,
+                "limit_expiry_epoch": dt_now.timestamp() + 6600.0,
+                "peak_high": 152449.0, "trough_low": 152449.0,
+            },
+            "eod_outcome": {"outcome": "PENDING", "badge": "Awaiting Resistance", "summary": "Pending"},
+        }
+
+        class _FakeChecker:
+            angel_active = False
+            def generate_circuits_data(self):
+                return {"commodities": [
+                    {"symbol": "SILVERMIC", "current_price": 152300.0, "day_high": 153900.0, "day_low": 152000.0, "volume": 10000, "quote_source": "TRADINGVIEW_MCX", "is_synthetic_fallback": False}
+                ]}
+
+        class _DummyAlerter:
+            def send_alert(self, s, b):
+                return True
+
+        orig = (at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled)
+        try:
+            saved = []
+            dummy_al = _DummyAlerter()
+            st1 = {"trades": [copy.deepcopy(base_pending)]}
+            at.load_tracker = lambda: st1
+            at.save_tracker = lambda tr, *a, **k: saved.append(tr)
+            at.is_autopilot_enabled = lambda: False
+            at.datetime = _FakeDT
+
+            # Case A: cur_p=152300 (< 152950) despite stale day_high=153900 -> stays PENDING_LIMIT
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (152300.0, "MCX:SILVERMICG2027")
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=dummy_al)
+            self.assertEqual(st1["trades"][0]["paper_trade"]["status"], "PENDING_LIMIT")
+
+            # Case B: live bounce cur_p=152960 (>= 152950) -> fills ACTIVE
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (152960.0, "MCX:SILVERMICG2027")
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=dummy_al)
+            self.assertEqual(st1["trades"][0]["paper_trade"]["status"], "ACTIVE")
+
+            # Case C: Target hit before fill -> CANCELLED_MISSED
+            st2 = {"trades": [copy.deepcopy(base_pending)]}
+            at.load_tracker = lambda: st2
+            at.get_authoritative_contract_price = lambda sym, asset_type=None: (149950.0, "MCX:SILVERMICG2027")
+            at.check_and_execute_intraday_targets_and_stops(checker=_FakeChecker(), alerter=dummy_al)
+            self.assertEqual(st2["trades"][0]["paper_trade"]["status"], "CANCELLED_MISSED")
+        finally:
+            at.load_tracker, at.save_tracker, at.get_authoritative_contract_price, at.datetime, at.is_autopilot_enabled = orig
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4617,6 +4617,84 @@ def _evaluate_post_sl_1m_wicks(hist_1m, sl_updated_ts, now_ts, just_tightened_sl
         return None, None, False
 
 
+def resolve_sr_limit_entry(
+    action, cur_p, day_h=None, day_l=None, session_vwap=None, ema20=None,
+    atr=None, sl=None, tgt=None, min_pullback_pct=0.0015, max_pullback_atr=0.75,
+    max_pullback_pct=0.012,
+):
+    """
+    Choose the nearest realistic intraday Support (BUY) or Resistance (SELL) entry
+    from current trigger price `cur_p` so MCX trades wait for a pullback instead of
+    entering at market extremes.
+    """
+    act = str(action or '').upper()
+    cur = float(cur_p or 0.0)
+    if cur <= 0 or act not in ('BUY', 'SELL'):
+        return {'limit_price': round(cur, 2), 'source': 'MARKET', 'is_pending': False, 'trigger_price': round(cur, 2)}
+
+    atr_v = float(atr or 0.0)
+    dh = float(day_h or 0.0)
+    dl = float(day_l or 0.0)
+    vwap_v = float(session_vwap or 0.0)
+    ema20_v = float(ema20 or 0.0)
+    mid_v = round((dh + dl) / 2.0, 2) if (dh > dl and dl > 0) else 0.0
+    max_dist = min(max_pullback_atr * atr_v, cur * max_pullback_pct) if atr_v > 0 else (cur * max_pullback_pct)
+    min_dist = cur * min_pullback_pct
+
+    raw_levels = []
+    if act == 'BUY':
+        for src, val in (('VWAP', vwap_v), ('EMA20', ema20_v), ('MIDPOINT', mid_v), ('DAY_LOW', dl)):
+            if val > 0:
+                raw_levels.append((src, val))
+        # Already sitting at Support within tolerance -> enter immediately
+        for src, val in raw_levels:
+            if val <= cur and (cur - val) <= min_dist:
+                return {'limit_price': round(cur, 2), 'source': f'AT_{src}', 'is_pending': False, 'trigger_price': round(cur, 2)}
+        candidates = [(src, val) for src, val in raw_levels if (cur - max_dist) <= val < (cur - min_dist)]
+        if candidates:
+            # Nearest support below current price (highest value)
+            chosen_src, limit_p = max(candidates, key=lambda x: x[1])
+        else:
+            fallback_off = min(0.30 * atr_v, cur * 0.005) if atr_v > 0 else (cur * 0.003)
+            chosen_src, limit_p = 'ATR_RETEST', cur - max(fallback_off, min_dist * 1.2)
+        if sl is not None and float(sl) > 0:
+            sl_v = float(sl)
+            min_safe = sl_v + 0.25 * max(0.0, cur - sl_v)
+            limit_p = max(limit_p, min_safe)
+        limit_p = round(limit_p, 2)
+        if limit_p >= round(cur - min_dist, 2):
+            return {'limit_price': round(cur, 2), 'source': 'MARKET', 'is_pending': False, 'trigger_price': round(cur, 2)}
+    else:
+        for src, val in (('VWAP', vwap_v), ('EMA20', ema20_v), ('MIDPOINT', mid_v), ('DAY_HIGH', dh)):
+            if val > 0:
+                raw_levels.append((src, val))
+        # Already sitting at Resistance within tolerance -> enter immediately
+        for src, val in raw_levels:
+            if val >= cur and (val - cur) <= min_dist:
+                return {'limit_price': round(cur, 2), 'source': f'AT_{src}', 'is_pending': False, 'trigger_price': round(cur, 2)}
+        candidates = [(src, val) for src, val in raw_levels if (cur + min_dist) < val <= (cur + max_dist)]
+        if candidates:
+            # Nearest resistance above current price (lowest value)
+            chosen_src, limit_p = min(candidates, key=lambda x: x[1])
+        else:
+            fallback_off = min(0.30 * atr_v, cur * 0.005) if atr_v > 0 else (cur * 0.003)
+            chosen_src, limit_p = 'ATR_RETEST', cur + max(fallback_off, min_dist * 1.2)
+        if sl is not None and float(sl) > 0:
+            sl_v = float(sl)
+            max_safe = sl_v - 0.25 * max(0.0, sl_v - cur)
+            limit_p = min(limit_p, max_safe)
+        limit_p = round(limit_p, 2)
+        if limit_p <= round(cur + min_dist, 2):
+            return {'limit_price': round(cur, 2), 'source': 'MARKET', 'is_pending': False, 'trigger_price': round(cur, 2)}
+
+    return {
+        'limit_price': limit_p,
+        'source': chosen_src,
+        'is_pending': True,
+        'trigger_price': round(cur, 2),
+    }
+
+
 def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
     """
     Called periodically during market hours (every minute via cron/continuous loop).
@@ -4867,24 +4945,73 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
 
         # 1. Check PENDING_LIMIT orders (Support / Resistance Retests)
         if trade_status == 'PENDING_LIMIT':
+            has_limit_meta = bool(pt.get('limit_created_epoch'))
+            limit_exp_ts = float(pt.get('limit_expiry_epoch') or 0.0)
+            retest_type = "Support" if action == "BUY" else "Resistance"
+            sr_src_label = pt.get('sr_entry_source') or retest_type
+
+            # Cancel if target already achieved, stop invalidated, or TTL expired before S/R pullback filled
+            cancel_status = None
+            cancel_badge = None
+            cancel_reason = None
+            if has_limit_meta:
+                if target is not None and ((action == 'BUY' and cur_p >= target) or (action == 'SELL' and cur_p <= target)):
+                    cancel_status = 'CANCELLED_MISSED'
+                    cancel_badge = 'Limit Missed (No Retest) ⏭️'
+                    cancel_reason = f"Price reached Target ₹{target:,.2f} without pulling back to {retest_type} ₹{entry_p:,.2f}. Order cancelled."
+                elif stop_loss is not None and ((action == 'BUY' and cur_p <= stop_loss) or (action == 'SELL' and cur_p >= stop_loss)):
+                    cancel_status = 'CANCELLED_INVALIDATED'
+                    cancel_badge = 'Limit Invalidated 🛡️'
+                    cancel_reason = f"Price breached SL ₹{stop_loss:,.2f} before {retest_type} fill ₹{entry_p:,.2f}. Loss avoided."
+                elif limit_exp_ts > 0.0 and now_dt.timestamp() >= limit_exp_ts:
+                    cancel_status = 'CANCELLED_EXPIRED'
+                    cancel_badge = 'Limit Expired (Unfilled) ⏱️'
+                    cancel_reason = f"{retest_type} limit @ ₹{entry_p:,.2f} ({sr_src_label}) expired unfilled."
+
+            if cancel_status:
+                pt['status'] = cancel_status
+                pt['exit_time'] = now_time_str
+                pt['pnl_inr'] = 0.0
+                pt['pnl_points'] = 0.0
+                trade['time_exit'] = now_time_str
+                trade['eod_outcome']['outcome'] = 'PROTECTED'
+                trade['eod_outcome']['badge'] = cancel_badge
+                trade['eod_outcome']['pnl_display'] = '₹0.00'
+                trade['eod_outcome']['summary'] = cancel_reason
+                updated_any = True
+                print(f"⏱️ [PENDING_LIMIT CANCELLED] {sym} {action} @ ₹{entry_p:,.2f}: {cancel_reason}")
+                continue
+
             filled = False
             if action == 'BUY':
-                # BUY @ Support: Price pulls back to Support level (day_h or reference_price)
-                if cur_p <= entry_p * 1.001 or day_l <= entry_p:
-                    filled = True
+                if has_limit_meta:
+                    # Strictly use post-trigger live price (never pre-trigger session day_l)
+                    if cur_p <= entry_p * 1.0005 or (recent_low is not None and recent_low <= entry_p):
+                        filled = True
+                else:
+                    if cur_p <= entry_p * 1.001 or day_l <= entry_p:
+                        filled = True
             elif action == 'SELL':
-                # SELL @ Resistance: Price bounces up to Resistance level (day_l or reference_price)
-                if cur_p >= entry_p * 0.999 or day_h >= entry_p:
-                    filled = True
+                if has_limit_meta:
+                    # Strictly use post-trigger live price (never pre-trigger session day_h)
+                    if cur_p >= entry_p * 0.9995 or (recent_high is not None and recent_high >= entry_p):
+                        filled = True
+                else:
+                    if cur_p >= entry_p * 0.999 or day_h >= entry_p:
+                        filled = True
             
             if filled:
                 pt['status'] = 'ACTIVE'
                 pt['entry_time'] = now_time_str
                 pt['entry_price'] = entry_p
+                pt['peak_high'] = cur_p
+                pt['trough_low'] = cur_p
+                pt['sl_updated_epoch'] = now_dt.timestamp()
+                pt['limit_filled_at'] = now_time_str
+                pt.pop('limit_expiry_epoch', None)
                 trade['eod_outcome']['badge'] = "Active Trade ⚡"
                 trade['eod_outcome']['pnl_display'] = "Ticking Live..."
-                retest_type = "Support" if action == "BUY" else "Resistance"
-                trade['eod_outcome']['summary'] = f"Limit order filled on {retest_type} Retest @ ₹{entry_p:,.2f}. Position active."
+                trade['eod_outcome']['summary'] = f"Limit order filled on {retest_type} ({sr_src_label}) Retest @ ₹{entry_p:,.2f}. Position active."
                 updated_any = True
                 
                 subject = f"⚡ [LIMIT ORDER FILLED] {trade['name']} {action} @ ₹{entry_p:,.2f} ({now_time_str})"
@@ -4900,7 +5027,7 @@ def check_and_execute_intraday_targets_and_stops(checker=None, alerter=None):
                     f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
                     f"• <b>Asset</b>: {trade['name']} ({sym})\n"
                     f"• <b>Action</b>: {action} {lot_size} units\n"
-                    f"• <b>Fill Price</b>: ₹{entry_p:,.2f} ({retest_type} Retest Filled)\n"
+                    f"• <b>Fill Price</b>: ₹{entry_p:,.2f} ({retest_type} Retest Filled — {sr_src_label})\n"
                     f"• <b>Target</b>: {f'₹{target:,.2f}' if target is not None else (f'₹{calc_target:,.2f} (Trailed)' if calc_target else 'None')} | <b>Stop-Loss</b>: ₹{stop_loss:,.2f}\n"
                     f"• <b>Status</b>: {status_desc}\n\n"
                     f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
@@ -7099,6 +7226,28 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                         print(f"Error dispatching margin-exhausted alert: {ex}")
                 continue
 
+            # S/R Limit Entry: wait for Support (BUY) / Resistance (SELL) pullback from current price
+            sr_plan = resolve_sr_limit_entry(
+                action, cur_p, day_h=day_h, day_l=day_l,
+                session_vwap=session_vwap, ema20=ema20, atr=atr_val, sl=sl, tgt=tgt
+            )
+            order_entry_p = sr_plan['limit_price']
+            is_sr_pending = bool(sr_plan['is_pending'])
+            sr_source = sr_plan['source']
+            sr_side_label = "Support" if action == "BUY" else "Resistance"
+            order_status = "PENDING_LIMIT" if is_sr_pending else "ACTIVE"
+            order_badge = f"Awaiting {sr_side_label} @ ₹{order_entry_p:,.2f} ⏳" if is_sr_pending else "Active Trigger ⚡"
+            order_action_text = f"{action} @ {sr_side_label.upper()} ₹{order_entry_p:,.2f}" if is_sr_pending else f"{action} @ ₹{order_entry_p:,.2f}"
+            order_check_status = "RETEST_PENDING" if is_sr_pending else "TECHNICAL_TRIGGER_ENTERED"
+            order_action_taken = (
+                f"Armed {action} {adaptive_lot} units @ {sr_side_label} ₹{order_entry_p:,.2f} ({sr_source} | Trigger ₹{cur_p:,.2f})"
+                if is_sr_pending else f"Entered {action} {adaptive_lot} units @ ₹{order_entry_p:,.2f}"
+            )
+            order_summary = (
+                f"{setup_name}: Triggered at ₹{cur_p:,.2f}; awaiting {sr_side_label} ({sr_source}) @ ₹{order_entry_p:,.2f} (Target: ₹{tgt:,.2f}, SL: ₹{sl:,.2f})."
+                if is_sr_pending else f"{setup_name} active: {action} @ ₹{order_entry_p:,.2f} (Target: ₹{tgt:,.2f}, SL: ₹{sl:,.2f}) | {sim_metrics.get('summary', '')}"
+            )
+
             entry_obj = {
                 "id": trade_id,
                 "date": today_str,
@@ -7123,9 +7272,11 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 "news_check": news_metrics,
                 "suggestion_6pm": {
                     "status": "REALTIME_TRIGGER",
-                    "action_text": f"{action} @ ₹{cur_p:,.2f}",
+                    "action_text": order_action_text,
                     "rationale": f"{rationale} {sim_metrics.get('summary', '')}",
-                    "reference_price": cur_p,
+                    "reference_price": order_entry_p,
+                    "trigger_price": cur_p,
+                    "sr_entry_source": sr_source,
                     "stop_loss": sl,
                     "target": tgt,
                     "target_1": target_1,
@@ -7135,22 +7286,26 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                 },
                 "check_615": {
                     "checked": True,
-                    "status": "TECHNICAL_TRIGGER_ENTERED",
-                    "price_615": cur_p,
-                    "action_taken": f"Entered {action} {adaptive_lot} units @ ₹{cur_p:,.2f}",
+                    "status": order_check_status,
+                    "price_615": order_entry_p,
+                    "action_taken": order_action_taken,
                     "detail": f"{setup_name}: {rationale} | {sim_metrics.get('summary', '')}"
                 },
                 "paper_trade": {
                     "user": USER_ACCOUNT,
                     "action": action,
                     "quantity": adaptive_lot,
-                    "entry_price": cur_p,
+                    "entry_price": order_entry_p,
+                    "trigger_price": cur_p,
+                    "sr_entry_source": sr_source,
                     "entry_time": now_time_str,
                     "exit_price": None,
                     "exit_time": None,
                     "pnl_points": 0.0,
                     "pnl_inr": 0.0,
-                    "status": "ACTIVE",
+                    "status": order_status,
+                    "limit_created_epoch": now_dt.timestamp() if is_sr_pending else None,
+                    "limit_expiry_epoch": (now_dt.timestamp() + 7200.0) if is_sr_pending else None,
                     "margin_required_inr": req_margin,
                     "holding_type": "MULTI_SESSION_SWING" if is_institutional_swing else "INTRADAY",
                     "target": tgt,
@@ -7169,27 +7324,37 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     "session_close": None,
                     "circuit_limit": None,
                     "outcome": "PENDING",
-                    "badge": "Active Trigger ⚡",
-                    "pnl_display": "Ticking Live...",
-                    "summary": f"{setup_name} active: {action} @ ₹{cur_p:,.2f} (Target: ₹{tgt:,.2f}, SL: ₹{sl:,.2f}) | {sim_metrics.get('summary', '')}"
+                    "badge": order_badge,
+                    "pnl_display": "Awaiting Retest..." if is_sr_pending else "Ticking Live...",
+                    "summary": order_summary
                 }
             }
             new_trades.append(entry_obj)
-            dispatch_autonomous_limit_order(entry_obj, asset_type='COMMODITY')
+            if not is_sr_pending:
+                dispatch_autonomous_limit_order(entry_obj, asset_type='COMMODITY')
             sector_counts[item_sector] = sector_counts.get(item_sector, 0) + 1
 
             # Real-time notification email
             mc_badge = f"{sim_metrics.get('p_target_pct', 0)}% Win Prob | {sim_metrics.get('expected_r', 0):+.2f}R Expectancy"
             t1_display = f"₹{target_1:,.2f}" if target_1 is not None else (f"₹{tgt:,.2f}" if tgt is not None else "Trailing Target")
             t2_display = f"₹{tgt:,.2f} (3.5R Explosive Runner)" if target_1 is not None else "Trend Runner Mode"
+            entry_line = (
+                f"<b>{action} {adaptive_lot} units @ {sr_side_label} ₹{order_entry_p:,.2f}</b> (Trigger: ₹{cur_p:,.2f} | Level: {sr_source} | 2h TTL)"
+                if is_sr_pending else f"<b>{action} {adaptive_lot} units @ ₹{order_entry_p:,.2f}</b>"
+            )
+            status_line = (
+                f"Pending {sr_side_label} limit order armed. Execution triggers automatically only when price reaches ₹{order_entry_p:,.2f}."
+                if is_sr_pending else "Active intraday paper trade running. Automatic trailing breakeven & auto-exit enabled."
+            )
+            subj_prefix = f"⏳ [S/R LIMIT ARMED — {sr_side_label.upper()}]" if is_sr_pending else ("⚡ [PRE-VOLATILITY COIL TRIGGER]" if "Coil" in setup_name else "⚡ [REAL-TIME TECHNICAL TRIGGER]")
+            subject = f"{subj_prefix} {name} {action} @ ₹{order_entry_p:,.2f} ({now_time_str})"
             if "Coil" in setup_name:
-                subject = f"⚡ [PRE-VOLATILITY COIL TRIGGER] {name} {action} @ ₹{cur_p:,.2f} ({now_time_str})"
                 body = (
-                    f"⚡ <b>PRE-VOLATILITY COIL EXPANSION TRIGGERED</b>\n"
+                    f"{'⏳' if is_sr_pending else '⚡'} <b>PRE-VOLATILITY COIL EXPANSION {'LIMIT ARMED' if is_sr_pending else 'TRIGGERED'}</b>\n"
                     f"📅 <i>{today_str}, {now_time_str}</i>\n"
                     f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
                     f"• <b>Asset</b>: {name} ({sym})\n"
-                    f"• <b>Signal</b>: <b>{action} {adaptive_lot} units @ ₹{cur_p:,.2f}</b>\n"
+                    f"• <b>Signal</b>: {entry_line}\n"
                     f"• <b>Setup</b>: {setup_name}\n"
                     f"• <b>Technical Rationale</b>: {rationale}\n"
                     f"• <b>📰 Live News Check</b>: {news_metrics.get('reason', 'Clear')}\n"
@@ -7198,30 +7363,29 @@ def evaluate_realtime_technical_triggers(checker=None, alerter=None):
                     f"• <b>Target 1 (Breakeven Trail)</b>: {t1_display} (1.5R to 2.0R)\n"
                     f"• <b>Target 2 (Runner)</b>: {t2_display}\n"
                     f"• <b>Capital Sizing</b>: ₹{req_margin:,.0f} Margin Allocated ({adaptive_lot} units | {dynamic_max_commodities} dynamic futures slots | Avail left: ₹{futures_pool_info['available_cash']:,.0f})\n"
-                    f"• <b>Status</b>: Active intraday paper trade running. Automatic trailing breakeven & 23:15 IST square-off enabled.\n\n"
+                    f"• <b>Status</b>: {status_line}\n\n"
                     f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                 )
             else:
-                subject = f"⚡ [REAL-TIME TECHNICAL TRIGGER] {name} {action} @ ₹{cur_p:,.2f} ({now_time_str})"
                 body = (
-                    f"⚡ <b>REAL-TIME TECHNICAL CONFLUENCE TRIGGER</b>\n"
+                    f"{'⏳' if is_sr_pending else '⚡'} <b>REAL-TIME TECHNICAL CONFLUENCE {'LIMIT ARMED' if is_sr_pending else 'TRIGGER'}</b>\n"
                     f"📅 <i>{today_str}, {now_time_str}</i>\n"
                     f"👤 Account: <b>{USER_ACCOUNT}</b>\n\n"
                     f"• <b>Asset</b>: {name} ({sym})\n"
-                    f"• <b>Signal</b>: <b>{action} {adaptive_lot} units @ ₹{cur_p:,.2f}</b>\n"
+                    f"• <b>Signal</b>: {entry_line}\n"
                     f"• <b>Setup</b>: {setup_name}\n"
                     f"• <b>Technical Rationale</b>: {rationale}\n"
                     f"• <b>📰 Live News Check</b>: {news_metrics.get('reason', 'Clear')}\n"
                     f"• <b>🎲 Monte Carlo Replay (3,000 runs)</b>: <b>{mc_badge}</b>\n"
                     f"• <b>Stop-Loss</b>: ₹{sl:,.2f} (Dynamic Volatility Risk Cap)\n"
                     f"• <b>Target</b>: ₹{tgt:,.2f} (Asymmetric Upside)\n"
-                    f"• <b>Status</b>: Active paper trade running. Automatic trailing breakeven & auto-exit enabled.\n\n"
+                    f"• <b>Status</b>: {status_line}\n\n"
                     f"🌐 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trade-tab"
                 )
             entry_obj["entry_alert"] = {'subject': subject, 'body': body}
             entry_obj["entry_alert_sent"] = False
             alerts_to_send.append({'subject': subject, 'body': body})
-            print(f"⚡ Technical Trigger Fired: {name} {action} @ ₹{cur_p:,.2f} ({setup_name}) | Replay: {mc_badge}")
+            print(f"{'⏳ S/R Limit Armed' if is_sr_pending else '⚡ Technical Trigger Fired'}: {name} {action} @ ₹{order_entry_p:,.2f} (Trigger ₹{cur_p:,.2f} | {sr_source}) ({setup_name}) | Replay: {mc_badge}")
 
     # =========================================================================
     # PART 2: REAL-TIME NIFTY 100 (NIFTY 50 + MIDCAP 50) CONTINUOUS SCANNER (Phase 1 & Phase 2)
