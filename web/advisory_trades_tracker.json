@@ -126,31 +126,38 @@
         "entry_time": "10:41 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": 0.35,
+        "pnl_inr": 105.0,
         "status": "ACTIVE",
         "target": 372.1,
         "stop_loss": 381.36,
         "initial_stop_loss": 381.36,
         "original_sl": 381.36,
         "peak_high": 377.15,
-        "trough_low": 377.15,
+        "trough_low": 376.8,
         "margin_required_inr": 22629.0,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9381.36)",
         "pnl_display": "Ticking Live...",
-        "summary": "EMA 50/200 Death Cross Trend Continuation active: SELL @ \u20b9377.15 (Target: \u20b9372.10, SL: \u20b9381.36) | 3,000 Replays: 25.6% Target | 16.3% Stop | Expected: +0.14R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (7% to target). Technical SL fixed @ \u20b9381.36; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Dabur India Limited SELL @ \u20b9377.15 (10:41 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>23 Dec 2026, 10:41 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Dabur India Limited (DABUR)</b>\n\u2022 <b>Signal</b>: <b>SELL 300 shares @ \u20b9377.15</b>\n\u2022 <b>Setup</b>: EMA 50/200 Death Cross Trend Continuation\n\u2022 <b>Technical Rationale</b>: 50 EMA < 200 EMA Death Cross confirmed with counter-trend pullback into supply zone (RSI: 37.0). Trend continuation short entry targeting realistic intraday 1.2R downside.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: No material breaking headlines in last 18h for DABUR.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>25.6% Win Prob | +0.14R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9381.36</b> (Risk at stop: \u20b91,263.00)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9372.10</b>\n\u2022 <b>Position Value</b>: \u20b9113,145.00 (MIS Margin Blocked: \u20b922,629.00 / \u20b967,973 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 376.8,
+        "change_pct": -0.09
+      }
     },
     {
       "id": "ADV-23Dec2026-0953-OIL",
@@ -280,8 +287,8 @@
         "entry_time": "09:53 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -1.2,
-        "pnl_inr": -326.4,
+        "pnl_points": -1.5,
+        "pnl_inr": -408.0,
         "status": "ACTIVE",
         "target": 413.11,
         "stop_loss": 420.24,
@@ -309,8 +316,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 418.2,
-        "change_pct": 0.29
+        "current_price": 418.5,
+        "change_pct": 0.36
       }
     },
     {
@@ -63101,7 +63108,7 @@
       }
     }
   ],
-  "last_updated": "23 Dec 2026, 10:41 AM IST",
+  "last_updated": "23 Dec 2026, 10:42 AM IST",
   "summary": {
     "total_signals": 585,
     "executed_count": 122,
@@ -63134,13 +63141,13 @@
     "transferred_to_investing_inr": 0.0,
     "roi_pct_initial_capital": 16.22,
     "futures_roi_pct": 13.8,
-    "intraday_roi_pct": 12.08,
-    "last_1y_pnl_inr": 108707.24,
+    "intraday_roi_pct": 12.12,
+    "last_1y_pnl_inr": 108730.64,
     "last_1y_roi_pct": 36.24,
     "last_1y_futures_pnl_inr": 103897.48,
     "last_1y_futures_roi_pct": 34.63,
-    "last_1y_intraday_pnl_inr": 4809.76,
-    "last_1y_intraday_roi_pct": 8.02,
+    "last_1y_intraday_pnl_inr": 4833.16,
+    "last_1y_intraday_roi_pct": 8.06,
     "performance_metrics": {
       "as_of_date": "23 Dec 2026",
       "lookback_days": 365,
@@ -63175,23 +63182,23 @@
       "intraday": {
         "initial_capital_inr": 60000.0,
         "realized_pnl_inr": 7973.03,
-        "unrealized_pnl_inr": -725.95,
-        "total_pnl_inr": 7247.08,
+        "unrealized_pnl_inr": -702.55,
+        "total_pnl_inr": 7270.48,
         "gross_pnl_inr": 11741.76,
         "charges_inr": 3768.73,
-        "roi_pct_initial_capital": 12.08,
+        "roi_pct_initial_capital": 12.12,
         "realized_roi_pct": 13.29,
-        "unrealized_roi_pct": -1.21,
+        "unrealized_roi_pct": -1.17,
         "called_count": 56,
         "closed_count": 53,
         "active_count": 3,
         "won_count": 34,
         "lost_count": 19,
         "win_rate_pct": 64.2,
-        "last_1y_pnl_inr": 4809.76,
+        "last_1y_pnl_inr": 4833.16,
         "last_1y_realized_pnl_inr": 5535.71,
-        "last_1y_unrealized_pnl_inr": -725.95,
-        "last_1y_roi_pct": 8.02,
+        "last_1y_unrealized_pnl_inr": -702.55,
+        "last_1y_roi_pct": 8.06,
         "last_1y_closed_count": 85,
         "last_1y_active_count": 3,
         "last_1y_won_count": 43,
@@ -63203,22 +63210,22 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 49376.19,
-        "unrealized_pnl_inr": -725.95,
-        "total_pnl_inr": 48650.24,
+        "unrealized_pnl_inr": -702.55,
+        "total_pnl_inr": 48673.64,
         "gross_pnl_inr": 66553.04,
         "charges_inr": 17176.85,
         "roi_pct_initial_capital": 16.22,
         "realized_roi_pct": 16.46,
-        "unrealized_roi_pct": -0.24,
+        "unrealized_roi_pct": -0.23,
         "called_count": 122,
         "closed_count": 168,
         "active_count": 3,
         "won_count": 62,
         "lost_count": 56,
         "win_rate_pct": 52.5,
-        "last_1y_pnl_inr": 108707.24,
+        "last_1y_pnl_inr": 108730.64,
         "last_1y_realized_pnl_inr": 109433.19,
-        "last_1y_unrealized_pnl_inr": -725.95,
+        "last_1y_unrealized_pnl_inr": -702.55,
         "last_1y_roi_pct": 36.24,
         "last_1y_closed_count": 487,
         "last_1y_active_count": 3,
