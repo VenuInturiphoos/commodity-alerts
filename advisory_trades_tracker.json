@@ -3,6 +3,310 @@
   "starting_cash_inr": 300000.0,
   "trades": [
     {
+      "id": "ADV-23Dec2026-0953-OIL",
+      "date": "23 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (EMA 50/200 Death Cross Trend Continuation)",
+      "time_trigger": "09:53 AM IST",
+      "time_6pm": "09:53 AM IST",
+      "time_validation": "09:53 AM IST",
+      "time_615": "09:53 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "OIL.NS",
+      "name": "Oil India Limited",
+      "lot_size": 272,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: EMA 50/200 Death Cross Trend Continuation",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 25.2, RSI: 37.5). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 25.2,
+        "rsi": 37.5,
+        "change_pct": 0.0,
+        "bb_width_pct": 8.14,
+        "daily_vol_pct": 2.22,
+        "close": 417.0,
+        "ema50": 437.61,
+        "ema200": 449.6
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 38.3,
+        "p_stop_pct": 38.0,
+        "p_neither_pct": 23.7,
+        "resolved_win_rate_pct": 50.2,
+        "expected_r": 0.08,
+        "target_r": 1.2,
+        "sample_bars": 683,
+        "is_parametric_fallback": false,
+        "summary": "3,000 Replays: 38.3% Target | 38.0% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 881.28,
+        "potential_gain_inr": 1058.08,
+        "broker": "Dhan",
+        "est_charges_inr": 87.24,
+        "net_loss_at_stop_inr": 968.52
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "news_impact": "NEUTRAL",
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "No high-impact event risk active."
+      },
+      "news_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": "Live News Catalyst Check",
+        "news_impact": "NEUTRAL",
+        "bull_hits": 0,
+        "bear_hits": 0,
+        "top_headlines": [
+          "Indian shares open lower as oil above $93 dents sentiment - Reuters",
+          "Oil surge rattles markets; Sensex, Nifty hit one-month lows - The Economic Times",
+          "Google Trends: Market Crash, $90 oil & 6% repo rate lead India searches - Financial Express"
+        ],
+        "matched_headlines": [],
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "News scan clear (9 headlines: 0 bullish / 0 bearish): Indian shares open lower as oil above $93 dents sentiment - Reuters"
+      },
+      "pullback_check": {
+        "passed": true,
+        "reason": "PULLBACK_CONFIRMED: Price \u20b9417.00 is within 0.60 pts (<= 9.26 pts) of overhead resistance \u20b9417.60.",
+        "ref_anchor": 417.6000061035156,
+        "stop_distance": 0.600006103515625,
+        "code": "PULLBACK_CONFIRMED"
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9417.00",
+        "rationale": "50 EMA < 200 EMA Death Cross confirmed with counter-trend pullback into supply zone (RSI: 37.5). Trend continuation short entry targeting realistic intraday 1.2R downside. 3,000 Replays: 38.3% Target | 38.0% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 417.0,
+        "stop_loss": 420.24,
+        "target": 413.11
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 417.0,
+        "action_taken": "Entered SELL 272 shares @ \u20b9417.00",
+        "detail": "EMA 50/200 Death Cross Trend Continuation: 50 EMA < 200 EMA Death Cross confirmed with counter-trend pullback into supply zone (RSI: 37.5). Trend continuation short entry targeting realistic intraday 1.2R downside. | 3,000 Replays: 38.3% Target | 38.0% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 272,
+        "entry_price": 417.0,
+        "entry_time": "09:53 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 413.11,
+        "stop_loss": 420.24,
+        "initial_stop_loss": 420.24,
+        "original_sl": 420.24,
+        "peak_high": 417.0,
+        "trough_low": 417.0,
+        "margin_required_inr": 22684.8,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "EMA 50/200 Death Cross Trend Continuation active: SELL @ \u20b9417.00 (Target: \u20b9413.11, SL: \u20b9420.24) | 3,000 Replays: 38.3% Target | 38.0% Stop | Expected: +0.08R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Oil India Limited SELL @ \u20b9417.00 (09:53 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>23 Dec 2026, 09:53 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Oil India Limited (OIL)</b>\n\u2022 <b>Signal</b>: <b>SELL 272 shares @ \u20b9417.00</b>\n\u2022 <b>Setup</b>: EMA 50/200 Death Cross Trend Continuation\n\u2022 <b>Technical Rationale</b>: 50 EMA < 200 EMA Death Cross confirmed with counter-trend pullback into supply zone (RSI: 37.5). Trend continuation short entry targeting realistic intraday 1.2R downside.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (9 headlines: 0 bullish / 0 bearish): Indian shares open lower as oil above $93 dents sentiment - Reuters\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>38.3% Win Prob | +0.08R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9420.24</b> (Risk at stop: \u20b9881.28)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9413.11</b>\n\u2022 <b>Position Value</b>: \u20b9113,424.00 (MIS Margin Blocked: \u20b922,684.80 / \u20b967,973 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
+      "id": "ADV-23Dec2026-0953-SHRIRAMFIN",
+      "date": "23 Dec 2026",
+      "session_name": "Real-Time Technical Trigger (Pre-Move VWAP Pullback Breakdown)",
+      "time_trigger": "09:53 AM IST",
+      "time_6pm": "09:53 AM IST",
+      "time_validation": "09:53 AM IST",
+      "time_615": "09:53 AM IST",
+      "time_exit": "03:05 PM IST",
+      "symbol": "SHRIRAMFIN.NS",
+      "name": "Shriram Finance Limited",
+      "lot_size": 131,
+      "asset_type": "INTRADAY_STOCK",
+      "event_context": "Nifty Intraday MIS: Pre-Move VWAP Pullback Breakdown",
+      "regime": {
+        "regime": "BREAKDOWN",
+        "badge": "\ud83d\udd3b Breakdown / Bear Trend",
+        "short_tag": "Breakdown",
+        "color": "#fb7185",
+        "bg_color": "rgba(251, 113, 133, 0.12)",
+        "border_color": "rgba(251, 113, 133, 0.35)",
+        "mandate": "Downtrend in effect (Close < 50E, ADX: 20.2, RSI: 35.2). Capital preservation priority; falling knife defense. Do not take long breakouts.",
+        "allowed_strategies": [
+          "DEFENSIVE_HEDGING",
+          "BEAR_CALL_SPREAD",
+          "SHORT_FUTURES"
+        ],
+        "blocked_strategies": [
+          "NAKED_PUT_SELLING",
+          "BUY_EQUITY",
+          "GOLDEN_CROSS_BUY"
+        ],
+        "icon": "fa-solid fa-arrow-trend-down",
+        "adx": 20.2,
+        "rsi": 35.2,
+        "change_pct": 0.0,
+        "bb_width_pct": 10.78,
+        "daily_vol_pct": 2.95,
+        "close": 864.45,
+        "ema50": 927.48,
+        "ema200": 950.94
+      },
+      "time_machine": {
+        "replays": 3000,
+        "passed": true,
+        "verdict": "POSITIVE_EXPECTANCY",
+        "verdict_text": "Leans Toward Target \ud83d\udfe2 (Positive Expectancy)",
+        "p_target_pct": 22.6,
+        "p_stop_pct": 20.4,
+        "p_neither_pct": 56.9,
+        "resolved_win_rate_pct": 52.6,
+        "expected_r": 0.067,
+        "target_r": 1.2,
+        "sample_bars": 683,
+        "is_parametric_fallback": false,
+        "summary": "3,000 Replays: 22.6% Target | 20.4% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "risk_check": {
+        "passed": true,
+        "reason": "RISK_PASSED: Movement-first trade criteria cleared.",
+        "reward_risk_ratio": 1.2,
+        "loss_at_stop_inr": 1725.27,
+        "potential_gain_inr": 2069.8,
+        "broker": "Dhan",
+        "est_charges_inr": 87.23,
+        "net_loss_at_stop_inr": 1812.5
+      },
+      "orb_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard momentum confluence."
+      },
+      "event_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": null,
+        "news_impact": "NEUTRAL",
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "No high-impact event risk active."
+      },
+      "news_check": {
+        "passed": true,
+        "status": "CLEAR",
+        "event_name": "Live News Catalyst Check",
+        "news_impact": "NEUTRAL",
+        "bull_hits": 0,
+        "bear_hits": 0,
+        "top_headlines": [
+          "Shriram Finance Limited Market Cap \u2013 NSE:SHRIRAMFIN - TradingView"
+        ],
+        "matched_headlines": [],
+        "imminent_macro_event": null,
+        "imminent_macro_headline": null,
+        "reason": "News scan clear (1 headlines: 0 bullish / 0 bearish): Shriram Finance Limited Market Cap \u2013 NSE:SHRIRAMFIN - TradingView"
+      },
+      "pullback_check": {
+        "passed": true,
+        "status": "CONFIRMED",
+        "reason": "Standard pullback confluence."
+      },
+      "suggestion_6pm": {
+        "status": "REALTIME_TRIGGER",
+        "action_text": "SELL @ \u20b9864.45",
+        "rationale": "VWAP Pullback Resumption across \u20b9865.26 (ADX 20.2 | Range spent 34% ATR | Chg -0.18%). Entering 2nd expansion leg with 66% ATR runway left. 3,000 Replays: 22.6% Target | 20.4% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))",
+        "reference_price": 864.45,
+        "stop_loss": 877.62,
+        "target": 848.65
+      },
+      "check_615": {
+        "checked": true,
+        "status": "TECHNICAL_TRIGGER_ENTERED",
+        "price_615": 864.45,
+        "action_taken": "Entered SELL 131 shares @ \u20b9864.45",
+        "detail": "Pre-Move VWAP Pullback Breakdown: VWAP Pullback Resumption across \u20b9865.26 (ADX 20.2 | Range spent 34% ATR | Chg -0.18%). Entering 2nd expansion leg with 66% ATR runway left. | 3,000 Replays: 22.6% Target | 20.4% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "paper_trade": {
+        "user": "venu.photos1@gmail.com",
+        "action": "SELL",
+        "quantity": 131,
+        "entry_price": 864.45,
+        "entry_time": "09:53 AM IST",
+        "exit_price": null,
+        "exit_time": null,
+        "pnl_points": 0.0,
+        "pnl_inr": 0.0,
+        "status": "ACTIVE",
+        "target": 848.65,
+        "stop_loss": 877.62,
+        "initial_stop_loss": 877.62,
+        "original_sl": 877.62,
+        "peak_high": 864.45,
+        "trough_low": 864.45,
+        "margin_required_inr": 22648.59,
+        "product_type": "MIS_INTRADAY"
+      },
+      "eod_outcome": {
+        "session_close": null,
+        "circuit_limit": null,
+        "outcome": "PENDING",
+        "badge": "Active Trigger \u26a1",
+        "pnl_display": "Ticking Live...",
+        "summary": "Pre-Move VWAP Pullback Breakdown active: SELL @ \u20b9864.45 (Target: \u20b9848.65, SL: \u20b9877.62) | 3,000 Replays: 22.6% Target | 20.4% Stop | Expected: +0.07R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+      },
+      "entry_alert": {
+        "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Shriram Finance Limited SELL @ \u20b9864.45 (09:53 AM IST)",
+        "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>23 Dec 2026, 09:53 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Shriram Finance Limited (SHRIRAMFIN)</b>\n\u2022 <b>Signal</b>: <b>SELL 131 shares @ \u20b9864.45</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakdown\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b9865.26 (ADX 20.2 | Range spent 34% ATR | Chg -0.18%). Entering 2nd expansion leg with 66% ATR runway left.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (1 headlines: 0 bullish / 0 bearish): Shriram Finance Limited Market Cap \u2013 NSE:SHRIRAMFIN - TradingView\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>22.6% Win Prob | +0.07R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9877.62</b> (Risk at stop: \u20b91,725.27)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9848.65</b>\n\u2022 <b>Position Value</b>: \u20b9113,242.95 (MIS Margin Blocked: \u20b922,648.59 / \u20b967,973 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
+      },
+      "entry_alert_sent": true
+    },
+    {
       "id": "ADV-22Dec2026-1220-GOLDTEN",
       "date": "22 Dec 2026",
       "session_name": "Real-Time Technical Trigger (Elite Institutional Confluence (Value Expansion Breakout))",
@@ -62636,10 +62940,10 @@
       }
     }
   ],
-  "last_updated": "22 Dec 2026, 02:20 PM IST",
+  "last_updated": "23 Dec 2026, 09:53 AM IST",
   "summary": {
-    "total_signals": 582,
-    "executed_count": 119,
+    "total_signals": 584,
+    "executed_count": 121,
     "correct_count": 62,
     "wrong_count": 56,
     "protected_count": 463,
@@ -62652,12 +62956,12 @@
     "intraday_pnl_inr": 7973.03,
     "intraday_booked_profit_inr": 7973.03,
     "intraday_pool_balance_inr": 67973.03,
-    "avg_trade_pnl_inr": 414.93,
-    "active_trades_count": 0,
+    "avg_trade_pnl_inr": 408.07,
+    "active_trades_count": 2,
     "starting_cash_inr": 300000.0,
     "current_cash_inr": 349376.19,
-    "used_margin_inr": 0,
-    "available_cash_inr": 349376.19,
+    "used_margin_inr": 45333.39,
+    "available_cash_inr": 304042.8,
     "net_worth_inr": 349376.19,
     "futures_bonus_slots": 1,
     "can_open_new_futures_trade": true,
@@ -62677,7 +62981,7 @@
     "last_1y_intraday_pnl_inr": 5535.71,
     "last_1y_intraday_roi_pct": 9.23,
     "performance_metrics": {
-      "as_of_date": "22 Dec 2026",
+      "as_of_date": "23 Dec 2026",
       "lookback_days": 365,
       "futures": {
         "initial_capital_inr": 300000.0,
@@ -62704,8 +63008,8 @@
         "last_1y_won_count": 56,
         "last_1y_lost_count": 70,
         "last_1y_win_rate_pct": 44.4,
-        "last_1y_window_start": "22 Dec 2025",
-        "last_1y_window_end": "22 Dec 2026"
+        "last_1y_window_start": "23 Dec 2025",
+        "last_1y_window_end": "23 Dec 2026"
       },
       "intraday": {
         "initial_capital_inr": 60000.0,
@@ -62717,9 +63021,9 @@
         "roi_pct_initial_capital": 13.29,
         "realized_roi_pct": 13.29,
         "unrealized_roi_pct": 0.0,
-        "called_count": 53,
+        "called_count": 55,
         "closed_count": 53,
-        "active_count": 0,
+        "active_count": 2,
         "won_count": 34,
         "lost_count": 19,
         "win_rate_pct": 64.2,
@@ -62728,12 +63032,12 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": 9.23,
         "last_1y_closed_count": 85,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 2,
         "last_1y_won_count": 43,
         "last_1y_lost_count": 42,
         "last_1y_win_rate_pct": 50.6,
-        "last_1y_window_start": "22 Dec 2025",
-        "last_1y_window_end": "22 Dec 2026"
+        "last_1y_window_start": "23 Dec 2025",
+        "last_1y_window_end": "23 Dec 2026"
       },
       "combined": {
         "initial_capital_inr": 300000.0,
@@ -62745,9 +63049,9 @@
         "roi_pct_initial_capital": 16.46,
         "realized_roi_pct": 16.46,
         "unrealized_roi_pct": 0.0,
-        "called_count": 119,
+        "called_count": 121,
         "closed_count": 168,
-        "active_count": 0,
+        "active_count": 2,
         "won_count": 62,
         "lost_count": 56,
         "win_rate_pct": 52.5,
@@ -62756,12 +63060,12 @@
         "last_1y_unrealized_pnl_inr": 0.0,
         "last_1y_roi_pct": 36.48,
         "last_1y_closed_count": 487,
-        "last_1y_active_count": 0,
+        "last_1y_active_count": 2,
         "last_1y_won_count": 99,
         "last_1y_lost_count": 112,
         "last_1y_win_rate_pct": 46.9,
-        "last_1y_window_start": "22 Dec 2025",
-        "last_1y_window_end": "22 Dec 2026"
+        "last_1y_window_start": "23 Dec 2025",
+        "last_1y_window_end": "23 Dec 2026"
       }
     }
   },
