@@ -8,9 +8,9 @@
   "paused": false,
   "autopilot_enabled": false,
   "autopilot_source": "env",
-  "iteration": 1789,
-  "last_heartbeat_utc": "2026-12-23T08:33:28Z",
-  "last_cycle_ist": "23 Dec 2026, 02:03:28 PM IST",
+  "iteration": 1790,
+  "last_heartbeat_utc": "2026-12-23T08:34:10Z",
+  "last_cycle_ist": "23 Dec 2026, 02:04:10 PM IST",
   "dhan_connected": false,
   "dhan_available_balance": null,
   "dhan_token_status": "WARNING",
@@ -18,8 +18,6 @@
   "last_command_id": null,
   "last_command_ack_ist": null,
   "recent_logs": [
-    "Detected continuous ticker lag on MCX:NATGASMINI1! (Price: 325.2). Rolling to active MCX:NATGASMINIF2027 (Price: 294.8, Exp: 20270125).",
-    "Exported 15 commodity circuit limits to web/circuits_data.json at 23 Dec 2026, 02:03:19 PM IST",
     "Hourly fetch notice for ZINC: $ZNC=F: possibly delisted; no price data found  (period=60d)",
     "Exported 78 events (60D) & 42 events (30D) to web/circuits_history_30d.json and circuits_history_60d.json",
     "\ud83d\udd04 [AUTO ROLLOVER ACTIVE] NATGASMINI: Front contract nearing expiry. Auto-routed to high-liquidity next month contract NATURALGASM JAN FUT (Expires: 2027-01-25, 33d left).",
@@ -37,12 +35,14 @@
     "\ud83d\udd04 [AUTO ROLLOVER ACTIVE] ZINCMINI: Front contract nearing expiry. Auto-routed to high-liquidity next month contract ZINCMINI DEC FUT (Expires: 2026-12-31, 8d left).",
     "\ud83d\udd04 [AUTO ROLLOVER ACTIVE] ZINCMINI: Front contract nearing expiry. Auto-routed to high-liquidity next month contract ZINCMINI DEC FUT (Expires: 2026-12-31, 8d left).",
     "\ud83d\udee1\ufe0f Parametric Replay Guard Blocked ZINCMINI SELL: No 5m historical replay bars available (refusing blind parametric model). Standing aside.",
-    "\ud83c\udf0a Nifty Breadth Gate (NEUTRAL TIDE -0.13%): Balanced selection (2 Longs, 4 Shorts).",
-    "\ud83c\udfaf Intraday Curated Institutional Candidates (Nifty Breadth: -0.13%): AXISBANK (BUY), APLAPOLLO (SELL), PRESTIGE (BUY), RELIANCE (SELL), ADANIENT (SELL)",
-    "\ud83c\udf0a Nifty Breadth Gate Blocked AXISBANK BUY: In neutral market (-0.13%), volume ratio 0.85x < 0.75x or 5m spike 0.50x < 1.15x.",
-    "\ud83c\udf0a Nifty Breadth Gate Blocked APLAPOLLO SELL: In neutral market (-0.13%), volume ratio 0.34x < 0.75x or 5m spike 1.76x < 1.15x.",
-    "\ud83c\udf0a Nifty Breadth Gate Blocked ADANIENT BUY: In neutral market (-0.13%), volume ratio 0.15x < 0.75x or 5m spike 0.99x < 1.15x.",
-    "\ud83c\udf0a Nifty Breadth Gate Blocked TIINDIA BUY: In neutral market (-0.13%), volume ratio 0.61x < 0.75x or 5m spike 0.95x < 1.15x."
+    "Successfully generated Nifty 50 Scanner data with 99 stocks -> /Users/venugopal/commodityAnalysis/web/nifty_crossover_oversold.json",
+    "KPIs: 63 High Win-Rate | 50 Golden Crosses (0 Newly Added) | 24 Oversold | Avg Disc Top-10: 16.6%",
+    "\ud83c\udf0a Nifty Breadth Gate (NEUTRAL TIDE -0.12%): Balanced selection (3 Longs, 4 Shorts).",
+    "\ud83c\udfaf Intraday Curated Institutional Candidates (Nifty Breadth: -0.12%): AXISBANK (BUY), APLAPOLLO (SELL), BSE (BUY), RELIANCE (SELL), PRESTIGE (BUY)",
+    "\ud83c\udf0a Nifty Breadth Gate Blocked AXISBANK BUY: In neutral market (-0.12%), volume ratio 0.85x < 0.75x or 5m spike 0.50x < 1.15x.",
+    "\ud83c\udf0a Nifty Breadth Gate Blocked APLAPOLLO SELL: In neutral market (-0.12%), volume ratio 0.33x < 0.75x or 5m spike 1.76x < 1.15x.",
+    "\ud83c\udf0a Nifty Breadth Gate Blocked ADANIENT BUY: In neutral market (-0.12%), volume ratio 0.15x < 0.75x or 5m spike 0.99x < 1.15x.",
+    "\ud83c\udf0a Nifty Breadth Gate Blocked TIINDIA BUY: In neutral market (-0.12%), volume ratio 0.60x < 0.75x or 5m spike 0.95x < 1.15x."
   ],
   "supabase_synced": false
 }
