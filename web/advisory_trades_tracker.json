@@ -136,21 +136,28 @@
         "peak_high": 473.4,
         "trough_low": 473.4,
         "margin_required_inr": 22060.44,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b9477.77)",
         "pnl_display": "Ticking Live...",
-        "summary": "EMA 50/200 Death Cross Trend Continuation active: SELL @ \u20b9473.40 (Target: \u20b9468.16, SL: \u20b9477.77) | 3,000 Replays: 38.5% Target | 29.2% Stop | Expected: +0.17R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (0% to target). Technical SL fixed @ \u20b9477.77; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] JSW Energy Limited SELL @ \u20b9473.40 (09:35 AM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>28 Dec 2026, 09:35 AM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>JSW Energy Limited (JSWENERGY)</b>\n\u2022 <b>Signal</b>: <b>SELL 233 shares @ \u20b9473.40</b>\n\u2022 <b>Setup</b>: EMA 50/200 Death Cross Trend Continuation\n\u2022 <b>Technical Rationale</b>: 50 EMA < 200 EMA Death Cross confirmed with counter-trend pullback into supply zone (RSI: 36.3). Trend continuation short entry targeting realistic intraday 1.2R downside.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: No material breaking headlines in last 18h for JSWENERGY.\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>38.5% Win Prob | +0.17R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b9477.77</b> (Risk at stop: \u20b91,018.21)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b9468.16</b>\n\u2022 <b>Position Value</b>: \u20b9110,302.20 (MIS Margin Blocked: \u20b922,060.44 / \u20b966,211 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 473.4,
+        "change_pct": 0.0
+      }
     },
     {
       "id": "ADV-28Dec2026-0900-SILVERMIC",
@@ -269,8 +276,8 @@
         "entry_time": "09:00 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 635.0,
-        "pnl_inr": 3810.0,
+        "pnl_points": 706.0,
+        "pnl_inr": 4236.0,
         "status": "ACTIVE",
         "limit_created_epoch": null,
         "limit_expiry_epoch": null,
@@ -284,7 +291,7 @@
         "initial_stop_loss": 151526.0,
         "original_sl": 151526.0,
         "peak_high": 150176.0,
-        "trough_low": 149473.0,
+        "trough_low": 149470.0,
         "entry_day_high": 150176.0,
         "entry_day_low": 150176.0
       },
@@ -302,8 +309,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 149541.0,
-        "change_pct": -0.42
+        "current_price": 149470.0,
+        "change_pct": -0.47
       }
     },
     {
@@ -69098,7 +69105,7 @@
       }
     }
   ],
-  "last_updated": "28 Dec 2026, 09:35 AM IST",
+  "last_updated": "28 Dec 2026, 09:36 AM IST",
   "summary": {
     "total_signals": 621,
     "executed_count": 131,
@@ -69129,13 +69136,13 @@
     "next_futures_slot_threshold_inr": 100000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
-    "roi_pct_initial_capital": 16.71,
-    "futures_roi_pct": 14.64,
+    "roi_pct_initial_capital": 16.86,
+    "futures_roi_pct": 14.79,
     "intraday_roi_pct": 10.35,
-    "last_1y_pnl_inr": 110200.8,
-    "last_1y_roi_pct": 36.73,
-    "last_1y_futures_pnl_inr": 106427.33,
-    "last_1y_futures_roi_pct": 35.48,
+    "last_1y_pnl_inr": 110626.8,
+    "last_1y_roi_pct": 36.88,
+    "last_1y_futures_pnl_inr": 106853.33,
+    "last_1y_futures_roi_pct": 35.62,
     "last_1y_intraday_pnl_inr": 3773.47,
     "last_1y_intraday_roi_pct": 6.29,
     "performance_metrics": {
@@ -69144,23 +69151,23 @@
       "futures": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 40123.01,
-        "unrealized_pnl_inr": 3810.0,
-        "total_pnl_inr": 43933.01,
+        "unrealized_pnl_inr": 4236.0,
+        "total_pnl_inr": 44359.01,
         "gross_pnl_inr": 53903.78,
         "charges_inr": 13780.77,
-        "roi_pct_initial_capital": 14.64,
+        "roi_pct_initial_capital": 14.79,
         "realized_roi_pct": 13.37,
-        "unrealized_roi_pct": 1.27,
+        "unrealized_roi_pct": 1.41,
         "called_count": 70,
         "closed_count": 144,
         "active_count": 1,
         "won_count": 29,
         "lost_count": 38,
         "win_rate_pct": 43.3,
-        "last_1y_pnl_inr": 106427.33,
+        "last_1y_pnl_inr": 106853.33,
         "last_1y_realized_pnl_inr": 102617.33,
-        "last_1y_unrealized_pnl_inr": 3810.0,
-        "last_1y_roi_pct": 35.48,
+        "last_1y_unrealized_pnl_inr": 4236.0,
+        "last_1y_roi_pct": 35.62,
         "last_1y_closed_count": 431,
         "last_1y_active_count": 1,
         "last_1y_won_count": 57,
@@ -69200,23 +69207,23 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 46333.8,
-        "unrealized_pnl_inr": 3810.0,
-        "total_pnl_inr": 50143.8,
+        "unrealized_pnl_inr": 4236.0,
+        "total_pnl_inr": 50569.8,
         "gross_pnl_inr": 64486.44,
         "charges_inr": 18152.64,
-        "roi_pct_initial_capital": 16.71,
+        "roi_pct_initial_capital": 16.86,
         "realized_roi_pct": 15.44,
-        "unrealized_roi_pct": 1.27,
+        "unrealized_roi_pct": 1.41,
         "called_count": 131,
         "closed_count": 204,
         "active_count": 2,
         "won_count": 66,
         "lost_count": 61,
         "win_rate_pct": 52.0,
-        "last_1y_pnl_inr": 110200.8,
+        "last_1y_pnl_inr": 110626.8,
         "last_1y_realized_pnl_inr": 106390.8,
-        "last_1y_unrealized_pnl_inr": 3810.0,
-        "last_1y_roi_pct": 36.73,
+        "last_1y_unrealized_pnl_inr": 4236.0,
+        "last_1y_roi_pct": 36.88,
         "last_1y_closed_count": 523,
         "last_1y_active_count": 2,
         "last_1y_won_count": 103,
