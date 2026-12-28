@@ -295,7 +295,7 @@
                     <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                         <div class="circuit-search-box">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="nifty-search-input" placeholder="Search stock (Reliance, Adani...)" oninput="handleNiftySearch(this.value)">
+                            <input type="search" id="nifty-search-input" name="nifty-filter" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search stock (Reliance, Adani...)" oninput="handleNiftySearch(this.value)">
                         </div>
 
                         <select id="nifty-sort-select" onchange="sortNiftyOpportunities(this.value)" style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 7px 12px; border-radius: 20px; font-size: 0.85rem; outline: none; cursor: pointer;">
@@ -509,7 +509,7 @@
                         </div>
                         <div class="circuit-search-box">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="adv-search-input" placeholder="Search commodity, session or date..." oninput="filterAdvisoryTradesTable()" onkeyup="filterAdvisoryTradesTable()">
+                            <input type="search" id="adv-search-input" name="adv-trade-filter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search commodity, session or date..." oninput="filterAdvisoryTradesTable()" onkeyup="filterAdvisoryTradesTable()">
                         </div>
                     </div>
 
@@ -701,7 +701,7 @@
                             <div style="display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
                                 <div style="flex: 1; min-width: 260px; position: relative;">
                                     <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
-                                    <input type="text" id="stock-invest-search" placeholder="Search 100 Large & Midcap stocks (e.g., Reliance, Polycab, Dixon, TCS, Persistent)..." oninput="filterStockInvestingTable()" style="width: 100%; padding: 10px 14px 10px 38px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.25); color: white; font-size: 0.9rem;">
+                                    <input type="search" id="stock-invest-search" name="stock-invest-filter" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search 100 Large & Midcap stocks (e.g., Reliance, Polycab, Dixon, TCS, Persistent)..." oninput="filterStockInvestingTable()" style="width: 100%; padding: 10px 14px 10px 38px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.25); color: white; font-size: 0.9rem;">
                                 </div>
                             </div>
 
@@ -800,7 +800,7 @@
                                         <!-- Quick Search Input -->
                                         <div style="display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 10px; gap: 6px;">
                                             <i class="fa-solid fa-magnifying-glass" style="font-size: 0.75rem; color: var(--text-secondary);"></i>
-                                            <input type="text" id="invest-history-search" placeholder="Search investments..." onkeyup="handleInvestHistorySearch(this.value)" style="background: transparent; border: none; outline: none; color: white; font-size: 0.82rem; width: 140px;">
+                                            <input type="search" id="invest-history-search" name="invest-history-filter" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search investments..." onkeyup="handleInvestHistorySearch(this.value)" style="background: transparent; border: none; outline: none; color: white; font-size: 0.82rem; width: 140px;">
                                         </div>
                                     </div>
                                 </div>
@@ -1038,7 +1038,7 @@
                                 <!-- Quick Search Input -->
                                 <div style="display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 10px; gap: 6px;">
                                     <i class="fa-solid fa-magnifying-glass" style="font-size: 0.75rem; color: var(--text-secondary);"></i>
-                                    <input type="text" id="order-history-search" placeholder="Search orders..." onkeyup="handleOrderHistorySearch(this.value)" style="background: transparent; border: none; outline: none; color: white; font-size: 0.82rem; width: 130px;">
+                                    <input type="search" id="order-history-search" name="order-history-filter" autocomplete="off" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search orders..." onkeyup="handleOrderHistorySearch(this.value)" style="background: transparent; border: none; outline: none; color: white; font-size: 0.82rem; width: 130px;">
                                 </div>
                             </div>
                         </div>
