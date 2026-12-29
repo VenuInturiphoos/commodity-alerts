@@ -123,25 +123,28 @@
         "entry_time": "09:47 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 10.6,
-        "pnl_inr": 583.0,
+        "pnl_points": 11.9,
+        "pnl_inr": 654.5,
         "status": "ACTIVE",
         "target": 1967.54,
-        "stop_loss": 1919.43,
+        "stop_loss": 1942.86,
         "initial_stop_loss": 1919.43,
         "original_sl": 1919.43,
-        "peak_high": 1951.9,
+        "peak_high": 1953.2,
         "trough_low": 1941.3,
         "margin_required_inr": 21354.3,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": true,
+        "previous_sl": 1919.43,
+        "sl_updated_epoch": 1798517942.994825
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Risk-Free Breakeven \ud83d\udee1\ufe0f (SL @ \u20b91,942.86)",
         "pnl_display": "Ticking Live...",
-        "summary": "20-Day / High-Beta Volatility Breakout active: BUY @ \u20b91,941.30 (Target: \u20b91,967.54, SL: \u20b91,919.43) | 3,000 Replays: 24.5% Target | 23.1% Stop | Expected: +0.06R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Stage 1 Breakeven Shield active at \u20b91,942.86 (+Fee Buffer | 45% target / +0.54R). Running to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Aurobindo Pharma Ltd BUY @ \u20b91,941.30 (09:47 AM IST)",
@@ -149,8 +152,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1951.9,
-        "change_pct": 0.55
+        "current_price": 1953.2,
+        "change_pct": 0.61
       }
     },
     {
@@ -277,14 +280,14 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -0.95,
-        "pnl_inr": -213.75,
+        "pnl_points": -1.25,
+        "pnl_inr": -281.25,
         "status": "ACTIVE",
         "target": 470.55,
         "stop_loss": 480.27,
         "initial_stop_loss": 480.27,
         "original_sl": 480.27,
-        "peak_high": 476.8,
+        "peak_high": 477.1,
         "trough_low": 475.0,
         "margin_required_inr": 21413.25,
         "product_type": "MIS_INTRADAY",
@@ -306,8 +309,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 476.8,
-        "change_pct": 0.2
+        "current_price": 477.1,
+        "change_pct": 0.26
       }
     },
     {
@@ -70486,7 +70489,7 @@
       }
     }
   ],
-  "last_updated": "29 Dec 2026, 09:48 AM IST",
+  "last_updated": "29 Dec 2026, 09:49 AM IST",
   "summary": {
     "total_signals": 628,
     "executed_count": 138,
@@ -70519,13 +70522,13 @@
     "transferred_to_investing_inr": 0.0,
     "roi_pct_initial_capital": 14.71,
     "futures_roi_pct": 13.18,
-    "intraday_roi_pct": 7.66,
-    "last_1y_pnl_inr": 104186.84,
+    "intraday_roi_pct": 7.67,
+    "last_1y_pnl_inr": 104190.84,
     "last_1y_roi_pct": 34.73,
     "last_1y_futures_pnl_inr": 102025.2,
     "last_1y_futures_roi_pct": 34.01,
-    "last_1y_intraday_pnl_inr": 2161.64,
-    "last_1y_intraday_roi_pct": 3.6,
+    "last_1y_intraday_pnl_inr": 2165.64,
+    "last_1y_intraday_roi_pct": 3.61,
     "performance_metrics": {
       "as_of_date": "29 Dec 2026",
       "lookback_days": 365,
@@ -70560,23 +70563,23 @@
       "intraday": {
         "initial_capital_inr": 60000.0,
         "realized_pnl_inr": 4327.31,
-        "unrealized_pnl_inr": 271.65,
-        "total_pnl_inr": 4598.96,
+        "unrealized_pnl_inr": 275.65,
+        "total_pnl_inr": 4602.96,
         "gross_pnl_inr": 9127.89,
         "charges_inr": 4800.58,
-        "roi_pct_initial_capital": 7.66,
+        "roi_pct_initial_capital": 7.67,
         "realized_roi_pct": 7.21,
-        "unrealized_roi_pct": 0.45,
+        "unrealized_roi_pct": 0.46,
         "called_count": 68,
         "closed_count": 65,
         "active_count": 3,
         "won_count": 38,
         "lost_count": 27,
         "win_rate_pct": 58.5,
-        "last_1y_pnl_inr": 2161.64,
+        "last_1y_pnl_inr": 2165.64,
         "last_1y_realized_pnl_inr": 1889.99,
-        "last_1y_unrealized_pnl_inr": 271.65,
-        "last_1y_roi_pct": 3.6,
+        "last_1y_unrealized_pnl_inr": 275.65,
+        "last_1y_roi_pct": 3.61,
         "last_1y_closed_count": 97,
         "last_1y_active_count": 3,
         "last_1y_won_count": 47,
@@ -70588,8 +70591,8 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 43858.19,
-        "unrealized_pnl_inr": 271.65,
-        "total_pnl_inr": 44129.84,
+        "unrealized_pnl_inr": 275.65,
+        "total_pnl_inr": 44133.84,
         "gross_pnl_inr": 62641.67,
         "charges_inr": 18783.48,
         "roi_pct_initial_capital": 14.71,
@@ -70601,9 +70604,9 @@
         "won_count": 67,
         "lost_count": 66,
         "win_rate_pct": 50.4,
-        "last_1y_pnl_inr": 104186.84,
+        "last_1y_pnl_inr": 104190.84,
         "last_1y_realized_pnl_inr": 103915.19,
-        "last_1y_unrealized_pnl_inr": 271.65,
+        "last_1y_unrealized_pnl_inr": 275.65,
         "last_1y_roi_pct": 34.73,
         "last_1y_closed_count": 529,
         "last_1y_active_count": 3,
