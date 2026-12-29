@@ -127,31 +127,38 @@
         "entry_time": "01:26 PM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.0,
-        "pnl_inr": 0.0,
+        "pnl_points": 0.2,
+        "pnl_inr": 10.0,
         "status": "ACTIVE",
         "target": 1980.7,
         "stop_loss": 2035.15,
         "initial_stop_loss": 2035.15,
         "original_sl": 2035.15,
         "peak_high": 2010.4,
-        "trough_low": 2010.4,
+        "trough_low": 2010.2,
         "margin_required_inr": 20104.0,
-        "product_type": "MIS_INTRADAY"
+        "product_type": "MIS_INTRADAY",
+        "trailing_sl_active": false,
+        "stage_2_profit_locked": false,
+        "target_runner_active": false
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Active Trigger \u26a1",
+        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b92,035.15)",
         "pnl_display": "Ticking Live...",
-        "summary": "Pre-Move VWAP Pullback Breakdown active: SELL @ \u20b92,010.40 (Target: \u20b91,980.70, SL: \u20b92,035.15) | 3,000 Replays: 35.6% Target | 22.4% Stop | Expected: +0.20R (Leans Toward Target \ud83d\udfe2 (Positive Expectancy))"
+        "summary": "Intraday trade active (1% to target). Technical SL fixed @ \u20b92,035.15; fee-shielded breakeven SL arms automatically once 55% of target is reached."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Tube Investments of India Limited SELL @ \u20b92,010.40 (01:26 PM IST)",
         "body": "\u26a1 <b>REAL-TIME INTRADAY STOCK TRIGGER (5x MIS MARGIN BENEFIT)</b>\n\ud83d\udcc5 <i>29 Dec 2026, 01:26 PM IST</i>\n\ud83d\udc64 Account: <b>venu.photos1@gmail.com</b>\n\n\u2022 <b>Asset Class</b>: Nifty Intraday Stock (MIS 5x Margin Benefit)\n\u2022 <b>Stock</b>: <b>Tube Investments of India Limited (TIINDIA)</b>\n\u2022 <b>Signal</b>: <b>SELL 50 shares @ \u20b92,010.40</b>\n\u2022 <b>Setup</b>: Pre-Move VWAP Pullback Breakdown\n\u2022 <b>Technical Rationale</b>: VWAP Pullback Resumption across \u20b92,011.33 (ADX 28.1 | Range spent 39% ATR | Chg -0.74%). Entering 2nd expansion leg with 61% ATR runway left.\n\u2022 <b>\ud83d\udcf0 Live News Check</b>: News scan clear (2 headlines: 0 bullish / 0 bearish): Tube Investments of India assigned ESG rating of 70.5 by SES ESG Research - Business Upturn\n\u2022 <b>\ud83c\udfb2 Monte Carlo Replay (3,000 runs)</b>: <b>35.6% Win Prob | +0.20R Expectancy</b>\n\u2022 <b>Stop-Loss</b>: <b>\u20b92,035.15</b> (Risk at stop: \u20b91,237.50)\n\u2022 <b>Target (2.0R)</b>: <b>\u20b91,980.70</b>\n\u2022 <b>Position Value</b>: \u20b9100,520.00 (MIS Margin Blocked: \u20b920,104.00 / \u20b963,249 pool | 3 slots)\n\u2022 <b>Auto Square-off</b>: Strict 03:05 PM IST EOD flat exit (Zero overnight risk)\n\n\ud83c\udf10 <b>Interactive Terminal</b>: https://VenuInturiphoos.github.io/commodity-alerts/#trading-tab"
       },
-      "entry_alert_sent": true
+      "entry_alert_sent": true,
+      "live_price_data": {
+        "current_price": 2010.2,
+        "change_pct": -0.01
+      }
     },
     {
       "id": "ADV-29Dec2026-1015-NMDC",
@@ -280,8 +287,8 @@
         "entry_time": "10:15 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 0.64,
-        "pnl_inr": 1053.44,
+        "pnl_points": 0.62,
+        "pnl_inr": 1020.52,
         "status": "ACTIVE",
         "target": 64.56,
         "stop_loss": 64.69,
@@ -311,8 +318,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 64.4,
-        "change_pct": -0.98
+        "current_price": 64.42,
+        "change_pct": -0.95
       }
     },
     {
@@ -845,15 +852,15 @@
         "entry_time": "09:35 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 22.0,
-        "pnl_inr": 1342.0,
+        "pnl_points": 23.2,
+        "pnl_inr": 1415.2,
         "status": "ACTIVE",
         "target": 1733.29,
         "stop_loss": 1758.91,
         "initial_stop_loss": 1786.66,
         "original_sl": 1786.66,
         "peak_high": 1766.1,
-        "trough_low": 1740.4,
+        "trough_low": 1739.2,
         "margin_required_inr": 21501.28,
         "product_type": "MIS_INTRADAY",
         "trailing_sl_active": true,
@@ -868,7 +875,7 @@
         "outcome": "PENDING",
         "badge": "Fee-Shielded Breakeven \ud83d\udcb0 (SL @ \u20b91,758.91)",
         "pnl_display": "Ticking Live...",
-        "summary": "55%+ target reached (76%). Fee-shielded SL @ \u20b91,758.91 locks +\u20b9127.89 est. net profit (+3.49 pts) while giving room to target."
+        "summary": "55%+ target reached (80%). Fee-shielded SL @ \u20b91,758.91 locks +\u20b9127.90 est. net profit (+3.49 pts) while giving room to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Godrej Properties Limited SELL @ \u20b91,762.40 (09:35 AM IST)",
@@ -876,8 +883,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1740.4,
-        "change_pct": -1.25
+        "current_price": 1739.2,
+        "change_pct": -1.32
       }
     },
     {
@@ -70899,7 +70906,7 @@
       }
     }
   ],
-  "last_updated": "29 Dec 2026, 01:26 PM IST",
+  "last_updated": "29 Dec 2026, 01:27 PM IST",
   "summary": {
     "total_signals": 630,
     "executed_count": 140,
@@ -70930,15 +70937,15 @@
     "next_futures_slot_threshold_inr": 100000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
-    "roi_pct_initial_capital": 15.06,
+    "roi_pct_initial_capital": 15.08,
     "futures_roi_pct": 13.18,
-    "intraday_roi_pct": 9.41,
-    "last_1y_pnl_inr": 105232.08,
-    "last_1y_roi_pct": 35.08,
+    "intraday_roi_pct": 9.49,
+    "last_1y_pnl_inr": 105282.36,
+    "last_1y_roi_pct": 35.09,
     "last_1y_futures_pnl_inr": 102025.2,
     "last_1y_futures_roi_pct": 34.01,
-    "last_1y_intraday_pnl_inr": 3206.88,
-    "last_1y_intraday_roi_pct": 5.34,
+    "last_1y_intraday_pnl_inr": 3257.16,
+    "last_1y_intraday_roi_pct": 5.43,
     "performance_metrics": {
       "as_of_date": "29 Dec 2026",
       "lookback_days": 365,
@@ -70973,23 +70980,23 @@
       "intraday": {
         "initial_capital_inr": 60000.0,
         "realized_pnl_inr": 3248.76,
-        "unrealized_pnl_inr": 2395.44,
-        "total_pnl_inr": 5644.2,
+        "unrealized_pnl_inr": 2445.72,
+        "total_pnl_inr": 5694.48,
         "gross_pnl_inr": 8219.19,
         "charges_inr": 4970.43,
-        "roi_pct_initial_capital": 9.41,
+        "roi_pct_initial_capital": 9.49,
         "realized_roi_pct": 5.41,
-        "unrealized_roi_pct": 3.99,
+        "unrealized_roi_pct": 4.08,
         "called_count": 70,
         "closed_count": 67,
         "active_count": 3,
         "won_count": 39,
         "lost_count": 28,
         "win_rate_pct": 58.2,
-        "last_1y_pnl_inr": 3206.88,
+        "last_1y_pnl_inr": 3257.16,
         "last_1y_realized_pnl_inr": 811.44,
-        "last_1y_unrealized_pnl_inr": 2395.44,
-        "last_1y_roi_pct": 5.34,
+        "last_1y_unrealized_pnl_inr": 2445.72,
+        "last_1y_roi_pct": 5.43,
         "last_1y_closed_count": 99,
         "last_1y_active_count": 3,
         "last_1y_won_count": 48,
@@ -71001,23 +71008,23 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 42779.64,
-        "unrealized_pnl_inr": 2395.44,
-        "total_pnl_inr": 45175.08,
+        "unrealized_pnl_inr": 2445.72,
+        "total_pnl_inr": 45225.36,
         "gross_pnl_inr": 61732.97,
         "charges_inr": 18953.33,
-        "roi_pct_initial_capital": 15.06,
+        "roi_pct_initial_capital": 15.08,
         "realized_roi_pct": 14.26,
-        "unrealized_roi_pct": 0.8,
+        "unrealized_roi_pct": 0.82,
         "called_count": 140,
         "closed_count": 212,
         "active_count": 3,
         "won_count": 68,
         "lost_count": 67,
         "win_rate_pct": 50.4,
-        "last_1y_pnl_inr": 105232.08,
+        "last_1y_pnl_inr": 105282.36,
         "last_1y_realized_pnl_inr": 102836.64,
-        "last_1y_unrealized_pnl_inr": 2395.44,
-        "last_1y_roi_pct": 35.08,
+        "last_1y_unrealized_pnl_inr": 2445.72,
+        "last_1y_roi_pct": 35.09,
         "last_1y_closed_count": 531,
         "last_1y_active_count": 3,
         "last_1y_won_count": 105,
