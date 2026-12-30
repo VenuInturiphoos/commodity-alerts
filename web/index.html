@@ -43,6 +43,7 @@
                 <button class="tab-btn" id="nifty-tab-btn" onclick="switchTab(this, 'nifty-tab')" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(99, 102, 241, 0.15)); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-weight: 700;"><i class="fa-solid fa-gem" style="margin-right: 5px; color: #f59e0b;"></i> Golden Cross & Value</button>
                 <button class="tab-btn" id="investing-tab-btn" onclick="switchTab(this, 'investing-tab')" style="background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.4); color: #4ade80; font-weight: 700;"><i class="fa-solid fa-seedling" style="margin-right: 5px;"></i> 💼 Stock Investing (₹3L)</button>
                 <button class="tab-btn" id="trading-tab-btn" onclick="switchTab(this, 'trading-tab')" style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.4); color: #a5b4fc; font-weight: 700;"><i class="fa-solid fa-crosshairs" style="margin-right: 5px;"></i> 🎯 Trading (₹3L)</button>
+                <button class="tab-btn" id="options-tab-btn" onclick="switchTab(this, 'options-tab'); loadNiftyOptionsUI();" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; font-weight: 700;"><i class="fa-solid fa-layer-group" style="margin-right: 5px;"></i> ⚡ Nifty Options (₹3L)</button>
                 <button class="tab-btn" id="copilot-tab-btn" onclick="switchTab(this, 'copilot-tab')" style="background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(99, 102, 241, 0.15)); border: 1px solid rgba(168, 85, 247, 0.45); color: #c084fc; font-weight: 700;"><i class="fa-solid fa-robot"></i> Copilot Chat</button>
                 <button class="tab-btn" id="admin-tab-btn" onclick="switchTab(this, 'admin-tab')" style="background: rgba(255,255,255,0.05); color: #888;">Account</button>
                 <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" style="margin-left: 0.5rem;"><i class="fa-solid fa-moon"></i></button>
@@ -1145,6 +1146,71 @@
                     </div>
                 </div>
             </section>
+            <section id="options-tab" class="tab-content">
+                <div class="glass-card full-width" style="margin-bottom: 1.5rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                        <div>
+                            <h2 style="margin:0; color:#34d399;"><i class="fa-solid fa-layer-group"></i> Nifty 50 Options — Predefined Strategies</h2>
+                            <p style="margin:0.35rem 0 0; color:#94a3b8; font-size:0.9rem;">Deploy predefined DhanHQ strategies. When the respective market bias/trigger fires, the strategy is automatically applied in paper/advisory mode.</p>
+                        </div>
+                        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+                            <div id="options-margin-badge" style="padding:0.5rem 1rem; border-radius:8px; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.3); color:#93c5fd; font-weight:700;">
+                                Options Pool: ₹3,00,000 | Used: ₹0 | Avail: ₹3,00,000
+                            </div>
+                            <div id="options-spot-badge" style="padding:0.5rem 1rem; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7; font-weight:700;">
+                                Nifty Spot: -- | ATM: -- | Expiry: --
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card full-width" style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-top:0; color:#e2e8f0;">Predefined Strategies (Deploy / Undeploy)</h3>
+                    <div id="options-strategies-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:1rem;"></div>
+                </div>
+
+                <div class="glass-card full-width" style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-top:0; color:#e2e8f0;">Active & Recorded Option Strategy Trades</h3>
+                    <div class="table-container">
+                        <table class="market-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Strategy</th>
+                                    <th>Bias</th>
+                                    <th>Expiry</th>
+                                    <th>Lots</th>
+                                    <th>Net Premium</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody id="options-trades-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-card full-width">
+                    <h3 style="margin-top:0; color:#e2e8f0;">Live Nifty 50 Option Chain</h3>
+                    <div class="table-container">
+                        <table class="market-table">
+                            <thead>
+                                <tr>
+                                    <th>CE OI</th>
+                                    <th>CE IV</th>
+                                    <th>CE LTP</th>
+                                    <th>Strike</th>
+                                    <th>PE LTP</th>
+                                    <th>PE IV</th>
+                                    <th>PE OI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="options-chain-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
         </main>
     </div>
 

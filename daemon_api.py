@@ -103,9 +103,34 @@ class DaemonControlHandler(BaseHTTPRequestHandler):
             status_data["overrides"] = daemon_control.load_runtime_overrides()
             self._send_json(200, status_data)
             return
+        if self.path.rstrip("/") == "/options/status":
+            from nifty_options_engine import NiftyOptionsEngine, PREDEFINED_STRATEGIES
+            engine = NiftyOptionsEngine()
+            self._send_json(200, {
+                "strategies": PREDEFINED_STRATEGIES,
+                "deployed": engine.get_deployed_strategies(),
+            })
+            return
         self._send_json(404, {"error": "Not found"})
 
     def do_POST(self) -> None:  # noqa: N802
+        if self.path.rstrip("/") == "/options/deploy":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(min(length, 8192))
+                payload = json.loads(raw.decode("utf-8")) if raw else {}
+                from nifty_options_engine import NiftyOptionsEngine
+                engine = NiftyOptionsEngine()
+                res = engine.set_deployed_strategy(
+                    strategy_key=str(payload.get("strategy_key", "")),
+                    enabled=bool(payload.get("enabled", True)),
+                    lots=int(payload.get("lots", 1)),
+                    mode=str(payload.get("mode", "INTRADAY")),
+                )
+                self._send_json(200, {"ok": True, "strategy": res})
+            except Exception as exc:
+                self._send_json(400, {"error": str(exc)})
+            return
         if self.path.rstrip("/") != "/command":
             self._send_json(404, {"error": "Not found"})
             return
