@@ -1,0 +1,3073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Antigravity Web Hub | Cloud Code & Agent Portal</title>
+    <meta name="description" content="Access and update all your Antigravity projects from anywhere on the internet, even when your laptop is offline.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Ace Editor for fast, mobile-friendly code editing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.7/ace.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.7/ext-language_tools.js"></script>
+    <!-- Diff Lib for side-by-side / inline diffs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/diff_match_patch/20121119/diff_match_patch.js"></script>
+    <!-- Supabase Client for Google Auth & Cloud Keys Sync -->
+    <script src="supabase.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-card: rgba(18, 24, 38, 0.85);
+            --bg-card-hover: rgba(30, 41, 59, 0.95);
+            --bg-surface: #0f172a;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(99, 102, 241, 0.5);
+            --accent-primary: #6366f1;
+            --accent-cyan: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --font-main: 'Outfit', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 35%),
+                radial-gradient(circle at 85% 75%, rgba(56, 189, 248, 0.08) 0%, transparent 35%);
+        }
+
+        /* Header Bar */
+        .hub-header {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .hub-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .hub-brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #38bdf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+        }
+
+        .hub-brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hub-brand-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            text-transform: uppercase;
+        }
+
+        .hub-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-google {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            font-family: inherit;
+        }
+        .btn-google:hover {
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 4px 10px 4px 5px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .user-pill:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(30, 41, 59, 1);
+        }
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--accent-cyan);
+        }
+        .user-avatar-large {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+        .synced-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .google-auth-box {
+            background: rgba(66, 133, 244, 0.08);
+            border: 1px solid rgba(66, 133, 244, 0.25);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .google-user-connected-box {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: #fda4af;
+        }
+
+        .btn-icon {
+            padding: 8px 10px;
+        }
+
+        /* Layout Container */
+        .hub-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            height: calc(100vh - 61px);
+        }
+
+        /* Sidebar - Repos & Files */
+        .hub-sidebar {
+            width: 320px;
+            min-width: 300px;
+            background: rgba(15, 23, 42, 0.7);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        @media (max-width: 900px) {
+            .hub-sidebar {
+                position: fixed;
+                left: 0;
+                top: 61px;
+                bottom: 0;
+                z-index: 90;
+                background: #0f172a;
+                transform: translateX(-100%);
+                box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+            }
+            .hub-sidebar.open {
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar-section {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-dim);
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .repo-select-box {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .repo-select-box:focus {
+            border-color: var(--accent-primary);
+        }
+
+        /* File Explorer Tree */
+        .file-tree {
+            list-style: none;
+            font-family: var(--font-code);
+            font-size: 0.82rem;
+            overflow-y: auto;
+            flex: 1;
+            padding: 0.25rem 0.5rem 1rem 0.5rem;
+        }
+
+        .tree-folder {
+            margin-bottom: 2px;
+        }
+
+        .tree-folder-header {
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #cbd5e1;
+            font-weight: 600;
+            user-select: none;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tree-folder-header:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #f8fafc;
+        }
+
+        .caret-icon {
+            font-size: 0.65rem;
+            color: #64748b;
+            transition: transform 0.2s ease;
+            width: 12px;
+            text-align: center;
+        }
+        .caret-icon.expanded {
+            transform: rotate(90deg);
+            color: var(--accent-cyan);
+        }
+
+        .folder-icon {
+            font-size: 0.85rem;
+            width: 16px;
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        .tree-folder-children {
+            position: relative;
+        }
+        .tree-folder-children::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 17px;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .tree-search-box {
+            padding: 6px 10px;
+            background: rgba(0, 0, 0, 0.25);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tree-search-box input {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            color: var(--text-main);
+            width: 100%;
+            outline: none;
+            font-family: inherit;
+        }
+        .tree-search-box input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .tree-item {
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            user-select: none;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 1px;
+        }
+        .tree-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+        .tree-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            font-weight: 700;
+        }
+        .tree-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Main Workspace Pane */
+        .hub-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: rgba(9, 13, 22, 0.6);
+        }
+
+        /* Mode Tabs: Editor vs AI Agent vs Workflows */
+        .hub-mode-bar {
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            overflow-x: auto;
+        }
+
+        .mode-nav-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .mode-tab {
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .mode-tab:hover {
+            color: var(--text-main);
+        }
+        .mode-tab.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .file-status-indicator {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-code);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* View Panels */
+        .tab-panel {
+            flex: 1;
+            display: none;
+            overflow: hidden;
+            position: relative;
+        }
+        .tab-panel.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Editor Container */
+        #editor-container {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        /* Antigravity IDE Pair-Programming Workspace */
+        .agent-workspace-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            background: #070b14;
+        }
+
+        .chat-trajectory-header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .agent-avatar-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        .chat-feed-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: #060911;
+        }
+
+        .chat-turn {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 1050px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* 1. What the request was */
+        .turn-user-request {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.75), rgba(30, 27, 75, 0.45));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+        }
+        .user-request-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+        .user-chip {
+            font-weight: 700;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .file-chip {
+            background: rgba(255,255,255,0.06);
+            color: var(--accent-cyan);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-family: var(--font-code);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .time-chip {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+        .user-request-body {
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #f1f5f9;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* 2. What the changes were & diff */
+        .turn-agent-response {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+        }
+        .agent-response-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .agent-chip {
+            font-weight: 700;
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.88rem;
+        }
+        .model-badge {
+            font-size: 0.7rem;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            font-weight: 600;
+        }
+
+        /* Explanation Box: What the changes were */
+        .agent-explanation-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .explanation-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-emerald);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .explanation-body {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        /* Unified Diff View */
+        .agent-diff-card {
+            background: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .diff-header-bar {
+            background: rgba(30, 41, 59, 0.85);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .diff-file-title {
+            font-family: var(--font-code);
+            font-size: 0.82rem;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .diff-stat-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+        .diff-stat-pill.del {
+            background: rgba(244, 63, 94, 0.2);
+            color: #f87171;
+        }
+        .diff-action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-committed {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Diff Table */
+        .diff-table-container {
+            max-height: 480px;
+            overflow: auto;
+            font-family: var(--font-code);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .diff-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .diff-row-ctx {
+            color: #94a3b8;
+        }
+        .diff-row-add {
+            background: rgba(16, 185, 129, 0.12);
+            color: #86efac;
+        }
+        .diff-row-del {
+            background: rgba(244, 63, 94, 0.14);
+            color: #fda4af;
+        }
+        .diff-num {
+            width: 42px;
+            text-align: right;
+            padding: 1px 8px;
+            color: #475569;
+            user-select: none;
+            font-size: 0.72rem;
+            border-right: 1px solid rgba(255,255,255,0.06);
+        }
+        .diff-sign {
+            width: 20px;
+            text-align: center;
+            padding: 1px 4px;
+            user-select: none;
+            font-weight: 700;
+        }
+        .diff-row-add .diff-sign { color: #34d399; }
+        .diff-row-del .diff-sign { color: #f43f5e; }
+        .diff-code {
+            padding: 1px 10px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Top Input Dock (Option A) */
+        .agent-dock-wrapper {
+            background: rgba(15, 23, 42, 0.98);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 1.5rem 14px 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+            flex-shrink: 0;
+            z-index: 20;
+        }
+        .agent-dock-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.78rem;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .dock-autopush-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .dock-autopush-btn:hover {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+        .dock-autopush-btn.active {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #34d399;
+        }
+        .dock-target-select {
+            background: rgba(15, 23, 42, 0.95);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+            font-family: var(--font-code);
+        }
+        .dock-target-select:focus {
+            border-color: var(--accent-cyan);
+        }
+        .context-pill {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--accent-cyan);
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-code);
+            font-size: 0.78rem;
+        }
+        .dock-model-select-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dock-model-select {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            font-family: inherit;
+        }
+        .agent-dock-input-box {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .agent-dock-textarea {
+            flex: 1;
+            background: rgba(10, 15, 30, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: none;
+            outline: none;
+            line-height: 1.45;
+            max-height: 140px;
+            min-height: 48px;
+            transition: border-color 0.2s;
+        }
+        .agent-dock-textarea:focus {
+            border-color: var(--accent-primary);
+        }
+        .btn-dock-send {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .agent-view-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 1.5rem;
+            gap: 1.25rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Diff Viewer */
+        .diff-container {
+            background: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: var(--font-code);
+            font-size: 0.82rem;
+            max-height: 480px;
+            overflow: auto;
+            padding: 10px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        .diff-added {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            padding: 2px 4px;
+            border-left: 3px solid #10b981;
+            display: block;
+        }
+        .diff-removed {
+            background: rgba(244, 63, 94, 0.2);
+            color: #fda4af;
+            padding: 2px 4px;
+            border-left: 3px solid #f43f5e;
+            text-decoration: line-through;
+            display: block;
+        }
+
+        /* Workflows View */
+        .workflow-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Modals & Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 1rem;
+            opacity: 1;
+            transition: opacity 0.2s ease;
+        }
+        .modal-overlay.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 500px;
+            padding: 1.75rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-input {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            margin-top: 6px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+        .modal-input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.25s ease-out;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast-success { border-left: 4px solid var(--accent-emerald); }
+        .toast-error { border-left: 4px solid var(--accent-rose); }
+        .toast-info { border-left: 4px solid var(--accent-cyan); }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="hub-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="btn btn-secondary btn-icon" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle Project Explorer" style="display: none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="index.html" class="hub-brand" title="Back to Trading Dashboard">
+                <div class="hub-brand-logo">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <div class="hub-brand-title">
+                        <span>Antigravity Web Hub</span>
+                        <span class="hub-brand-badge"><i class="fa-solid fa-circle" style="font-size: 6px;"></i> Cloud Ready</span>
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: -2px;">Remote Workspace & AI Agent Portal</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="hub-header-actions">
+            <!-- Codespaces Link -->
+            <a id="btn-open-codespaces" href="https://github.com/codespaces" target="_blank" class="btn btn-secondary" title="Open full cloud VS Code in browser">
+                <i class="fa-solid fa-terminal" style="color: #38bdf8;"></i>
+                <span class="hide-mobile">Codespaces</span>
+            </a>
+
+            <!-- Return to Trade Dashboard -->
+            <a href="index.html" class="btn btn-secondary" title="Back to Live Market Dashboard">
+                <i class="fa-solid fa-chart-line" style="color: #fbbf24;"></i>
+                <span class="hide-mobile">Market</span>
+            </a>
+
+            <!-- Google Login & Cloud Sync Button / User Pill -->
+            <div id="auth-header-slot">
+                <button class="btn btn-primary" onclick="openSettingsModal()" id="btn-header-login" style="background: linear-gradient(135deg, #4285F4, #3367D6); font-weight: 700;">
+                    <i class="fa-brands fa-google"></i>
+                    <span class="hide-mobile">Sign In</span>
+                </button>
+            </div>
+
+            <!-- Settings / Credentials -->
+            <button class="btn btn-secondary btn-icon" onclick="openSettingsModal()" title="Configure GitHub & Gemini Keys">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- App Layout -->
+    <div class="hub-layout">
+        <!-- Sidebar: Project Repos & File Tree -->
+        <aside class="hub-sidebar" id="hub-sidebar">
+            <!-- Repo & Branch Selector -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">
+                    <span><i class="fa-solid fa-folder-tree"></i> Repository</span>
+                    <button class="btn btn-secondary btn-icon" style="padding: 2px 6px; font-size: 0.7rem;" onclick="refreshRepoTree()" title="Refresh file list">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                </div>
+                <select class="repo-select-box" id="repo-select" onchange="onRepoChanged()">
+                    <option value="VenuInturiphoos/commodity-alerts" selected>VenuInturiphoos / commodity-alerts</option>
+                </select>
+
+                <div style="display: flex; gap: 6px; margin-top: 8px;">
+                    <select class="repo-select-box" id="branch-select" style="font-size: 0.8rem; padding: 6px 10px;" onchange="onBranchChanged()">
+                        <option value="main" selected>branch: main</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- File Header & Tree Controls -->
+            <div style="padding: 0.6rem 0.85rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.2);">
+                <span style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-folder-tree" style="margin-right: 4px; color: #60a5fa;"></i> Explorer
+                </span>
+                <div style="display: flex; gap: 4px; align-items: center;">
+                    <button class="btn btn-secondary btn-icon" style="padding: 2px 6px; font-size: 0.7rem;" onclick="toggleAllFolders(true)" title="Expand all folders">
+                        <i class="fa-solid fa-angles-down"></i>
+                    </button>
+                    <button class="btn btn-secondary btn-icon" style="padding: 2px 6px; font-size: 0.7rem;" onclick="toggleAllFolders(false)" title="Collapse all folders">
+                        <i class="fa-solid fa-angles-up"></i>
+                    </button>
+                    <button class="btn btn-secondary btn-icon" style="padding: 2px 6px; font-size: 0.7rem;" onclick="promptNewFile()" title="Create new file">
+                        <i class="fa-solid fa-file-circle-plus" style="color: #10b981;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Filter Box -->
+            <div class="tree-search-box">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--text-dim); font-size: 0.75rem;"></i>
+                <input type="text" id="tree-search-input" placeholder="Filter files..." oninput="filterTree(this.value)">
+            </div>
+
+            <!-- Hierarchical File Tree List -->
+            <div class="file-tree" id="file-tree-list">
+                <div style="padding: 1.5rem; text-align: center; color: var(--text-dim);">
+                    <div class="spinner" style="margin-bottom: 8px;"></div>
+                    <div>Loading repository folder tree...</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="hub-main">
+            <!-- Mode Switcher & File Bar -->
+            <div class="hub-mode-bar">
+                <div class="mode-nav-tabs">
+                    <button class="mode-tab active" id="tab-btn-agent" onclick="switchMode('agent')">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: #818cf8;"></i>
+                        <span>AI Code Agent</span>
+                    </button>
+                    <button class="mode-tab" id="tab-btn-editor" onclick="switchMode('editor')">
+                        <i class="fa-solid fa-code" style="color: #38bdf8;"></i>
+                        <span>Code Editor</span>
+                    </button>
+                    <button class="mode-tab" id="tab-btn-workflows" onclick="switchMode('workflows')">
+                        <i class="fa-solid fa-play" style="color: #10b981;"></i>
+                        <span>Cloud Actions</span>
+                    </button>
+                </div>
+
+                <div class="file-status-indicator" id="current-file-indicator">
+                    <span style="color: var(--text-dim);">Active:</span>
+                    <strong id="active-filename" style="color: #f8fafc;">stock_investment_tracker.py</strong>
+                </div>
+            </div>
+
+            <!-- PANEL 1: AI Code Agent Prompt & Diff (Natural Language updates) -->
+            <div class="tab-panel active" id="panel-agent">
+                <div class="agent-workspace-container">
+                    <!-- Trajectory Header Bar -->
+                    <div class="chat-trajectory-header">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="agent-avatar-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <div>
+                                <h3 style="font-size: 0.95rem; font-weight: 700; color: #f8fafc; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                    Antigravity AI Agent Pair-Programmer
+                                    <span class="hub-brand-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; font-size: 0.65rem;">Active</span>
+                                </h3>
+                                <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 1px;">
+                                    Target: <strong id="agent-target-file" style="color: var(--accent-cyan); font-family: var(--font-code);">stock_investment_tracker.py</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <button class="btn btn-secondary btn-sm" onclick="clearAgentHistory()" title="Clear conversation thread">
+                                <i class="fa-solid fa-rotate-left"></i> <span>Clear Thread</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Antigravity Chat Dock (Option A: Pinned at TOP) -->
+                    <div class="agent-dock-wrapper">
+                        <div class="agent-dock-toolbar">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <div class="context-pill" title="Target File to Modify">
+                                    <i class="fa-solid fa-file-code"></i>
+                                    <span style="color: #94a3b8; font-size: 0.72rem; text-transform: uppercase;">Target:</span>
+                                    <select id="dock-target-file-select" class="dock-target-select" onchange="onTargetFileSelectChange(this.value)">
+                                        <option value="web/hub.html" selected>🌐 Remote Hub (web/hub.html)</option>
+                                        <option value="web/index.html">📊 Main Portal (web/index.html)</option>
+                                        <option value="advisory_tracker.py">⚙️ Strategy Engine (advisory_tracker.py)</option>
+                                        <option value="main.py">🚀 Main Runner (main.py)</option>
+                                        <option value="custom">📁 Current Editor File (<span id="dock-active-file">web/hub.html</span>)</option>
+                                    </select>
+                                </div>
+                                <button type="button" class="dock-autopush-btn active" id="btn-autopush-toggle" onclick="toggleAutoPush()" title="When ON, code diffs are automatically committed & pushed directly to GitHub!">
+                                    <i class="fa-solid fa-bolt" style="color: #fbbf24;"></i>
+                                    <span>Auto-Push: <strong>ON</strong></span>
+                                </button>
+                            </div>
+                            <div class="dock-model-select-wrapper">
+                                <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">MODEL:</span>
+                                <select id="gemini-model-select" class="dock-model-select">
+                                    <option value="gemini-flash-latest" selected>Gemini Flash Latest</option>
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                                    <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                    <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="agent-dock-input-box">
+                            <textarea id="agent-prompt-input" class="agent-dock-textarea" rows="2" placeholder="Ask Antigravity to make changes, fix errors, or add features... (Cmd+Enter to send)" oninput="autoGrowTextarea(this)" onkeydown="handleDockKeydown(event)"></textarea>
+                            <button class="btn btn-primary btn-dock-send" id="btn-run-agent" onclick="runAiAgentUpdate()" title="Run Agent (Cmd+Enter)">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Conversation / Trajectory Feed -->
+                    <div class="chat-feed-scroll" id="agent-chat-feed">
+                        <div class="glass-card" style="text-align: center; max-width: 680px; margin: 2rem auto; padding: 2rem 1.5rem;">
+                            <div style="font-size: 2.2rem; margin-bottom: 0.75rem; color: #a78bfa;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <h3 style="font-size: 1.2rem; font-weight: 700; color: #f8fafc; margin-bottom: 0.5rem;">Antigravity Pair-Programming Workspace</h3>
+                            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem;">
+                                Enter your request in the box above. Antigravity will update the selected application file, explain the changes, and automatically push directly to GitHub.
+                            </p>
+                            <div style="display: flex; justify-content: center; gap: 10px; font-size: 0.8rem; color: #cbd5e1; flex-wrap: wrap;">
+                                <span style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.25); padding: 5px 12px; border-radius: 999px;">
+                                    <i class="fa-solid fa-message" style="color: #60a5fa; margin-right: 4px;"></i> User Request
+                                </span>
+                                <span style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); padding: 5px 12px; border-radius: 999px;">
+                                    <i class="fa-solid fa-list-check" style="color: #34d399; margin-right: 4px;"></i> What Was Changed
+                                </span>
+                                <span style="background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.25); padding: 5px 12px; border-radius: 999px;">
+                                    <i class="fa-solid fa-code-compare" style="color: #f87171; margin-right: 4px;"></i> Line-by-Line Diff
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: Direct Code Editor (Monaco/Ace) -->
+            <div class="tab-panel" id="panel-editor">
+                <div style="background: rgba(15, 23, 42, 0.9); padding: 8px 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">
+                        Editing: <strong id="editor-active-file" style="color: var(--accent-cyan);">stock_investment_tracker.py</strong>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button class="btn btn-danger btn-icon" onclick="deleteCurrentFile()" title="Delete this file from repo">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                        <button class="btn btn-success" id="btn-save-editor" onclick="saveEditorCode()">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Save & Commit</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="editor-container"></div>
+            </div>
+
+            <!-- PANEL 3: Remote Cloud Actions / GitHub Workflows -->
+            <div class="tab-panel" id="panel-workflows">
+                <div class="agent-view-container">
+                    <div class="glass-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <div>
+                                <h3 style="font-size: 1.15rem; font-weight: 700; color: #f8fafc;">
+                                    <i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> Cloud Actions & Schedulers
+                                </h3>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                                    Trigger your Python scripts, market data syncs, and backtests in the cloud from any device.
+                                </p>
+                            </div>
+                            <button class="btn btn-secondary btn-icon" onclick="loadWorkflowRuns()" title="Refresh workflow status">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                        </div>
+
+                        <div id="workflows-list">
+                            <div class="workflow-card">
+                                <div>
+                                    <div style="font-weight: 700; color: #f8fafc;">Daily 6PM Advisory Tracker</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);"><code>daily_6pm_advisory.yml</code> · Audits advisory signals, checks circuits, updates web JSON</div>
+                                </div>
+                                <button class="btn btn-primary" onclick="triggerWorkflow('daily_6pm_advisory.yml')">
+                                    <i class="fa-solid fa-play"></i> Trigger Now
+                                </button>
+                            </div>
+
+                            <div class="workflow-card">
+                                <div>
+                                    <div style="font-weight: 700; color: #f8fafc;">Deploy Frontend to GitHub Pages</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);"><code>pages.yml</code> · Re-builds and publishes static web dashboard</div>
+                                </div>
+                                <button class="btn btn-primary" onclick="triggerWorkflow('pages.yml')">
+                                    <i class="fa-solid fa-play"></i> Trigger Now
+                                </button>
+                            </div>
+
+                            <div class="workflow-card">
+                                <div>
+                                    <div style="font-weight: 700; color: #f8fafc;">Recurring Market Schedule</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);"><code>schedule.yml</code> · Automated intraday quote fetches and alert triggers</div>
+                                </div>
+                                <button class="btn btn-primary" onclick="triggerWorkflow('schedule.yml')">
+                                    <i class="fa-solid fa-play"></i> Trigger Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Workflow Run History -->
+                    <div class="glass-card">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">
+                            Recent Cloud Runs
+                        </h4>
+                        <div id="workflow-runs-list" style="font-size: 0.85rem; color: var(--text-muted);">
+                            Loading run history...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Credentials & Cloud Sync Modal -->
+    <div class="modal-overlay hidden" id="settings-modal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <h3 style="font-size: 1.2rem; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-cloud-arrow-up" style="color: #6366f1;"></i> Cloud Keys & Google Sync
+                </h3>
+                <button class="btn btn-secondary btn-icon" onclick="closeSettingsModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Dynamic Cloud Auth & Keys Sync Area -->
+            <div id="google-auth-container">
+                <div class="google-auth-box" id="google-login-box">
+                    <div style="font-size: 0.82rem; color: #cbd5e1; margin-bottom: 10px; line-height: 1.45;">
+                        <strong style="color: #60a5fa;"><i class="fa-solid fa-cloud-arrow-up"></i> Cloud Account Sync:</strong> Save your GitHub and Gemini API keys to your cloud profile so they synchronize automatically across all your devices.
+                    </div>
+
+                    <!-- Continue with Google -->
+                    <button class="btn-google" type="button" onclick="signInWithGoogle()" id="btn-modal-google">
+                        <svg width="18" height="18" viewBox="0 0 18 18">
+                            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z"/>
+                            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+                            <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.173 0 7.548 0 9s.347 2.827.957 4.039l3.007-2.332z"/>
+                            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/>
+                        </svg>
+                        <span>Continue with Google</span>
+                    </button>
+
+                    <div style="display: flex; align-items: center; gap: 8px; margin: 10px 0; color: #64748b; font-size: 0.72rem; text-align: center;">
+                        <div style="flex:1; height:1px; background:rgba(255,255,255,0.1);"></div>
+                        <span>OR 1-CLICK EMAIL SIGN IN</span>
+                        <div style="flex:1; height:1px; background:rgba(255,255,255,0.1);"></div>
+                    </div>
+
+                    <!-- 1-Click Magic Link / OTP -->
+                    <div style="display: flex; gap: 8px;">
+                        <input type="email" id="auth-email-input" class="modal-input" placeholder="Enter your email (e.g. name@gmail.com)" style="margin-bottom: 0;">
+                        <button class="btn btn-primary" type="button" onclick="sendMagicLink()" id="btn-send-magic" style="white-space: nowrap; padding: 0 14px; font-weight: 700;">
+                            <i class="fa-solid fa-paper-plane"></i> Send Link
+                        </button>
+                    </div>
+                    <!-- 6-Digit OTP Box -->
+                    <div id="otp-verify-section" style="display: none; margin-top: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 10px;">
+                        <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 6px;">
+                            <i class="fa-solid fa-key" style="color: #34d399;"></i> Enter 6-digit code sent to your email:
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="auth-otp-input" class="modal-input" placeholder="123456" maxlength="8" style="margin-bottom: 0; letter-spacing: 3px; text-align: center; font-weight: 700;">
+                            <button class="btn btn-primary" type="button" onclick="verifyOtpCode()" id="btn-verify-otp" style="white-space: nowrap; padding: 0 14px; font-weight: 700; background: #10b981;">
+                                <i class="fa-solid fa-check"></i> Verify
+                            </button>
+                        </div>
+                    </div>
+                    <div id="auth-feedback-msg" style="font-size: 0.74rem; margin-top: 6px; display: none;"></div>
+                </div>
+
+                <div class="google-user-connected-box" id="google-connected-box" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img id="modal-user-avatar" src="" class="user-avatar-large" alt="User Avatar">
+                        <div>
+                            <div id="modal-user-name" style="font-weight: 700; color: #f8fafc; font-size: 0.95rem;">User</div>
+                            <div id="modal-user-email" style="font-size: 0.78rem; color: #94a3b8;">email@gmail.com</div>
+                            <div class="synced-badge" style="margin-top: 4px;">
+                                <i class="fa-solid fa-cloud-check"></i> Google Account Connected
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" type="button" onclick="signOutGoogle()" style="padding: 6px 12px; font-size: 0.78rem;">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1.15rem; margin-top: 0.5rem;">
+                <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase;">
+                        GitHub Personal Access Token
+                    </label>
+                    <input type="password" id="input-gh-token" class="modal-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: -8px; margin-bottom: 12px; line-height: 1.45;">
+                        <span style="color: #cbd5e1; font-weight: 600;">Required to push code commits:</span><br>
+                        &bull; <a href="https://github.com/settings/tokens/new?scopes=repo&description=Antigravity+Hub" target="_blank" style="color: var(--accent-cyan); font-weight: 700; text-decoration: underline;">Generate Classic Token (1-Click 'repo' scope pre-checked) &rarr;</a><br>
+                        &bull; If using <em>Fine-Grained Token</em>: Set repository permission <strong>Contents: Read and write</strong> on <code style="color: var(--accent-cyan);">commodity-alerts</code>.
+                    </div>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase;">
+                        Google Gemini API Key (For Cloud AI Agent)
+                    </label>
+                    <input type="password" id="input-gemini-key" class="modal-input" placeholder="AIzaSyxxxxxxxxxxxxxxxxxxxx">
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: -8px; margin-bottom: 14px;">
+                        Powers the natural language AI Code Agent. <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--accent-cyan);">Get free key from Google AI Studio &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 8px;">
+                <div id="cloud-sync-status-text" style="font-size: 0.78rem; color: #10b981; font-weight: 600;"></div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+                    <button class="btn btn-primary" id="btn-save-keys" onclick="saveCredentials()">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Save & Sync Keys</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Application Script -->
+    <script>
+        // Supabase Client for Google Auth & Cloud Keys Sync
+        const SUPABASE_URL = 'https://cohupetijvykzmeliubg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvaHVwZXRpanZ5a3ptZWxpdWJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxMjg4ODAsImV4cCI6MjEwMjcwNDg4MH0.zA5IwTKp0f-IRQ5dB3a9vXJSD1X2EVzxIDEyzXC27Cw';
+        let supabaseClient = null;
+        if (window.supabase) {
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            } catch(e) {
+                console.warn("Supabase init error:", e);
+            }
+        }
+        let currentUser = null;
+
+        // State
+        let currentRepo = 'VenuInturiphoos/commodity-alerts';
+        let currentBranch = 'main';
+        let currentFile = 'web/hub.html';
+        let currentFileSha = null;
+        let originalFileContent = '';
+        let pendingAiContent = null;
+        let aceEditor = null;
+        // rawTreeData & rootTreeHierarchy declared at top
+
+        // Safe Storage Helper (handles private browsing / blocked storage)
+        const safeStorage = {
+            getItem(key) {
+                try { return localStorage.getItem(key); } catch(e) { return null; }
+            },
+            setItem(key, val) {
+                try { localStorage.setItem(key, val); } catch(e) {}
+            },
+            removeItem(key) {
+                try { localStorage.removeItem(key); } catch(e) {}
+            }
+        };
+
+        // Auto-Push to GitHub state (default: ON)
+        let isAutoPush = safeStorage.getItem('antigravity_autopush') !== 'false';
+
+        function toggleAutoPush(forceVal) {
+            if (typeof forceVal === 'boolean') {
+                isAutoPush = forceVal;
+            } else {
+                isAutoPush = !isAutoPush;
+            }
+            safeStorage.setItem('antigravity_autopush', isAutoPush ? 'true' : 'false');
+            updateAutoPushUI();
+            showToast(isAutoPush ? "⚡ Auto-Push ON: Code updates will deploy directly to GitHub!" : "⏸️ Auto-Push OFF: Manual approval required before pushing.", "info");
+        }
+
+        function updateAutoPushUI() {
+            const btn = document.getElementById('btn-autopush-toggle');
+            if (btn) {
+                if (isAutoPush) {
+                    btn.className = 'dock-autopush-btn active';
+                    btn.innerHTML = `<i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> <span>Auto-Push: <strong>ON</strong></span>`;
+                } else {
+                    btn.className = 'dock-autopush-btn';
+                    btn.innerHTML = `<i class="fa-solid fa-pause" style="color: #94a3b8;"></i> <span>Auto-Push: <strong>OFF</strong></span>`;
+                }
+            }
+        }
+
+        async function onTargetFileSelectChange(val) {
+            let targetPath = val;
+            if (targetPath === 'custom') {
+                targetPath = currentFile;
+            }
+            if (targetPath && targetPath !== currentFile) {
+                await loadFile(targetPath);
+                showToast(`Target switched to ${targetPath}`, "info");
+            }
+        }
+                try { return window.localStorage ? window.localStorage.getItem(key) : null; }
+                catch(e) { return null; }
+            },
+            setItem(key, val) {
+                try { if (window.localStorage) window.localStorage.setItem(key, val); }
+                catch(e) {}
+            },
+            removeItem(key) {
+                try { if (window.localStorage) window.localStorage.removeItem(key); }
+                catch(e) {}
+            }
+        };
+
+        // Credentials
+        let githubToken = safeStorage.getItem('antigravity_gh_token') || '';
+        let geminiKey = safeStorage.getItem('antigravity_gemini_key') || '';
+        let availableGeminiModels = [];
+        let agentHistory = [];
+        try {
+            const rawHist = safeStorage.getItem('antigravity_agent_history');
+            if (rawHist) agentHistory = JSON.parse(rawHist);
+        } catch(e) {
+            agentHistory = [];
+        }
+
+        // Embedded Fallback Repository Tree (renders instantaneously in 0ms without waiting for network)
+        const FALLBACK_REPO_TREE = [{"path":".agents/skills/trader-alerts/SKILL.md","type":"blob"},{"path":".agents/skills/trader-alerts/alerts.example.json","type":"blob"},{"path":".agents/skills/trader-alerts/alerts.py","type":"blob"},{"path":".agents/skills/trader-analyst/SKILL.md","type":"blob"},{"path":".agents/skills/trader-analyst/facts.py","type":"blob"},{"path":".agents/skills/trader-analyst/metrics.example.json","type":"blob"},{"path":".agents/skills/trader-broker/SKILL.md","type":"blob"},{"path":".agents/skills/trader-broker/claude_desktop_config.example.json","type":"blob"},{"path":".agents/skills/trader-broker/ticket.py","type":"blob"},{"path":".agents/skills/trader-budget/SKILL.md","type":"blob"},{"path":".agents/skills/trader-budget/config.example.json","type":"blob"},{"path":".agents/skills/trader-budget/size.py","type":"blob"},{"path":".agents/skills/trader-budget/targets.example.json","type":"blob"},{"path":".agents/skills/trader-entry/SKILL.md","type":"blob"},{"path":".agents/skills/trader-entry/entry.py","type":"blob"},{"path":".agents/skills/trader-exit/SKILL.md","type":"blob"},{"path":".agents/skills/trader-exit/exit.py","type":"blob"},{"path":".agents/skills/trader-news/SKILL.md","type":"blob"},{"path":".agents/skills/trader-news/news.py","type":"blob"},{"path":".agents/skills/trader-pelosi/SKILL.md","type":"blob"},{"path":".agents/skills/trader-pelosi/ptr.py","type":"blob"},{"path":".agents/skills/trader-risk/SKILL.md","type":"blob"},{"path":".agents/skills/trader-risk/check.py","type":"blob"},{"path":".agents/skills/trader-scanner/SKILL.md","type":"blob"},{"path":".agents/skills/trader-scanner/scan.py","type":"blob"},{"path":".agents/skills/trader-timemachine/SKILL.md","type":"blob"},{"path":".agents/skills/trader-timemachine/timemachine.py","type":"blob"},{"path":".github/workflows/daily_6pm_advisory.yml","type":"blob"},{"path":".github/workflows/pages.yml","type":"blob"},{"path":".github/workflows/schedule.yml","type":"blob"},{"path":".gitignore","type":"blob"},{"path":".python-version","type":"blob"},{"path":"README.md","type":"blob"},{"path":"advisory_tracker.py","type":"blob"},{"path":"alerter.py","type":"blob"},{"path":"check_prices.py","type":"blob"},{"path":"check_supabase.py","type":"blob"},{"path":"check_supabase_time.py","type":"blob"},{"path":"cli/__init__.py","type":"blob"},{"path":"cli/display.py","type":"blob"},{"path":"cli/main.py","type":"blob"},{"path":"cli/models.py","type":"blob"},{"path":"cli/prefs.py","type":"blob"},{"path":"cli/prompts.py","type":"blob"},{"path":"cli/run.py","type":"blob"},{"path":"cli/selections.py","type":"blob"},{"path":"cli/static/welcome.txt","type":"blob"},{"path":"cli/stats_handler.py","type":"blob"},{"path":"cli/updates.py","type":"blob"},{"path":"config.json","type":"blob"},{"path":"daily_6pm_advisory.py","type":"blob"},{"path":"delete_supabase.py","type":"blob"},{"path":"force_push_commodities.py","type":"blob"},{"path":"get_lot_sizes.py","type":"blob"},{"path":"get_supabase.py","type":"blob"},{"path":"groww.html","type":"blob"},{"path":"job.log","type":"blob"},{"path":"list_subs.py","type":"blob"},{"path":"main.py","type":"blob"},{"path":"manage_subscribers.py","type":"blob"},{"path":"mc_gold.html","type":"blob"},{"path":"migrate_transactions.py","type":"blob"},{"path":"netlify.toml","type":"blob"},{"path":"nifty_scanner.py","type":"blob"},{"path":"output.log","type":"blob"},{"path":"patch_price_checker.py","type":"blob"},{"path":"portfolio","type":"blob"},{"path":"price_checker.py","type":"blob"},{"path":"requirements.txt","type":"blob"},{"path":"runtime.txt","type":"blob"},{"path":"scratch/test_dhan.py","type":"blob"},{"path":"scratch_dhan.py","type":"blob"},{"path":"stock_investment_tracker.py","type":"blob"},{"path":"swagger.json","type":"blob"},{"path":"telegram_bot.py","type":"blob"},{"path":"test_checker.py","type":"blob"},{"path":"test_crude.py","type":"blob"},{"path":"test_crude_dhan.py","type":"blob"},{"path":"test_db.py","type":"blob"},{"path":"test_derivs.py","type":"blob"},{"path":"test_dhan.py","type":"blob"},{"path":"test_dhan_mcx.py","type":"blob"},{"path":"test_dhanhq_init.py","type":"blob"},{"path":"test_push_comms.py","type":"blob"},{"path":"test_subs.py","type":"blob"},{"path":"test_supabase.py","type":"blob"},{"path":"test_tv.py","type":"blob"},{"path":"test_yf.py","type":"blob"},{"path":"test_yf_fundamentals.py","type":"blob"},{"path":"test_yf_futures.py","type":"blob"},{"path":"test_yf_inr.py","type":"blob"},{"path":"trader_engine_bridge.py","type":"blob"},{"path":"tradingagents/__init__.py","type":"blob"},{"path":"tradingagents/agents/__init__.py","type":"blob"},{"path":"tradingagents/agents/analysts/__init__.py","type":"blob"},{"path":"tradingagents/agents/analysts/fundamentals_analyst.py","type":"blob"},{"path":"tradingagents/agents/analysts/market_analyst.py","type":"blob"},{"path":"tradingagents/agents/analysts/news_analyst.py","type":"blob"},{"path":"tradingagents/agents/analysts/sentiment_analyst.py","type":"blob"},{"path":"tradingagents/agents/analysts/turn.py","type":"blob"},{"path":"tradingagents/agents/context.py","type":"blob"},{"path":"tradingagents/agents/managers/__init__.py","type":"blob"},{"path":"tradingagents/agents/managers/portfolio_manager.py","type":"blob"},{"path":"tradingagents/agents/managers/research_manager.py","type":"blob"},{"path":"tradingagents/agents/post_screen.py","type":"blob"},{"path":"tradingagents/agents/rating.py","type":"blob"},{"path":"tradingagents/agents/researchers/__init__.py","type":"blob"},{"path":"tradingagents/agents/researchers/bear_researcher.py","type":"blob"},{"path":"tradingagents/agents/researchers/bull_researcher.py","type":"blob"},{"path":"tradingagents/agents/risk_mgmt/__init__.py","type":"blob"},{"path":"tradingagents/agents/risk_mgmt/aggressive_debator.py","type":"blob"},{"path":"tradingagents/agents/risk_mgmt/conservative_debator.py","type":"blob"},{"path":"tradingagents/agents/risk_mgmt/neutral_debator.py","type":"blob"},{"path":"tradingagents/agents/schemas.py","type":"blob"},{"path":"tradingagents/agents/state.py","type":"blob"},{"path":"tradingagents/agents/structured.py","type":"blob"},{"path":"tradingagents/agents/tools.py","type":"blob"},{"path":"tradingagents/agents/trader/__init__.py","type":"blob"},{"path":"tradingagents/agents/trader/trader.py","type":"blob"},{"path":"tradingagents/assets/tauric-logo.svg","type":"blob"},{"path":"tradingagents/backtest.py","type":"blob"},{"path":"tradingagents/dataflows/__init__.py","type":"blob"},{"path":"tradingagents/dataflows/config.py","type":"blob"},{"path":"tradingagents/dataflows/date_window.py","type":"blob"},{"path":"tradingagents/dataflows/errors.py","type":"blob"},{"path":"tradingagents/dataflows/files.py","type":"blob"},{"path":"tradingagents/dataflows/net.py","type":"blob"},{"path":"tradingagents/dataflows/router.py","type":"blob"},{"path":"tradingagents/dataflows/symbols.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/__init__.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/alpha_vantage/__init__.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/alpha_vantage/common.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/alpha_vantage/fundamentals.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/alpha_vantage/indicator.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/alpha_vantage/news.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/alpha_vantage/stock.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/fred.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/polymarket.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/reddit.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/sec_edgar.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/stocktwits.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/__init__.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/common.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/fundamentals.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/market.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/news.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/ohlcv.py","type":"blob"},{"path":"tradingagents/dataflows/vendors/yahoo/snapshot.py","type":"blob"},{"path":"tradingagents/default_config.py","type":"blob"},{"path":"tradingagents/graph/__init__.py","type":"blob"},{"path":"tradingagents/graph/analyst_execution.py","type":"blob"},{"path":"tradingagents/graph/checkpointer.py","type":"blob"},{"path":"tradingagents/graph/conditional_logic.py","type":"blob"},{"path":"tradingagents/graph/propagation.py","type":"blob"},{"path":"tradingagents/graph/setup.py","type":"blob"},{"path":"tradingagents/graph/trading_graph.py","type":"blob"},{"path":"tradingagents/llm_clients/__init__.py","type":"blob"},{"path":"tradingagents/llm_clients/anthropic_client.py","type":"blob"},{"path":"tradingagents/llm_clients/api_key_env.py","type":"blob"},{"path":"tradingagents/llm_clients/azure_client.py","type":"blob"},{"path":"tradingagents/llm_clients/base_client.py","type":"blob"},{"path":"tradingagents/llm_clients/bedrock_client.py","type":"blob"},{"path":"tradingagents/llm_clients/capabilities.py","type":"blob"},{"path":"tradingagents/llm_clients/chatgpt_auth.py","type":"blob"},{"path":"tradingagents/llm_clients/factory.py","type":"blob"},{"path":"tradingagents/llm_clients/google_client.py","type":"blob"},{"path":"tradingagents/llm_clients/model_catalog.py","type":"blob"},{"path":"tradingagents/llm_clients/openai_client.py","type":"blob"},{"path":"tradingagents/llm_clients/validators.py","type":"blob"},{"path":"tradingagents/memory/__init__.py","type":"blob"},{"path":"tradingagents/memory/log.py","type":"blob"},{"path":"tradingagents/memory/reflection.py","type":"blob"},{"path":"tradingagents/memory/settlement.py","type":"blob"},{"path":"tradingagents/portfolio.py","type":"blob"},{"path":"tradingagents/report_html.py","type":"blob"},{"path":"tradingagents/reporting.py","type":"blob"},{"path":"tradingagents_bridge.py","type":"blob"},{"path":"web/advisory_trades_history_archive.json","type":"blob"},{"path":"web/advisory_trades_tracker.json","type":"blob"},{"path":"web/alerts_state.json","type":"blob"},{"path":"web/circuits_data.json","type":"blob"},{"path":"web/circuits_history_30d.json","type":"blob"},{"path":"web/circuits_history_60d.json","type":"blob"},{"path":"web/hub.html","type":"blob"},{"path":"web/index.html","type":"blob"},{"path":"web/intrinsic_cache.json","type":"blob"},{"path":"web/main_app.js","type":"blob"},{"path":"web/mcx_daily_history.json","type":"blob"},{"path":"web/near_alerts.json","type":"blob"},{"path":"web/nifty_crossover_oversold.json","type":"blob"},{"path":"web/selenium_test.py","type":"blob"},{"path":"web/stock_investments_tracker.json","type":"blob"},{"path":"web/styles.css","type":"blob"},{"path":"web/supabase.js","type":"blob"},{"path":"web/test.js","type":"blob"},{"path":"web/test2.js","type":"blob"},{"path":"web/unsubscribe.html","type":"blob"}];
+
+// initHub definition relocated to bottom of script
+
+        // ==========================================
+        // GOOGLE AUTH & CLOUD KEY SYNCHRONIZATION
+        // ==========================================
+        async function initAuth() {
+            if (!supabaseClient) return;
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                await handleSession(session);
+
+                supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    await handleSession(session);
+                });
+            } catch(e) {
+                console.warn("Auth init error:", e);
+            }
+        }
+
+        async function handleSession(session) {
+            if (session && session.user) {
+                currentUser = session.user;
+                updateAuthUI(currentUser);
+                await hydrateKeysFromCloud(currentUser);
+            } else {
+                currentUser = null;
+                updateAuthUI(null);
+            }
+        }
+
+        function updateAuthUI(user) {
+            const authSlot = document.getElementById('auth-header-slot');
+            const loginBox = document.getElementById('google-login-box');
+            const connectedBox = document.getElementById('google-connected-box');
+            const statusText = document.getElementById('cloud-sync-status-text');
+            const saveBtn = document.getElementById('btn-save-keys');
+
+            if (user) {
+                const avatar = user.user_metadata?.avatar_url || 'https://www.gravatar.com/avatar/?d=mp';
+                const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+                const email = user.email || '';
+
+                if (authSlot) {
+                    authSlot.innerHTML = `
+                        <div class="user-pill" onclick="openSettingsModal()" title="Logged in with Google (${email}) - Click to manage API keys">
+                            <img src="${avatar}" class="user-avatar" alt="Avatar">
+                            <span class="hide-mobile" style="font-size:0.8rem; font-weight:600; color:#f8fafc;">${name.split(' ')[0]}</span>
+                            <span class="synced-badge"><i class="fa-solid fa-cloud-check"></i> Synced</span>
+                        </div>
+                    `;
+                }
+
+                if (loginBox) loginBox.style.display = 'none';
+                if (connectedBox) connectedBox.style.display = 'flex';
+                
+                const avatarImg = document.getElementById('modal-user-avatar');
+                if (avatarImg) avatarImg.src = avatar;
+                const nameEl = document.getElementById('modal-user-name');
+                if (nameEl) nameEl.textContent = name;
+                const emailEl = document.getElementById('modal-user-email');
+                if (emailEl) emailEl.textContent = email;
+
+                if (statusText) statusText.innerHTML = `<i class="fa-solid fa-cloud-check"></i> Synced to ${email}`;
+                if (saveBtn) saveBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>Save & Sync Keys</span>`;
+            } else {
+                if (authSlot) {
+                    authSlot.innerHTML = `
+                        <button class="btn btn-primary" onclick="openSettingsModal()" id="btn-header-login" style="background: linear-gradient(135deg, #4285F4, #3367D6); font-weight: 700;">
+                            <i class="fa-brands fa-google"></i>
+                            <span class="hide-mobile">Sign In</span>
+                        </button>
+                    `;
+                }
+
+                if (loginBox) loginBox.style.display = 'block';
+                if (connectedBox) connectedBox.style.display = 'none';
+                if (statusText) statusText.textContent = '';
+                if (saveBtn) saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> <span>Save Keys</span>`;
+            }
+        }
+
+        async function signInWithGoogle() {
+            if (!supabaseClient) return alert("Supabase auth is not available");
+            const btn = document.getElementById('btn-modal-google');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Connecting to Google...`;
+            try {
+                const cleanUrl = window.location.origin + window.location.pathname;
+                const { data, error } = await supabaseClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: cleanUrl
+                    }
+                });
+                if (error) {
+                    if (error.message && error.message.includes("Unsupported provider")) {
+                        throw new Error("Google OAuth provider is not enabled in Supabase yet. Please use the 'Send Link' email option below to log in instantly!");
+                    }
+                    throw error;
+                }
+            } catch(e) {
+                showToast(e.message, "error");
+                const feedback = document.getElementById('auth-feedback-msg');
+                if (feedback) {
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#fb7185';
+                    feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${e.message}`;
+                }
+            } finally {
+                if (btn) btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.173 0 7.548 0 9s.347 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg> <span>Continue with Google</span>`;
+            }
+        }
+
+        async function sendMagicLink() {
+            if (!supabaseClient) return alert("Supabase auth is not available");
+            const emailInput = document.getElementById('auth-email-input');
+            const email = emailInput?.value.trim();
+            if (!email) return alert("Please enter your email address.");
+
+            const btn = document.getElementById('btn-send-magic');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            }
+
+            try {
+                const cleanUrl = window.location.origin + window.location.pathname;
+                const { error } = await supabaseClient.auth.signInWithOtp({
+                    email,
+                    options: { emailRedirectTo: cleanUrl }
+                });
+                if (error) throw error;
+                showToast(`Login link & 6-digit OTP sent to ${email}!`, "success");
+                const otpSection = document.getElementById('otp-verify-section');
+                if (otpSection) otpSection.style.display = 'block';
+                const feedback = document.getElementById('auth-feedback-msg');
+                if (feedback) {
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#34d399';
+                    feedback.innerHTML = `<i class="fa-solid fa-envelope-circle-check"></i> Sent to <strong>${escapeHtml(email)}</strong>! Click the email link or enter the 6-digit OTP code above.`;
+                }
+            } catch(e) {
+                showToast(`Login error: ${e.message}`, "error");
+                const feedback = document.getElementById('auth-feedback-msg');
+                if (feedback) {
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#fb7185';
+                    feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${e.message}`;
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Send Link`;
+                }
+            }
+        }
+
+        async function verifyOtpCode() {
+            if (!supabaseClient) return alert("Supabase auth is not available");
+            const email = document.getElementById('auth-email-input')?.value.trim();
+            const token = document.getElementById('auth-otp-input')?.value.trim();
+            if (!email || !token) return alert("Please enter both your email address and 6-digit code.");
+
+            const btn = document.getElementById('btn-verify-otp');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            }
+
+            try {
+                const { data, error } = await supabaseClient.auth.verifyOtp({
+                    email,
+                    token,
+                    type: 'email'
+                });
+                if (error) throw error;
+
+                showToast("Signed in successfully!", "success");
+                if (data.session) {
+                    await handleSession(data.session);
+                }
+                const feedback = document.getElementById('auth-feedback-msg');
+                if (feedback) {
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#34d399';
+                    feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified! You are now signed in as ${escapeHtml(email)}.`;
+                }
+            } catch(err) {
+                showToast(`Verification failed: ${err.message}`, "error");
+                const feedback = document.getElementById('auth-feedback-msg');
+                if (feedback) {
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#fb7185';
+                    feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${err.message}`;
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> Verify`;
+                }
+            }
+        }
+
+        async function signOutGoogle() {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.auth.signOut();
+                currentUser = null;
+                updateAuthUI(null);
+                showToast("Signed out from Google account.", "info");
+            } catch(e) {
+                showToast(e.message, "error");
+            }
+        }
+
+        async function hydrateKeysFromCloud(user) {
+            if (!user) return;
+            let cloudGh = user.user_metadata?.github_token || '';
+            let cloudGemini = user.user_metadata?.gemini_api_key || '';
+
+            // Also check profiles table
+            if ((!cloudGh || !cloudGemini) && supabaseClient) {
+                try {
+                    const { data: profile } = await supabaseClient
+                        .from('profiles')
+                        .select('github_token, gemini_api_key')
+                        .eq('id', user.id)
+                        .single();
+                    if (profile) {
+                        if (profile.github_token && !cloudGh) cloudGh = profile.github_token;
+                        if (profile.gemini_api_key && !cloudGemini) cloudGemini = profile.gemini_api_key;
+                    }
+                } catch(e) {}
+            }
+
+            let loadedNewKeys = false;
+            if (cloudGh && cloudGh !== githubToken) {
+                githubToken = cloudGh;
+                safeStorage.setItem('antigravity_gh_token', cloudGh);
+                const el = document.getElementById('input-gh-token');
+                if (el) el.value = cloudGh;
+                loadedNewKeys = true;
+            }
+            if (cloudGemini && cloudGemini !== geminiKey) {
+                geminiKey = cloudGemini;
+                safeStorage.setItem('antigravity_gemini_key', cloudGemini);
+                const el = document.getElementById('input-gemini-key');
+                if (el) el.value = cloudGemini;
+                loadedNewKeys = true;
+                loadAvailableGeminiModels();
+            }
+
+            if (loadedNewKeys) {
+                showToast(`API keys synchronized from your Google account!`, "success");
+                fetchRepoTree();
+            }
+        }
+
+        function checkMobileScreen() {
+            const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            if (window.innerWidth <= 900) {
+                if (toggleBtn) toggleBtn.style.display = 'inline-flex';
+            } else {
+                if (toggleBtn) toggleBtn.style.display = 'none';
+                const sidebar = document.getElementById('hub-sidebar');
+                if (sidebar) sidebar.classList.remove('open');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('hub-sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function updateCodespacesLink() {
+            const link = document.getElementById('btn-open-codespaces');
+            if (link) {
+                link.href = `https://github.com/codespaces/new?repo=${currentRepo}&ref=${currentBranch}`;
+            }
+        }
+
+        // ==========================================
+        // ACE EDITOR INITIALIZATION
+        // ==========================================
+        function initAceEditor() {
+            try {
+                if (typeof ace === 'undefined') {
+                    console.warn("Ace editor script not loaded or blocked.");
+                    return;
+                }
+                const container = document.getElementById("editor-container");
+                if (!container) return;
+                aceEditor = ace.edit("editor-container");
+                aceEditor.setTheme("ace/theme/one_dark");
+                aceEditor.session.setMode("ace/mode/python");
+                aceEditor.setOptions({
+                    fontSize: "13.5px",
+                    fontFamily: "JetBrains Mono, monospace",
+                    showPrintMargin: false,
+                    tabSize: 4,
+                    useSoftTabs: true,
+                    wrap: true,
+                    enableBasicAutocompletion: true,
+                    enableLiveAutocompletion: true
+                });
+            } catch(e) {
+                console.warn("Ace editor initialization error:", e);
+            }
+        }
+
+        function setEditorMode(filename) {
+            if (!aceEditor || typeof ace === 'undefined') return;
+            try {
+                const ext = filename.split('.').pop().toLowerCase();
+                let mode = 'ace/mode/text';
+                if (ext === 'py') mode = 'ace/mode/python';
+                else if (ext === 'js') mode = 'ace/mode/javascript';
+                else if (ext === 'html') mode = 'ace/mode/html';
+                else if (ext === 'css') mode = 'ace/mode/css';
+                else if (ext === 'json') mode = 'ace/mode/json';
+                else if (ext === 'md') mode = 'ace/mode/markdown';
+                else if (ext === 'yml' || ext === 'yaml') mode = 'ace/mode/yaml';
+                aceEditor.session.setMode(mode);
+            } catch(e) {
+                console.warn("Set editor mode error:", e);
+            }
+        }
+
+        // ==========================================
+        // GITHUB API INTERACTIONS
+        // ==========================================
+        async function fetchRepoTree() {
+            const listEl = document.getElementById('file-tree-list');
+            // Only show spinner if tree is completely empty
+            if (!rawTreeData || rawTreeData.length === 0) {
+                listEl.innerHTML = `
+                    <div style="padding: 1.5rem; text-align: center; color: var(--text-dim);">
+                        <div class="spinner" style="margin-bottom: 8px;"></div>
+                        <div>Loading files from ${currentRepo}...</div>
+                    </div>
+                `;
+            }
+
+            try {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+
+                // 1. Get branch commit SHA
+                const branchRes = await fetch(`https://api.github.com/repos/${currentRepo}/branches/${currentBranch}`, { headers });
+                if (!branchRes.ok) throw new Error(`GitHub Branch Error: ${branchRes.statusText}`);
+                const branchData = await branchRes.json();
+                const treeSha = branchData.commit.commit.tree.sha;
+
+                // 2. Get tree recursive
+                const treeRes = await fetch(`https://api.github.com/repos/${currentRepo}/git/trees/${treeSha}?recursive=1`, { headers });
+                if (!treeRes.ok) throw new Error(`GitHub Tree Error: ${treeRes.statusText}`);
+                const treeData = await treeRes.json();
+
+                renderFileTree(treeData.tree);
+            } catch (err) {
+                console.warn("fetchRepoTree notice (keeping cached tree):", err);
+                // If tree was already rendered by FALLBACK_REPO_TREE, keep it!
+                if (!rawTreeData || rawTreeData.length === 0) {
+                    if (typeof FALLBACK_REPO_TREE !== 'undefined' && FALLBACK_REPO_TREE.length > 0) {
+                        renderFileTree(FALLBACK_REPO_TREE);
+                    } else {
+                        const isRateLimit = err.message && (err.message.includes('rate limit') || err.message.includes('403'));
+                        listEl.innerHTML = `
+                            <div style="padding: 1.5rem; text-align: center; color: #fb7185;">
+                                <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                                <div style="font-size: 0.85rem; font-weight: 700;">Failed to load files</div>
+                                <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; line-height: 1.4;">
+                                    ${isRateLimit ? 'GitHub API rate limit reached for anonymous access. Add your GitHub token in settings.' : escapeHtml(err.message)}
+                                </div>
+                                <div style="display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap;">
+                                    <button class="btn btn-primary" style="padding: 5px 12px; font-size: 0.75rem;" onclick="openSettingsModal()">
+                                        <i class="fa-solid fa-key"></i> Add GitHub Token
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        }
+
+        let rawTreeData = [];
+        let rootTreeHierarchy = null;
+
+        function buildTreeHierarchy(treeItems) {
+            const root = { name: '', path: '', isDir: true, children: {} };
+            for (const item of treeItems) {
+                if (item.type !== 'blob') continue;
+                const parts = item.path.split('/');
+                let current = root;
+                for (let i = 0; i < parts.length; i++) {
+                    const part = parts[i];
+                    const isLast = (i === parts.length - 1);
+                    if (isLast) {
+                        current.children[part] = {
+                            name: part,
+                            path: item.path,
+                            isDir: false,
+                            sha: item.sha
+                        };
+                    } else {
+                        if (!current.children[part]) {
+                            const subPath = parts.slice(0, i + 1).join('/');
+                            current.children[part] = {
+                                name: part,
+                                path: subPath,
+                                isDir: true,
+                                children: {}
+                            };
+                        }
+                        current = current.children[part];
+                    }
+                }
+            }
+            return root;
+        }
+
+        function renderFileTree(tree) {
+            rawTreeData = tree;
+            rootTreeHierarchy = buildTreeHierarchy(tree);
+            renderHierarchicalTree();
+        }
+
+        function renderHierarchicalTree(filterQuery = '') {
+            const listEl = document.getElementById('file-tree-list');
+            listEl.innerHTML = '';
+            if (!rootTreeHierarchy) return;
+
+            const q = (filterQuery || '').trim().toLowerCase();
+            if (q) {
+                // Flat filter view when searching
+                const matchingFiles = rawTreeData.filter(i => i.type === 'blob' && (i.path.toLowerCase().includes(q)));
+                if (matchingFiles.length === 0) {
+                    listEl.innerHTML = `<div style="padding: 1.5rem 1rem; text-align: center; color: var(--text-dim); font-size: 0.8rem;">No files matching "${filterQuery}"</div>`;
+                    return;
+                }
+                matchingFiles.forEach(file => {
+                    renderFileItem(file.path, file.path.split('/').pop(), listEl, 0, file.path);
+                });
+                return;
+            }
+
+            renderNode(rootTreeHierarchy, listEl, 0);
+        }
+
+        function renderNode(node, container, depth) {
+            const keys = Object.keys(node.children).sort((a, b) => {
+                const itemA = node.children[a];
+                const itemB = node.children[b];
+                if (itemA.isDir && !itemB.isDir) return -1;
+                if (!itemA.isDir && itemB.isDir) return 1;
+                return a.localeCompare(b);
+            });
+
+            for (const key of keys) {
+                const child = node.children[key];
+                if (child.isDir) {
+                    const folderDiv = document.createElement('div');
+                    folderDiv.className = 'tree-folder';
+
+                    const headerDiv = document.createElement('div');
+                    headerDiv.className = 'tree-folder-header';
+                    headerDiv.style.paddingLeft = `${depth * 14 + 8}px`;
+
+                    // Auto-expand folder if current active file is inside this folder
+                    const isAutoExpanded = currentFile && (currentFile.startsWith(child.path + '/') || (depth === 0 && (child.name === 'web' || child.name === 'scripts')));
+
+                    headerDiv.innerHTML = `
+                        <i class="fa-solid fa-chevron-right caret-icon ${isAutoExpanded ? 'expanded' : ''}"></i>
+                        <i class="fa-solid ${isAutoExpanded ? 'fa-folder-open' : 'fa-folder'} folder-icon"></i>
+                        <span style="overflow: hidden; text-overflow: ellipsis;">${child.name}</span>
+                    `;
+
+                    const subContainer = document.createElement('div');
+                    subContainer.className = 'tree-folder-children';
+                    subContainer.style.display = isAutoExpanded ? 'block' : 'none';
+
+                    headerDiv.onclick = (e) => {
+                        e.stopPropagation();
+                        const isExpanded = subContainer.style.display === 'block';
+                        subContainer.style.display = isExpanded ? 'none' : 'block';
+                        const caret = headerDiv.querySelector('.caret-icon');
+                        const folderIcon = headerDiv.querySelector('.folder-icon');
+                        if (isExpanded) {
+                            caret.classList.remove('expanded');
+                            folderIcon.className = 'fa-solid fa-folder folder-icon';
+                        } else {
+                            caret.classList.add('expanded');
+                            folderIcon.className = 'fa-solid fa-folder-open folder-icon';
+                        }
+                    };
+
+                    folderDiv.appendChild(headerDiv);
+                    renderNode(child, subContainer, depth + 1);
+                    folderDiv.appendChild(subContainer);
+                    container.appendChild(folderDiv);
+                } else {
+                    renderFileItem(child.path, child.name, container, depth, child.path);
+                }
+            }
+        }
+
+        function renderFileItem(fullPath, displayName, container, depth, tooltip) {
+            const div = document.createElement('div');
+            div.className = `tree-item ${fullPath === currentFile ? 'active' : ''}`;
+            div.setAttribute('data-path', fullPath);
+            div.style.paddingLeft = `${depth * 14 + 24}px`;
+
+            const ext = displayName.split('.').pop().toLowerCase();
+            let icon = 'fa-file-code';
+            let iconColor = '#94a3b8';
+            if (ext === 'py') { icon = 'fa-brands fa-python'; iconColor = '#38bdf8'; }
+            else if (ext === 'js') { icon = 'fa-brands fa-js'; iconColor = '#facc15'; }
+            else if (ext === 'html') { icon = 'fa-brands fa-html5'; iconColor = '#f97316'; }
+            else if (ext === 'css') { icon = 'fa-brands fa-css3-alt'; iconColor = '#38bdf8'; }
+            else if (ext === 'json') { icon = 'fa-solid fa-brackets-curly'; iconColor = '#a78bfa'; }
+            else if (ext === 'md') { icon = 'fa-solid fa-file-lines'; iconColor = '#34d399'; }
+            else if (ext === 'yml' || ext === 'yaml') { icon = 'fa-solid fa-gear'; iconColor = '#fbbf24'; }
+            else if (ext === 'txt') { icon = 'fa-solid fa-file-lines'; iconColor = '#94a3b8'; }
+
+            div.innerHTML = `<i class="${icon}" style="color: ${iconColor}; font-size: 0.85rem;"></i> <span title="${tooltip}">${displayName}</span>`;
+            div.onclick = (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+                div.classList.add('active');
+                loadFile(fullPath);
+                if (window.innerWidth <= 900) toggleSidebar();
+            };
+            container.appendChild(div);
+        }
+
+        function toggleAllFolders(expand) {
+            document.querySelectorAll('.tree-folder-children').forEach(el => {
+                el.style.display = expand ? 'block' : 'none';
+            });
+            document.querySelectorAll('.tree-folder-header').forEach(header => {
+                const caret = header.querySelector('.caret-icon');
+                const folderIcon = header.querySelector('.folder-icon');
+                if (caret) {
+                    if (expand) caret.classList.add('expanded');
+                    else caret.classList.remove('expanded');
+                }
+                if (folderIcon) {
+                    folderIcon.className = expand ? 'fa-solid fa-folder-open folder-icon' : 'fa-solid fa-folder folder-icon';
+                }
+            });
+        }
+
+        function filterTree(query) {
+            renderHierarchicalTree(query);
+        }
+
+        async function loadFile(path) {
+            currentFile = path;
+            const el1 = document.getElementById('active-filename');
+            if (el1) el1.textContent = path;
+            const el2 = document.getElementById('editor-active-file');
+            if (el2) el2.textContent = path;
+            const el3 = document.getElementById('agent-target-file');
+            if (el3) el3.textContent = path;
+            const el4 = document.getElementById('dock-active-file');
+            if (el4) el4.textContent = path;
+            const targetSelect = document.getElementById('dock-target-file-select');
+            if (targetSelect) {
+                let matched = false;
+                for (let opt of targetSelect.options) {
+                    if (opt.value === path) {
+                        targetSelect.value = path;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    targetSelect.value = 'custom';
+                }
+            }
+            setEditorMode(path);
+
+            try {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+
+                let content = '';
+                try {
+                    const res = await fetch(`https://api.github.com/repos/${currentRepo}/contents/${path}?ref=${currentBranch}`, { headers });
+                    if (res.ok) {
+                        const data = await res.json();
+                        currentFileSha = data.sha;
+                        content = decodeURIComponent(escape(atob(data.content.replace(/\s/g, ''))));
+                    } else {
+                        throw new Error(`GitHub API HTTP ${res.status}`);
+                    }
+                } catch(apiErr) {
+                    console.warn(`GitHub API contents failed for ${path}, trying raw CDN:`, apiErr);
+                    const rawRes = await fetch(`https://raw.githubusercontent.com/${currentRepo}/${currentBranch}/${path}`);
+                    if (!rawRes.ok) throw new Error(`Could not load ${path} (status ${rawRes.status})`);
+                    content = await rawRes.text();
+                }
+
+                originalFileContent = content;
+                if (aceEditor) aceEditor.setValue(originalFileContent, -1);
+                showToast(`Loaded ${path}`, "info");
+            } catch (err) {
+                console.error("loadFile error:", err);
+                showToast(`Error reading ${path}: ${err.message}`, "error");
+            }
+        }
+
+        // ==========================================
+        // SAVE & COMMIT TO GITHUB
+        // ==========================================
+        async function saveEditorCode() {
+            const newContent = aceEditor.getValue();
+            const commitMsg = prompt(`Commit message for ${currentFile}:`, `Update ${currentFile} via Antigravity Web Hub`);
+            if (!commitMsg) return;
+
+            const saveBtn = document.getElementById('btn-save-editor');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = `<div class="spinner"></div> Committing...`;
+
+            try {
+                await commitToGitHub(currentFile, newContent, commitMsg, currentFileSha);
+                originalFileContent = newContent;
+                showToast(`Successfully committed & pushed ${currentFile} to ${currentBranch}!`, "success");
+                loadFile(currentFile); // Refresh SHA
+            } catch (err) {
+                showToast(`Commit failed: ${err.message}`, "error");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> <span>Save & Commit</span>`;
+            }
+        }
+
+        async function commitToGitHub(path, content, message, sha) {
+            if (!githubToken) {
+                openSettingsModal();
+                throw new Error("GitHub Token required to commit changes.");
+            }
+
+            const headers = {
+                'Authorization': `Bearer ${githubToken}`,
+                'Accept': 'application/vnd.github.v3+json',
+                'Content-Type': 'application/json'
+            };
+
+            const encodedContent = btoa(unescape(encodeURIComponent(content)));
+
+            const body = {
+                message: message,
+                content: encodedContent,
+                branch: currentBranch
+            };
+
+            let shaToUse = null;
+            try {
+                const checkRes = await fetch(`https://api.github.com/repos/${currentRepo}/contents/${path}?ref=${currentBranch}`, { headers });
+                if (checkRes.ok) {
+                    const checkData = await checkRes.json();
+                    shaToUse = checkData.sha;
+                }
+            } catch(e) {
+                shaToUse = sha;
+            }
+            if (shaToUse) body.sha = shaToUse;
+
+            const res = await fetch(`https://api.github.com/repos/${currentRepo}/contents/${path}`, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(body)
+            });
+
+            if (!res.ok) {
+                const errData = await res.json();
+                let msg = errData.message || res.statusText;
+                if (msg.includes("Resource not accessible by personal access token")) {
+                    msg = "GitHub Token lacks write permission! In your GitHub token settings, set 'Contents: Read and write' on this repo, or create a Classic token with 'repo' scope.";
+                }
+                throw new Error(msg);
+            }
+            return await res.json();
+        }
+
+        async function promptNewFile() {
+            const fileName = prompt("Enter new file path (e.g. scripts/audit.py):");
+            if (!fileName) return;
+
+            const commitMsg = `Create ${fileName} via Antigravity Web Hub`;
+            try {
+                await commitToGitHub(fileName, "# New file created via Antigravity Web Hub\n", commitMsg, null);
+                showToast(`Created ${fileName}!`, "success");
+                fetchRepoTree();
+                loadFile(fileName);
+            } catch(e) {
+                showToast(`Failed to create file: ${e.message}`, "error");
+            }
+        }
+
+        async function deleteCurrentFile() {
+            if (!confirm(`Are you sure you want to completely DELETE ${currentFile} from ${currentBranch}?`)) return;
+            const commitMsg = `Delete ${currentFile} via Antigravity Web Hub`;
+
+            try {
+                const headers = {
+                    'Authorization': `Bearer ${githubToken}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Content-Type': 'application/json'
+                };
+                const body = {
+                    message: commitMsg,
+                    sha: currentFileSha,
+                    branch: currentBranch
+                };
+                const res = await fetch(`https://api.github.com/repos/${currentRepo}/contents/${currentFile}`, {
+                    method: 'DELETE',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error("Delete failed");
+                showToast(`Deleted ${currentFile}!`, "info");
+                fetchRepoTree();
+            } catch(e) {
+                showToast(`Delete failed: ${e.message}`, "error");
+            }
+        }
+
+        // ==========================================
+        // AI AGENT: NATURAL LANGUAGE CODE WRITER
+        // ==========================================
+        async function loadAvailableGeminiModels() {
+            if (!geminiKey) return;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${geminiKey}`);
+                if (!res.ok) {
+                    console.warn("ModelService.ListModels HTTP error:", res.status);
+                    return;
+                }
+                const data = await res.json();
+                if (data.models && data.models.length > 0) {
+                    // Filter models that support generateContent
+                    const valid = data.models.filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent"));
+                    if (valid.length > 0) {
+                        // Sort: prefer flash / fast models at the top
+                        valid.sort((a, b) => {
+                            const aFlash = a.name.toLowerCase().includes('flash') ? 1 : 0;
+                            const bFlash = b.name.toLowerCase().includes('flash') ? 1 : 0;
+                            return bFlash - aFlash;
+                        });
+
+                        availableGeminiModels = valid.map(m => m.name.replace(/^models\//, ''));
+                        
+                        const select = document.getElementById('gemini-model-select');
+                        if (select) {
+                            const prevVal = select.value;
+                            select.innerHTML = '';
+                            valid.forEach(m => {
+                                const shortName = m.name.replace(/^models\//, '');
+                                const opt = document.createElement('option');
+                                opt.value = shortName;
+                                opt.textContent = m.displayName ? `${m.displayName} (${shortName})` : shortName;
+                                select.appendChild(opt);
+                            });
+
+                            if (prevVal && availableGeminiModels.includes(prevVal)) {
+                                select.value = prevVal;
+                            } else {
+                                select.selectedIndex = 0;
+                            }
+                        }
+                        console.log("Dynamically loaded valid Gemini models for key:", availableGeminiModels);
+                    }
+                }
+            } catch(e) {
+                console.warn("Failed to query ModelService.ListModels:", e);
+            }
+        }
+
+        async function fetchGeminiContent(modelName, prompt) {
+            const cleanModel = modelName.replace(/^models\//, '');
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${geminiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                const msg = data.error?.message || `HTTP ${res.status}`;
+                const err = new Error(msg);
+                err.status = res.status;
+                err.code = data.error?.code;
+                throw err;
+            }
+            return data;
+        }
+
+        function generateUnifiedDiff(oldStr, newStr) {
+            oldStr = oldStr || '';
+            newStr = newStr || '';
+
+            if (typeof diff_match_patch === 'undefined') {
+                const newLines = newStr.split(/\r?\n/);
+                let rowsHtml = '';
+                newLines.forEach((line, idx) => {
+                    rowsHtml += `<tr class="diff-row diff-row-add"><td class="diff-num"></td><td class="diff-num">${idx + 1}</td><td class="diff-sign">+</td><td class="diff-code">${escapeHtml(line)}</td></tr>`;
+                });
+                return { addCount: newLines.length, delCount: 0, rowsHtml };
+            }
+
+            const dmp = new diff_match_patch();
+            const a = dmp.diff_linesToChars_(oldStr, newStr);
+            const lineText1 = a.chars1;
+            const lineText2 = a.chars2;
+            const lineArray = a.lineArray;
+            const diffs = dmp.diff_main(lineText1, lineText2, false);
+            dmp.diff_charsToLines_(diffs, lineArray);
+            dmp.diff_cleanupSemantic(diffs);
+
+            let addCount = 0;
+            let delCount = 0;
+            let rowsHtml = '';
+            let oldLineNum = 1;
+            let newLineNum = 1;
+
+            diffs.forEach(part => {
+                const op = part[0]; // -1 = del, 1 = ins, 0 = equal
+                const lines = part[1].split(/\r?\n/);
+                if (lines[lines.length - 1] === '') lines.pop();
+
+                lines.forEach(line => {
+                    const escaped = escapeHtml(line) || '&nbsp;';
+                    if (op === 1) {
+                        addCount++;
+                        rowsHtml += `<tr class="diff-row diff-row-add"><td class="diff-num"></td><td class="diff-num">${newLineNum++}</td><td class="diff-sign">+</td><td class="diff-code">${escaped}</td></tr>`;
+                    } else if (op === -1) {
+                        delCount++;
+                        rowsHtml += `<tr class="diff-row diff-row-del"><td class="diff-num">${oldLineNum++}</td><td class="diff-num"></td><td class="diff-sign">-</td><td class="diff-code">${escaped}</td></tr>`;
+                    } else {
+                        rowsHtml += `<tr class="diff-row diff-row-ctx"><td class="diff-num">${oldLineNum++}</td><td class="diff-num">${newLineNum++}</td><td class="diff-sign"> </td><td class="diff-code">${escaped}</td></tr>`;
+                    }
+                });
+            });
+
+            return { addCount, delCount, rowsHtml };
+        }
+
+        function formatMarkdown(text) {
+            if (!text) return '';
+            let html = escapeHtml(text);
+            // Headings
+            html = html.replace(/^### (.*$)/gim, '<h5 style="color:#f8fafc; font-size:0.92rem; margin:10px 0 6px 0; font-weight:700;">$1</h5>');
+            html = html.replace(/^## (.*$)/gim, '<h4 style="color:#f8fafc; font-size:1rem; margin:12px 0 6px 0; font-weight:700;">$1</h4>');
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#f8fafc;">$1</strong>');
+            // Inline code
+            html = html.replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.08); color:var(--accent-cyan); padding:2px 5px; border-radius:4px; font-size:0.85em;">$1</code>');
+            // Bullet points
+            html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<div style="display:flex; gap:8px; margin:4px 0;"><span style="color:var(--accent-primary);">&bull;</span><span>$1</span></div>');
+            return html.replace(/\n\n/g, '<div style="height:6px;"></div>');
+        }
+
+        function renderAgentFeed() {
+            const feed = document.getElementById('agent-chat-feed');
+            if (!feed) return;
+
+            if (!agentHistory || agentHistory.length === 0) {
+                feed.innerHTML = `
+                    <div class="glass-card" style="text-align: center; max-width: 680px; margin: 3rem auto; padding: 2.25rem 1.5rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.85rem; color: #a78bfa;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin-bottom: 0.5rem;">Antigravity Pair-Programming Workspace</h3>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">
+                            Ask anything or describe the code change you want. Antigravity reads the target file, explains the modifications, and generates the line-by-line diff ready to review & push to GitHub.
+                        </p>
+                        <div style="display: flex; justify-content: center; gap: 10px; font-size: 0.8rem; color: #cbd5e1; flex-wrap: wrap;">
+                            <span style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.25); padding: 5px 12px; border-radius: 999px;">
+                                <i class="fa-solid fa-message" style="color: #60a5fa; margin-right: 4px;"></i> User Request
+                            </span>
+                            <span style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); padding: 5px 12px; border-radius: 999px;">
+                                <i class="fa-solid fa-list-check" style="color: #34d399; margin-right: 4px;"></i> What Was Changed
+                            </span>
+                            <span style="background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.25); padding: 5px 12px; border-radius: 999px;">
+                                <i class="fa-solid fa-code-compare" style="color: #f87171; margin-right: 4px;"></i> Line-by-Line Diff
+                            </span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = agentHistory.map(turn => {
+                const isCommitted = turn.status === 'committed';
+                const isDiscarded = turn.status === 'discarded';
+
+                return `
+                    <div class="chat-turn" id="turn-${turn.id}">
+                        <!-- 1. What the request was -->
+                        <div class="turn-user-request">
+                            <div class="user-request-meta">
+                                <span class="user-chip"><i class="fa-solid fa-user"></i> You</span>
+                                <span class="file-chip"><i class="fa-solid fa-file-code"></i> ${escapeHtml(turn.targetFile)}</span>
+                                <span class="time-chip">${turn.timestamp}</span>
+                            </div>
+                            <div class="user-request-body">${escapeHtml(turn.requestText)}</div>
+                        </div>
+
+                        <!-- 2. What the changes were -->
+                        <div class="turn-agent-response">
+                            <div class="agent-response-meta">
+                                <span class="agent-chip"><i class="fa-solid fa-robot"></i> Antigravity Agent</span>
+                                <span class="model-badge">${escapeHtml(turn.model || 'Gemini')}</span>
+                            </div>
+
+                            <!-- Explanation: What Was Changed -->
+                            <div class="agent-explanation-card">
+                                <div class="explanation-title"><i class="fa-solid fa-list-check"></i> What was changed:</div>
+                                <div class="explanation-body">${formatMarkdown(turn.explanation)}</div>
+                            </div>
+
+                            <!-- Code Diff View -->
+                            ${turn.hasCodeDiff && !isDiscarded ? `
+                                <div class="agent-diff-card">
+                                    <div class="diff-header-bar">
+                                        <div class="diff-file-title">
+                                            <i class="fa-solid fa-code-compare"></i>
+                                            <strong>${escapeHtml(turn.targetFile)}</strong>
+                                            <span class="diff-stat-pill add">+${turn.diffData.addCount}</span>
+                                            <span class="diff-stat-pill del">-${turn.diffData.delCount}</span>
+                                        </div>
+                                        <div class="diff-action-buttons">
+                                            ${isCommitted ? `
+                                                <span class="badge-committed">
+                                                    <i class="fa-solid fa-check-double"></i> Pushed to GitHub (${turn.commitSha || 'main'})
+                                                </span>
+                                            ` : `
+                                                <button class="btn btn-secondary btn-sm" onclick="openFileInEditor('${escapeHtml(turn.targetFile)}')">
+                                                    <i class="fa-solid fa-code"></i> Ace Editor
+                                                </button>
+                                                <button class="btn btn-secondary btn-sm" onclick="discardTurnDiff('${turn.id}')">
+                                                    <i class="fa-solid fa-xmark"></i> Discard
+                                                </button>
+                                                <button class="btn btn-success btn-sm" id="btn-commit-${turn.id}" onclick="commitTurnDiff('${turn.id}')">
+                                                    <i class="fa-solid fa-cloud-arrow-up"></i> Commit & Push to GitHub
+                                                </button>
+                                            `}
+                                        </div>
+                                    </div>
+                                    <div class="diff-table-container">
+                                        <table class="diff-table">
+                                            <tbody>
+                                                ${turn.diffData.rowsHtml}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            ` : (isDiscarded ? `
+                                <div style="font-size: 0.8rem; color: #64748b; font-style: italic; margin-top: 6px;">
+                                    <i class="fa-solid fa-circle-info"></i> Code diff discarded.
+                                </div>
+                            ` : '')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        async function commitTurnDiff(turnId) {
+            const turn = agentHistory.find(t => t.id === turnId);
+            if (!turn || !turn.newContent) return;
+
+            const commitBtn = document.getElementById(`btn-commit-${turnId}`);
+            if (commitBtn) {
+                commitBtn.disabled = true;
+                commitBtn.innerHTML = `<div class="spinner"></div> Pushing...`;
+            }
+
+            try {
+                const commitMsg = `AI Agent: ${turn.requestText.substring(0, 72)}`;
+                const result = await commitToGitHub(turn.targetFile, turn.newContent, commitMsg, currentFileSha);
+                
+                turn.status = 'committed';
+                turn.commitSha = result.commit?.sha ? result.commit.sha.substring(0, 7) : 'main';
+                safeStorage.setItem('antigravity_agent_history', JSON.stringify(agentHistory));
+
+                if (currentFile === turn.targetFile) {
+                    originalFileContent = turn.newContent;
+                    if (aceEditor) aceEditor.setValue(originalFileContent, -1);
+                    loadFile(currentFile);
+                }
+
+                showToast(`Pushed AI updates to ${turn.targetFile} on GitHub!`, "success");
+                renderAgentFeed();
+            } catch (err) {
+                showToast(`Push failed: ${err.message}`, "error");
+                if (commitBtn) {
+                    commitBtn.disabled = false;
+                    commitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Commit & Push to GitHub`;
+                }
+            }
+        }
+
+        function discardTurnDiff(turnId) {
+            const turn = agentHistory.find(t => t.id === turnId);
+            if (turn) {
+                turn.status = 'discarded';
+                safeStorage.setItem('antigravity_agent_history', JSON.stringify(agentHistory));
+                renderAgentFeed();
+                showToast("Diff discarded.", "info");
+            }
+        }
+
+        function clearAgentHistory() {
+            if (!confirm("Clear this conversation thread?")) return;
+            agentHistory = [];
+            safeStorage.removeItem('antigravity_agent_history');
+            renderAgentFeed();
+            showToast("Conversation cleared.", "info");
+        }
+
+        function autoGrowTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+        }
+
+        function handleDockKeydown(e) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runAiAgentUpdate();
+            }
+        }
+
+        async function openFileInEditor(path) {
+            if (path && path !== currentFile) {
+                await loadFile(path);
+            }
+            switchMode('editor');
+        }
+
+        async function runAiAgentUpdate() {
+            const promptInput = document.getElementById('agent-prompt-input');
+            const promptText = promptInput.value.trim();
+            if (!promptText) return alert("Please enter an instruction for the agent.");
+
+            if (!geminiKey) {
+                openSettingsModal();
+                return showToast("Please configure your Gemini API Key in Settings to use the AI Agent.", "info");
+            }
+
+            const btn = document.getElementById('btn-run-agent');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+
+            const turnId = 'turn_' + Date.now();
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            try {
+                if (availableGeminiModels.length === 0) {
+                    await loadAvailableGeminiModels();
+                }
+
+                // Intelligent Target File Routing
+                let targetFile = currentFile;
+                const targetSelect = document.getElementById('dock-target-file-select');
+                if (targetSelect && targetSelect.value && targetSelect.value !== 'custom') {
+                    targetFile = targetSelect.value;
+                } else {
+                    const lower = promptText.toLowerCase();
+                    if (lower.includes('web hub') || lower.includes('hub.html') || lower.includes('dock') || lower.includes('autopush') || lower.includes('remote hub') || lower.includes('textbox') || lower.includes('text box')) {
+                        targetFile = 'web/hub.html';
+                    } else if (lower.includes('portal') || lower.includes('trading tab') || lower.includes('index.html') || lower.includes('table') || lower.includes('card') || lower.includes('dashboard') || lower.includes('market hub') || lower.includes('ui')) {
+                        targetFile = 'web/index.html';
+                    } else if (lower.includes('advisory') || lower.includes('margin') || lower.includes('6:15') || lower.includes('8:00') || lower.includes('risk') || lower.includes('trade rule')) {
+                        targetFile = 'advisory_tracker.py';
+                    }
+                }
+
+                // Ensure the target file's content and latest SHA are loaded
+                if (currentFile !== targetFile || !originalFileContent) {
+                    await loadFile(targetFile);
+                }
+
+                const systemPrompt = `You are Antigravity AI Code Agent, an expert pair programmer.
+You are assisting the user with their codebase repository.
+Active Target File: "${targetFile || 'none'}"
+User Request: "${promptText}".
+
+${originalFileContent ? `Current content of "${targetFile}":\n\`\`\`\n${originalFileContent}\n\`\`\`` : ''}
+
+INSTRUCTIONS:
+1. First, provide a clear, structured summary under a heading "### What Was Changed" with bullet points detailing:
+   - What the user requested
+   - Exactly what modifications, validations, or logic were added/removed/fixed in the code
+   - Why those changes ensure correctness and satisfy the request
+2. Second, provide the COMPLETE, production-ready updated file content wrapped inside a single markdown code block (\`\`\`...\`\`\`).
+   - Preserve all existing imports, comments, and structure unless explicitly asked to modify them.
+   - Return the full updated code, never truncate with placeholders.
+3. If the user only asked a conversational/status question with no code changes needed, answer clearly under "### Agent Response" without a code block.`;
+
+                const selectedModel = document.getElementById('gemini-model-select')?.value;
+                let modelChain = [];
+                if (selectedModel) modelChain.push(selectedModel);
+
+                if (availableGeminiModels.length > 0) {
+                    const flashes = availableGeminiModels.filter(m => m.toLowerCase().includes('flash'));
+                    const others = availableGeminiModels.filter(m => !m.toLowerCase().includes('flash'));
+                    modelChain = modelChain.concat(flashes, others);
+                } else {
+                    modelChain.push(
+                        'gemini-flash-latest',
+                        'gemini-1.5-flash-latest',
+                        'gemini-1.5-flash',
+                        'gemini-2.0-flash-exp',
+                        'gemini-3.8-flash',
+                        'gemini-1.5-pro-latest'
+                    );
+                }
+                modelChain = modelChain.filter((m, idx, arr) => arr.indexOf(m) === idx);
+
+                let data = null;
+                let usedModel = '';
+                let lastErr = null;
+
+                for (const model of modelChain) {
+                    try {
+                        data = await fetchGeminiContent(model, systemPrompt);
+                        usedModel = model;
+                        break;
+                    } catch (e) {
+                        lastErr = e;
+                        console.warn(`Model ${model} failed:`, e.message);
+                        if (e.message.includes("API_KEY_INVALID") || e.message.includes("API key not valid")) {
+                            throw e;
+                        }
+                    }
+                }
+
+                if (!data) {
+                    throw lastErr || new Error("All Gemini models failed to respond.");
+                }
+
+                // Sync the dropdown selector
+                const modelSelect = document.getElementById('gemini-model-select');
+                if (modelSelect && usedModel && modelSelect.value !== usedModel) {
+                    for (let opt of modelSelect.options) {
+                        if (opt.value === usedModel) { modelSelect.value = usedModel; break; }
+                    }
+                }
+
+                const candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const codeBlockMatch = candidateText.match(/```(?:[a-zA-Z0-9_-]+)?\s*([\s\S]*?)```/);
+
+                let explanation = '';
+                let codeContent = '';
+                let hasCodeDiff = false;
+                let diffData = { addCount: 0, delCount: 0, rowsHtml: '' };
+
+                if (codeBlockMatch) {
+                    hasCodeDiff = true;
+                    codeContent = codeBlockMatch[1];
+                    explanation = candidateText.substring(0, codeBlockMatch.index).trim();
+                    if (!explanation) {
+                        explanation = `### What Was Changed\n- Updated \`${currentFile}\` according to user specification.`;
+                    }
+                    diffData = generateUnifiedDiff(originalFileContent, codeContent);
+                } else {
+                    explanation = candidateText.trim();
+                }
+
+                const newTurn = {
+                    id: turnId,
+                    timestamp: timeStr,
+                    requestText: promptText,
+                    targetFile: currentFile,
+                    model: usedModel,
+                    explanation: explanation,
+                    hasCodeDiff: hasCodeDiff,
+                    diffData: diffData,
+                    newContent: codeContent,
+                    status: 'pending',
+                    commitSha: null
+                };
+
+                agentHistory.push(newTurn);
+                if (agentHistory.length > 25) agentHistory.shift();
+                safeStorage.setItem('antigravity_agent_history', JSON.stringify(agentHistory));
+
+                promptInput.value = '';
+                promptInput.style.height = 'auto';
+
+                renderAgentFeed();
+                showToast(`Response & diff generated with ${usedModel}!`, "success");
+
+                // Auto-Push Execution (if enabled and code diff is present)
+                if (isAutoPush && hasCodeDiff && codeContent) {
+                    showToast(`⚡ Auto-Push active: Committing & deploying ${targetFile} directly to GitHub...`, "info");
+                    try {
+                        await commitTurnDiff(turnId);
+                    } catch (pushErr) {
+                        console.error("Auto-push error:", pushErr);
+                        showToast(`Auto-push failed: ${pushErr.message}`, "error");
+                    }
+                }
+            } catch (err) {
+                showToast(`AI generation failed: ${err.message}`, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-arrow-up"></i>`;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // WORKFLOWS / CLOUD ACTIONS
+        // ==========================================
+        async function triggerWorkflow(workflowFileName) {
+            if (!githubToken) {
+                openSettingsModal();
+                return showToast("GitHub token required to dispatch cloud actions.", "info");
+            }
+
+            if (!confirm(`Trigger ${workflowFileName} now on GitHub Actions?`)) return;
+
+            try {
+                const headers = {
+                    'Authorization': `Bearer ${githubToken}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Content-Type': 'application/json'
+                };
+                const body = { ref: currentBranch };
+                const res = await fetch(`https://api.github.com/repos/${currentRepo}/actions/workflows/${workflowFileName}/dispatches`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    let msg = data.message || res.statusText;
+                    if (msg.includes("Resource not accessible by personal access token")) {
+                        msg = "GitHub Token lacks Actions permission! In your Fine-grained token, enable 'Actions: Read and write', or create a Classic token with 'repo' scope.";
+                    }
+                    throw new Error(msg);
+                }
+
+                showToast(`Triggered ${workflowFileName}! Running in cloud.`, "success");
+                setTimeout(loadWorkflowRuns, 2000);
+            } catch(e) {
+                showToast(`Workflow trigger failed: ${e.message}`, "error");
+            }
+        }
+
+        async function loadWorkflowRuns() {
+            const container = document.getElementById('workflow-runs-list');
+            container.innerHTML = `<div class="spinner"></div> Fetching cloud runs...`;
+
+            try {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+
+                const res = await fetch(`https://api.github.com/repos/${currentRepo}/actions/runs?per_page=6`, { headers });
+                if (!res.ok) throw new Error("Could not fetch workflow runs");
+                const data = await res.json();
+
+                if (!data.workflow_runs || data.workflow_runs.length === 0) {
+                    container.innerHTML = "No recent workflow runs.";
+                    return;
+                }
+
+                container.innerHTML = data.workflow_runs.map(run => {
+                    const isSuccess = run.conclusion === 'success';
+                    const isFail = run.conclusion === 'failure';
+                    const isRunning = run.status === 'in_progress' || run.status === 'queued';
+                    const statusColor = isSuccess ? '#10b981' : (isFail ? '#f43f5e' : '#f59e0b');
+                    const statusIcon = isSuccess ? 'fa-check-circle' : (isFail ? 'fa-circle-xmark' : 'fa-spinner fa-spin');
+                    const runTime = new Date(run.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                    return `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                            <div>
+                                <strong style="color:#f8fafc;">${run.name}</strong>
+                                <span style="font-size:0.75rem; color:#64748b; margin-left:6px;">(${run.head_branch})</span>
+                                <div style="font-size:0.75rem; color:#94a3b8;">Commit: ${run.head_commit.message.substring(0, 40)}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <span style="color:${statusColor}; font-weight:700; font-size:0.8rem;">
+                                    <i class="fa-solid ${statusIcon}"></i> ${run.conclusion || run.status}
+                                </span>
+                                <div style="font-size:0.7rem; color:#64748b;">${runTime}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                container.innerHTML = `Error loading runs: ${e.message}`;
+            }
+        }
+
+        // ==========================================
+        // UI & NAVIGATION
+        // ==========================================
+        function switchMode(mode) {
+            document.querySelectorAll('.mode-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`tab-btn-${mode}`).classList.add('active');
+            document.getElementById(`panel-${mode}`).classList.add('active');
+
+            if (mode === 'editor' && aceEditor) {
+                aceEditor.resize();
+            } else if (mode === 'workflows') {
+                loadWorkflowRuns();
+            }
+        }
+
+        function onRepoChanged() {
+            currentRepo = document.getElementById('repo-select').value;
+            updateCodespacesLink();
+            fetchRepoTree();
+        }
+
+        function onBranchChanged() {
+            currentBranch = document.getElementById('branch-select').value;
+            updateCodespacesLink();
+            fetchRepoTree();
+        }
+
+        function refreshRepoTree() {
+            fetchRepoTree();
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        async function saveCredentials() {
+            const t = document.getElementById('input-gh-token').value.trim();
+            const g = document.getElementById('input-gemini-key').value.trim();
+            
+            if (t) {
+                safeStorage.setItem('antigravity_gh_token', t);
+                githubToken = t;
+            } else {
+                safeStorage.removeItem('antigravity_gh_token');
+                githubToken = '';
+            }
+
+            if (g) {
+                safeStorage.setItem('antigravity_gemini_key', g);
+                geminiKey = g;
+                loadAvailableGeminiModels();
+            } else {
+                safeStorage.removeItem('antigravity_gemini_key');
+                geminiKey = '';
+                availableGeminiModels = [];
+            }
+
+            const saveBtn = document.getElementById('btn-save-keys');
+            
+            if (currentUser && supabaseClient) {
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Syncing to Cloud...</span>`;
+                }
+
+                try {
+                    // Update user metadata in Supabase Auth (persists directly with the user profile)
+                    const { error } = await supabaseClient.auth.updateUser({
+                        data: {
+                            github_token: t,
+                            gemini_api_key: g
+                        }
+                    });
+                    if (error) throw error;
+
+                    // Also try saving to profiles table as secondary storage
+                    try {
+                        await supabaseClient.from('profiles').upsert({
+                            id: currentUser.id,
+                            email: currentUser.email,
+                            github_token: t,
+                            gemini_api_key: g,
+                            updated_at: new Date().toISOString()
+                        });
+                    } catch(pe) {
+                        // ignore if profiles table is not configured
+                    }
+
+                    showToast("API keys saved and synced with your Google account!", "success");
+                    const statusText = document.getElementById('cloud-sync-status');
+                    if (statusText) statusText.innerHTML = `<i class="fa-solid fa-cloud-check"></i> Synced to ${currentUser.email}`;
+                } catch(err) {
+                    console.error("Cloud sync error:", err);
+                    showToast(`Keys saved locally (Cloud sync: ${err.message})`, "info");
+                } finally {
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>Save & Sync Keys</span>`;
+                    }
+                }
+            } else {
+                showToast("Credentials saved locally in browser!", "success");
+            }
+
+            closeSettingsModal();
+            fetchRepoTree();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-circle-check';
+            if (type === 'error') icon = 'fa-triangle-exclamation';
+
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 3500);
+        }
+        function initHub() {
+            // 1. Instantly render repository folder tree from embedded index (zero spinner, zero delay)
+            try {
+                if (typeof FALLBACK_REPO_TREE !== 'undefined' && FALLBACK_REPO_TREE.length > 0) {
+                    renderFileTree(FALLBACK_REPO_TREE);
+                }
+            } catch(e) {
+                console.warn("Instant tree render error:", e);
+            }
+
+            try { initAceEditor(); } catch(e) { console.warn("Ace init err:", e); }
+            try { checkMobileScreen(); } catch(e) {}
+            try { window.addEventListener('resize', checkMobileScreen); } catch(e) {}
+            try { renderAgentFeed(); } catch(e) { console.warn("Feed render err:", e); }
+            try { updateAutoPushUI(); } catch(e) {}
+            try { updateCodespacesLink(); } catch(e) {}
+
+            // Populate settings if present in local storage
+            try {
+                if (githubToken) {
+                    const el = document.getElementById('input-gh-token');
+                    if (el) el.value = githubToken;
+                }
+                if (geminiKey) {
+                    const el = document.getElementById('input-gemini-key');
+                    if (el) el.value = geminiKey;
+                    loadAvailableGeminiModels();
+                }
+            } catch(e) {}
+
+            // Initialize Google / Supabase Auth & Cloud Keys Hydration
+            try { initAuth(); } catch(e) { console.warn("Auth init err:", e); }
+
+            // Auto-load default active file
+            try {
+                if (currentFile) loadFile(currentFile);
+            } catch(e) {}
+
+            // Silently check GitHub API in background for fresh commits / files
+            try { fetchRepoTree(); } catch(e) { console.warn("Repo tree fetch err:", e); }
+
+            if (!githubToken) {
+                setTimeout(() => {
+                    if (!currentUser && !githubToken) {
+                        openSettingsModal();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Rock-solid execution across all browsers and ready states (Opera, Safari, Chrome, Firefox)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initHub);
+        } else {
+            initHub();
+        }
+    </script>
+</body>
+</html>
+
