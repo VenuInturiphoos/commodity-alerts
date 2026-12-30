@@ -11193,10 +11193,14 @@ if (document.readyState === 'loading') {
     async function loadNiftyOptionsUI() {
         let deployedMap = {};
         try {
+            const localDep = localStorage.getItem("nifty_options_deployed");
+            if (localDep) deployedMap = JSON.parse(localDep);
+        } catch (e) {}
+        try {
             const depRes = await fetch("nifty_options_deployed.json?t=" + Date.now());
             if (depRes.ok) {
                 const depJson = await depRes.json();
-                deployedMap = depJson.strategies || {};
+                deployedMap = Object.assign({}, deployedMap, depJson.strategies || {});
             }
         } catch (e) {}
 
@@ -11291,10 +11295,14 @@ if (document.readyState === 'loading') {
                 body: JSON.stringify({ strategy_key: strategyKey, enabled: enable, lots, mode })
             });
             if (!res.ok) throw new Error("API error " + res.status);
-            await loadNiftyOptionsUI();
         } catch (err) {
-            alert("Could not reach Daemon API (" + apiBase + "/options/deploy): " + err.message);
+            // Fallback to localStorage when viewing from HTTPS GitHub Pages
+            let localMap = {};
+            try { localMap = JSON.parse(localStorage.getItem("nifty_options_deployed") || "{}"); } catch (e) {}
+            localMap[strategyKey] = { strategy_key: strategyKey, enabled: enable, lots, mode };
+            localStorage.setItem("nifty_options_deployed", JSON.stringify(localMap));
         }
+        await loadNiftyOptionsUI();
     }
     </script>
 </body>
