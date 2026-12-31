@@ -126,8 +126,8 @@
         "entry_time": "10:00 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": -104.0,
-        "pnl_inr": -832.0,
+        "pnl_points": -111.0,
+        "pnl_inr": -888.0,
         "status": "ACTIVE",
         "target": 12544.65,
         "stop_loss": 12897.29,
@@ -152,8 +152,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 12841.0,
-        "change_pct": 0.82
+        "current_price": 12848.0,
+        "change_pct": 0.87
       }
     },
     {
@@ -278,8 +278,8 @@
         "entry_time": "09:40 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 40.3,
-        "pnl_inr": 2377.7,
+        "pnl_points": 38.7,
+        "pnl_inr": 2283.3,
         "status": "ACTIVE",
         "target": 1801.24,
         "stop_loss": 1844.41,
@@ -301,7 +301,7 @@
         "outcome": "PENDING",
         "badge": "Fee-Shielded Breakeven \ud83d\udcb0 (SL @ \u20b91,844.41)",
         "pnl_display": "Ticking Live...",
-        "summary": "55%+ target reached (82%). Fee-shielded SL @ \u20b91,844.41 locks +\u20b9262.00 est. net profit (+5.89 pts) while giving room to target."
+        "summary": "55%+ target reached (82%). Fee-shielded SL @ \u20b91,844.41 locks +\u20b9261.97 est. net profit (+5.89 pts) while giving room to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] WAAREE Energies Limited SELL @ \u20b91,850.30 (09:40 AM IST)",
@@ -309,8 +309,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1810.0,
-        "change_pct": -2.18
+        "current_price": 1811.6,
+        "change_pct": -2.09
       }
     },
     {
@@ -437,28 +437,30 @@
         "entry_time": "09:37 AM IST",
         "exit_price": null,
         "exit_time": null,
-        "pnl_points": 18.1,
-        "pnl_inr": 1122.2,
+        "pnl_points": 20.0,
+        "pnl_inr": 1240.0,
         "status": "ACTIVE",
         "target": 1712.16,
-        "stop_loss": 1777.87,
+        "stop_loss": 1743.7,
         "initial_stop_loss": 1777.87,
         "original_sl": 1777.87,
         "peak_high": 1754.3,
-        "trough_low": 1729.9,
+        "trough_low": 1728.0,
         "margin_required_inr": 21675.2,
         "product_type": "MIS_INTRADAY",
-        "trailing_sl_active": false,
+        "trailing_sl_active": true,
         "stage_2_profit_locked": false,
-        "target_runner_active": false
+        "target_runner_active": false,
+        "previous_sl": 1777.87,
+        "sl_updated_epoch": 1798696915.544092
       },
       "eod_outcome": {
         "session_close": null,
         "circuit_limit": null,
         "outcome": "PENDING",
-        "badge": "Trend Flow to 03:05 PM \ud83c\udf0a (SL @ \u20b91,777.87)",
+        "badge": "Fee-Shielded Breakeven \ud83d\udcb0 (SL @ \u20b91,743.70)",
         "pnl_display": "Ticking Live...",
-        "summary": "Intraday trade active (51% to target). Technical SL fixed @ \u20b91,777.87; fee-shielded breakeven SL arms automatically once 55% of target is reached."
+        "summary": "55%+ target reached (56%). Fee-shielded SL @ \u20b91,743.70 locks +\u20b9181.29 est. net profit (+4.30 pts) while giving room to target."
       },
       "entry_alert": {
         "subject": "\u26a1 [NIFTY INTRADAY MIS TRIGGER] Godrej Properties Limited SELL @ \u20b91,748.00 (09:37 AM IST)",
@@ -466,8 +468,8 @@
       },
       "entry_alert_sent": true,
       "live_price_data": {
-        "current_price": 1729.9,
-        "change_pct": -1.04
+        "current_price": 1728.0,
+        "change_pct": -1.14
       }
     },
     {
@@ -73257,15 +73259,15 @@
     "next_futures_slot_threshold_inr": 100000.0,
     "trading_capital_cap_inr": 500000.0,
     "transferred_to_investing_inr": 0.0,
-    "roi_pct_initial_capital": 19.1,
+    "roi_pct_initial_capital": 19.09,
     "futures_roi_pct": 16.36,
-    "intraday_roi_pct": 13.67,
-    "last_1y_pnl_inr": 117354.23,
-    "last_1y_roi_pct": 39.12,
+    "intraday_roi_pct": 13.62,
+    "last_1y_pnl_inr": 117321.63,
+    "last_1y_roi_pct": 39.11,
     "last_1y_futures_pnl_inr": 111586.63,
     "last_1y_futures_roi_pct": 37.2,
-    "last_1y_intraday_pnl_inr": 5767.6,
-    "last_1y_intraday_roi_pct": 9.61,
+    "last_1y_intraday_pnl_inr": 5735.0,
+    "last_1y_intraday_roi_pct": 9.56,
     "performance_metrics": {
       "as_of_date": "31 Dec 2026",
       "lookback_days": 365,
@@ -73300,23 +73302,23 @@
       "intraday": {
         "initial_capital_inr": 60000.0,
         "realized_pnl_inr": 5537.02,
-        "unrealized_pnl_inr": 2667.9,
-        "total_pnl_inr": 8204.92,
+        "unrealized_pnl_inr": 2635.3,
+        "total_pnl_inr": 8172.32,
         "gross_pnl_inr": 10759.93,
         "charges_inr": 5222.91,
-        "roi_pct_initial_capital": 13.67,
+        "roi_pct_initial_capital": 13.62,
         "realized_roi_pct": 9.23,
-        "unrealized_roi_pct": 4.45,
+        "unrealized_roi_pct": 4.39,
         "called_count": 73,
         "closed_count": 70,
         "active_count": 3,
         "won_count": 42,
         "lost_count": 28,
         "win_rate_pct": 60.0,
-        "last_1y_pnl_inr": 5767.6,
+        "last_1y_pnl_inr": 5735.0,
         "last_1y_realized_pnl_inr": 3099.7,
-        "last_1y_unrealized_pnl_inr": 2667.9,
-        "last_1y_roi_pct": 9.61,
+        "last_1y_unrealized_pnl_inr": 2635.3,
+        "last_1y_roi_pct": 9.56,
         "last_1y_closed_count": 102,
         "last_1y_active_count": 3,
         "last_1y_won_count": 51,
@@ -73328,23 +73330,23 @@
       "combined": {
         "initial_capital_inr": 300000.0,
         "realized_pnl_inr": 54629.33,
-        "unrealized_pnl_inr": 2667.9,
-        "total_pnl_inr": 57297.23,
+        "unrealized_pnl_inr": 2635.3,
+        "total_pnl_inr": 57264.63,
         "gross_pnl_inr": 74035.71,
         "charges_inr": 19406.38,
-        "roi_pct_initial_capital": 19.1,
+        "roi_pct_initial_capital": 19.09,
         "realized_roi_pct": 18.21,
-        "unrealized_roi_pct": 0.89,
+        "unrealized_roi_pct": 0.88,
         "called_count": 144,
         "closed_count": 226,
         "active_count": 3,
         "won_count": 72,
         "lost_count": 67,
         "win_rate_pct": 51.8,
-        "last_1y_pnl_inr": 117354.23,
+        "last_1y_pnl_inr": 117321.63,
         "last_1y_realized_pnl_inr": 114686.33,
-        "last_1y_unrealized_pnl_inr": 2667.9,
-        "last_1y_roi_pct": 39.12,
+        "last_1y_unrealized_pnl_inr": 2635.3,
+        "last_1y_roi_pct": 39.11,
         "last_1y_closed_count": 545,
         "last_1y_active_count": 3,
         "last_1y_won_count": 109,
