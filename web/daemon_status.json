@@ -8,9 +8,9 @@
   "paused": false,
   "autopilot_enabled": false,
   "autopilot_source": "env",
-  "iteration": 1502,
-  "last_heartbeat_utc": "2027-01-01T05:33:03Z",
-  "last_cycle_ist": "01 Jan 2027, 11:03:03 AM IST",
+  "iteration": 1503,
+  "last_heartbeat_utc": "2027-01-01T05:33:31Z",
+  "last_cycle_ist": "01 Jan 2027, 11:03:31 AM IST",
   "dhan_connected": false,
   "dhan_available_balance": null,
   "dhan_token_status": "WARNING",
@@ -18,13 +18,13 @@
   "last_command_id": null,
   "last_command_ack_ist": null,
   "recent_logs": [
-    "[SYNC ERROR] Git sync failed: Command '['git', 'push', 'origin', 'main']' returned non-zero exit status 128.",
-    "[11:02:36 AM] Cycle finished. Waiting 25s for next scan...",
-    "Failed to fetch USD/INR rate: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
-    "Using fallback USD/INR exchange rate of 83.50",
-    "--- [Cycle #1502 (MAC_LOCAL) | 11:03:02 AM IST] Evaluating Trades & Triggers ---",
-    "Error fetching TradingView commodity quotes: HTTPSConnectionPool(host='scanner.tradingview.com', port=443): Max retries exceeded with url: /futures/scan (Caused by NameResolutionError(\"HTTPSConnection(host='scanner.tradingview.com', port=443): Failed to resolve 'scanner.tradingview.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
-    "\u26a0\ufe0f TradingView empty; preserving fresh MCX circuits_data.json (281s old) and marking cached.",
+    "Error fetching current price for GC=F via yfinance: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "Error fetching current price for GC=F via yfinance: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "Error fetching current price for ZNC=F via yfinance: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "Error fetching current price for ZNC=F via yfinance: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "Error fetching current price for ALI=F via yfinance: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "Error fetching current price for ALI=F via yfinance: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "\u26a0\ufe0f Warning: 0 commodities fetched at 01 Jan 2027, 11:03:31 AM IST. Preserving previous circuits_data.json to prevent data loss.",
     "Notice: Could not fetch real-time equity price for SWIGGY.NS: HTTPSConnectionPool(host='scanner.tradingview.com', port=443): Max retries exceeded with url: /india/scan (Caused by NameResolutionError(\"HTTPSConnection(host='scanner.tradingview.com', port=443): Failed to resolve 'scanner.tradingview.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
     "Warning: Could not fetch real-time yfinance quote for active equity SWIGGY.NS: Failed to perform, curl: (6) Could not resolve host: query2.finance.yahoo.com. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
     "\ud83d\udee1\ufe0f Exit Quote Integrity Guard: Skipped SWIGGY.NS target/SL evaluation \u2014 Live cash equity quote unavailable (refusing stale scanner close fallback).",
@@ -42,7 +42,7 @@
     "\ud83d\udd04 [AUTO ROLLOVER ACTIVE] SILVERMIC: Front contract nearing expiry. Auto-routed to high-liquidity next month contract SILVERMIC FEB FUT (Expires: 2027-02-26, 56d left).",
     "\ud83d\udd04 [AUTO ROLLOVER ACTIVE] SILVERMIC: Front contract nearing expiry. Auto-routed to high-liquidity next month contract SILVERMIC FEB FUT (Expires: 2027-02-26, 56d left).",
     "Notice: Could not fetch real-time commodity contract price for SILVERMIC: HTTPSConnectionPool(host='scanner.tradingview.com', port=443): Max retries exceeded with url: /futures/scan (Caused by NameResolutionError(\"HTTPSConnection(host='scanner.tradingview.com', port=443): Failed to resolve 'scanner.tradingview.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
-    "\ud83d\udee1\ufe0f Exit Quote Integrity Guard: Skipped SILVERMIC target/SL evaluation \u2014 Unverified quote source (TRADINGVIEW_MCX_CACHE)."
+    "Updated advisory tracker with target/stop-loss executions."
   ],
   "supabase_synced": false
 }
